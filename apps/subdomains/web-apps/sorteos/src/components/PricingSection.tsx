@@ -634,7 +634,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                   {getCheckoutStripeUrl(checkoutPlan) ? (
                     <>
                       <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                        Paga con Visa, Mastercard, Amex o Apple/Google Pay en nuestra pasarela segura de Stripe. Al confirmar, recibirás tu licencia para activar tu cuenta al instante.
+                        Paga con Visa, Mastercard, Amex o Apple/Google Pay en nuestra pasarela internacional segura. Al confirmar, recibirás tu licencia para activar tu cuenta al instante.
                       </p>
                       <a
                         href={getCheckoutStripeUrl(checkoutPlan)}
@@ -643,7 +643,11 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
                         className="w-full py-3.5 px-4 rounded-xl bg-[#d91a7a] hover:bg-[#c2186b] text-white font-extrabold flex items-center justify-center gap-2 shadow-md"
                       >
                         <CreditCard className="w-4 h-4" />
-                        <span>Ir a pago seguro con Tarjeta (Stripe)</span>
+                        <span>
+                          {getCheckoutStripeUrl(checkoutPlan).includes('polar.sh')
+                            ? 'Ir a pago seguro con Tarjeta (Polar / Stripe)'
+                            : 'Ir a pago seguro con Tarjeta (Stripe)'}
+                        </span>
                       </a>
                     </>
                   ) : (

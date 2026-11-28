@@ -18,10 +18,16 @@ function numOr(val: unknown, fallback: number): number {
   return Number.isFinite(n) && n >= 0 ? n : fallback;
 }
 
-function sanitizeStripeLink(raw: unknown, allowTest: boolean): string {
+function sanitizeCardCheckoutLink(raw: unknown, allowTest: boolean): string {
   const url = String(raw || '').trim();
-  if (!url || !/^https:\/\/(buy|checkout)\.stripe\.com\//i.test(url)) return '';
-  if (!allowTest && /\/test_/i.test(url)) return '';
+  if (!url || !/^https:\/\//i.test(url)) return '';
+  const isAllowedProvider =
+    /^https:\/\/((buy|checkout)\.stripe\.com|(buy\.)?polar\.sh|[\w-]+\.lemonsqueezy\.com|pay\.paddle\.com|www\.paypal\.com|paypal\.me)\//i.test(
+      url
+    );
+  if (!isAllowedProvider) return '';
+  const isSandbox = /\/test_|sandbox\./i.test(url);
+  if (!allowTest && isSandbox) return '';
   return url;
 }
 
@@ -54,12 +60,13 @@ export async function GET() {
   const annualDiscountPercent = Math.min(80, Math.max(0, Math.round(numOr(pay.annual_discount_percent, 20))));
   const demoModeEnabled = Boolean(pay.demo_mode_enabled === true);
 
-  // Nunca exponer links Stripe de prueba (/test_) a usuarios reales cuando Modo Prueba está desactivado,
+  // Nunca exponer links de prueba (/test_ o sandbox.) a usuarios reales cuando Modo Prueba está desactivado,
   // y nunca reutilizar links de Pro para el plan Business (evita cobro con monto equivocado).
-  const stripeMonthlyUrl = sanitizeStripeLink(pay.stripe_pro_monthly_url, demoModeEnabled);
-  const stripeAnnualUrl = sanitizeStripeLink(pay.stripe_pro_annual_url, demoModeEnabled);
-  const stripeBusinessMonthlyUrl = sanitizeStripeLink(pay.stripe_business_monthly_url, demoModeEnabled);
-  const stripeBusinessAnnualUrl = sanitizeStripeLink(pay.stripe_business_annual_url, demoModeEnabled);
+  // Acepta enlaces LIVE de Polar.sh, Stripe, Lemon Squeezy, Paddle o PayPal.
+  const stripeMonthlyUrl = sanitizeCardCheckoutLink(pay.stripe_pro_monthly_url, demoModeEnabled);
+  const stripeAnnualUrl = sanitizeCardCheckoutLink(pay.stripe_pro_annual_url, demoModeEnabled);
+  const stripeBusinessMonthlyUrl = sanitizeCardCheckoutLink(pay.stripe_business_monthly_url, demoModeEnabled);
+  const stripeBusinessAnnualUrl = sanitizeCardCheckoutLink(pay.stripe_business_annual_url, demoModeEnabled);
 
   const mercadopagoMonthlyUrl = sanitizeMpLink(pay.mercadopago_pro_monthly_url);
   const mercadopagoAnnualUrl = sanitizeMpLink(pay.mercadopago_pro_annual_url);
