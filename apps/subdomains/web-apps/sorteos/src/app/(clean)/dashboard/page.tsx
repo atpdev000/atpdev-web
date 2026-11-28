@@ -133,6 +133,7 @@ export default function DashboardPage() {
   useEffect(() => {
     let cancelled = false;
 
+    let paymentConfirmPromise: Promise<unknown> | null = null;
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const oauthToken = params.get('token');
@@ -142,12 +143,13 @@ export default function DashboardPage() {
       }
       const payment = params.get('payment');
       const plan = params.get('plan');
-      const sessionId = params.get('session_id');
+      const sessionId = params.get('session_id') || params.get('checkout_id');
       if (payment === 'success' && plan && sessionId) {
-        api('/api/v1/billing/confirm', {
+        paymentConfirmPromise = api('/api/v1/billing/confirm', {
           method: 'POST',
           body: { planId: plan, sessionId },
         }).catch(() => undefined);
+        window.history.replaceState({}, '', window.location.pathname);
       }
       const connected = params.get('connected');
       if (connected) {
@@ -164,6 +166,9 @@ export default function DashboardPage() {
 
     (async () => {
       try {
+        if (paymentConfirmPromise) {
+          await paymentConfirmPromise;
+        }
         const [meRes, gRes, sRes, uRes] = await Promise.all([
           api<{ user: CurrentUser }>('/api/v1/auth/me').catch(() => null),
           api<{ data: Giveaway[] }>('/api/v1/giveaways').catch(() => null),

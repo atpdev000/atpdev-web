@@ -120,7 +120,7 @@ export interface SorteosOrderRecord {
   billingCycle: 'monthly' | 'annual';
   amountUsd: number;
   amountPen: number;
-  method: 'yape' | 'plin' | 'stripe';
+  method: 'yape' | 'plin' | 'stripe' | 'polar';
   status: 'pending' | 'paid' | 'rejected';
   operationCode?: string;
   payerPhone?: string;

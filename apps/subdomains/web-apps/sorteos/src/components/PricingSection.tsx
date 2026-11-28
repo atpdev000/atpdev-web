@@ -50,8 +50,12 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   const [licenseCode, setLicenseCode] = useState('');
   const [licenseMsg, setLicenseMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [redeeming, setRedeeming] = useState(false);
+  const [cardError, setCardError] = useState<string | null>(null);
+  const [cardRedirecting, setCardRedirecting] = useState(false);
   const [payCfg, setPayCfg] = useState({
     stripeApiConfigured: false,
+    polarApiConfigured: false,
+    cardApiConfigured: false,
     whatsappNumber: '51987006572',
     yapePhoneDisplay: '987 006 572',
     yapeHolder: 'Percy Acha Taipe (ATP Dev Perú)',
@@ -154,30 +158,48 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
       return;
     }
 
-    // Si Stripe API live está activo, redirige directo a Stripe Checkout Session
-    if (payCfg.stripeApiConfigured) {
-      setLoadingPlan(plan.id);
+    // Abre el modal unificado (Yape/Plin QR + Tarjeta Polar/Stripe + Licencia)
+    setLicenseMsg(null);
+    setYapeFeedback(null);
+    setCardError(null);
+    setCardRedirecting(false);
+    setOperationCode('');
+    setCheckoutPlan(plan);
+  };
+
+  const handleCardCheckout = async () => {
+    if (!checkoutPlan) return;
+    setCardError(null);
+
+    if (payCfg.cardApiConfigured || payCfg.polarApiConfigured || payCfg.stripeApiConfigured) {
+      setCardRedirecting(true);
       try {
         const res = await api<{ url: string }>('/api/v1/billing/checkout-session', {
           method: 'POST',
-          body: { planId: plan.id, billingCycle }
+          body: { planId: checkoutPlan.id, billingCycle },
         });
         if (res?.url) {
           window.location.href = res.url;
           return;
         }
-      } catch {
-        // continúa al modal unificado
+      } catch (err: any) {
+        const staticFallback = getCheckoutStripeUrl(checkoutPlan);
+        if (staticFallback) {
+          window.open(staticFallback, '_blank', 'noopener,noreferrer');
+          setCardRedirecting(false);
+          return;
+        }
+        setCardError(err?.message || 'No pudimos iniciar el checkout con tarjeta.');
       } finally {
-        setLoadingPlan(null);
+        setCardRedirecting(false);
       }
+      return;
     }
 
-    // Abre el modal de pagos unificado de ATP Dev (MercadoPago Yape/Plin QR + Stripe + Comprobante + Licencia)
-    setLicenseMsg(null);
-    setYapeFeedback(null);
-    setOperationCode('');
-    setCheckoutPlan(plan);
+    const staticUrl = getCheckoutStripeUrl(checkoutPlan);
+    if (staticUrl) {
+      window.open(staticUrl, '_blank', 'noopener,noreferrer');
+    }
   };
 
   const handleSubmitYapeOrder = async (e: React.FormEvent) => {
@@ -631,24 +653,36 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
 
               {payTab === 'card' && (
                 <div className="space-y-3 text-xs">
-                  {getCheckoutStripeUrl(checkoutPlan) ? (
+                  {payCfg.cardApiConfigured || getCheckoutStripeUrl(checkoutPlan) ? (
                     <>
                       <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
-                        Paga con Visa, Mastercard, Amex o Apple/Google Pay en nuestra pasarela internacional segura. Al confirmar, recibirás tu licencia para activar tu cuenta al instante.
+                        Paga con Visa, Mastercard, Amex o Apple/Google Pay en nuestra pasarela internacional segura.{' '}
+                        {payCfg.polarApiConfigured
+                          ? 'Tu plan se activará automáticamente en segundos al confirmar el pago.'
+                          : 'Al confirmar, recibirás tu licencia para activar tu cuenta al instante.'}
                       </p>
-                      <a
-                        href={getCheckoutStripeUrl(checkoutPlan)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="w-full py-3.5 px-4 rounded-xl bg-[#d91a7a] hover:bg-[#c2186b] text-white font-extrabold flex items-center justify-center gap-2 shadow-md"
+                      {cardError && (
+                        <p className="text-rose-500 font-semibold">{cardError}</p>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleCardCheckout}
+                        disabled={cardRedirecting}
+                        className="w-full py-3.5 px-4 rounded-xl bg-[#d91a7a] hover:bg-[#c2186b] text-white font-extrabold flex items-center justify-center gap-2 shadow-md cursor-pointer disabled:opacity-60"
                       >
-                        <CreditCard className="w-4 h-4" />
+                        {cardRedirecting ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          <CreditCard className="w-4 h-4" />
+                        )}
                         <span>
-                          {getCheckoutStripeUrl(checkoutPlan).includes('polar.sh')
-                            ? 'Ir a pago seguro con Tarjeta (Polar / Stripe)'
-                            : 'Ir a pago seguro con Tarjeta (Stripe)'}
+                          {cardRedirecting
+                            ? 'Abriendo pasarela segura...'
+                            : payCfg.polarApiConfigured || getCheckoutStripeUrl(checkoutPlan).includes('polar.sh')
+                              ? 'Pagar con Tarjeta Internacional (Polar)'
+                              : 'Ir a pago seguro con Tarjeta (Stripe)'}
                         </span>
-                      </a>
+                      </button>
                     </>
                   ) : (
                     <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-2">

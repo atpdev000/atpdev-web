@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSubdomainConfig } from '@atpdev/database';
+import { isPolarApiConfigured } from '@/lib/server/polar';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -80,10 +81,13 @@ export async function GET() {
     !/placeholder|dummy|xxx/i.test(stripeKey);
   const proPriceId = (process.env.STRIPE_PRICE_PRO_MONTHLY || '').trim();
   const stripeApiConfigured = hasRealStripeKey && proPriceId.startsWith('price_');
+  const polarApiConfigured = isPolarApiConfigured();
 
   return NextResponse.json({
     ok: true,
     stripeApiConfigured,
+    polarApiConfigured,
+    cardApiConfigured: polarApiConfigured || stripeApiConfigured,
     whatsappNumber,
     yapePhoneDisplay: formatPeruPhone(rawPhone),
     yapeHolder: (pay.yape_holder || 'Percy Acha Taipe (ATP Dev Perú)').trim(),
