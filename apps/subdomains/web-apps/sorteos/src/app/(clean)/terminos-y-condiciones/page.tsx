@@ -36,9 +36,12 @@ export default function TerminosPage() {
 
       <div className="glass-card rounded-3xl p-8 sm:p-12 border border-white/10 space-y-8 text-sm text-zinc-300 leading-relaxed font-sans">
         <section className="space-y-3">
-          <h2 className="text-lg font-bold font-display text-white">1. Objeto y Alcance del Servicio</h2>
+          <h2 className="text-lg font-bold font-display text-white">1. Objeto y Alcance del Servicio (Utilidad de Selección Aleatoria — Sin Apuestas ni Venta de Boletos)</h2>
           <p>
-            Sorteos Pro (operado por ATP Dev) es una plataforma tecnológica que provee herramientas para la extracción de comentarios públicos, filtrado de participantes y selección aleatoria de ganadores mediante algoritmos criptográficos (Web Crypto CSPRNG). El usuario organizador es el único responsable legal del cumplimiento de las bases del sorteo, entrega de los premios y leyes aplicables en su jurisdicción.
+            Sorteos Pro (operado por ATP Dev) es una herramienta SaaS de productividad y selección aleatoria (ruleta de nombres, generador de equipos, amigo invisible, lista aleatoria y selector de comentarios públicos para dinámicas gratuitas en redes sociales) mediante algoritmos criptográficos (Web Crypto CSPRNG).
+          </p>
+          <p className="text-zinc-300">
+            <strong>Prohibición expresa de apuestas, rifas pagas y loterías:</strong> Sorteos Pro <strong>no vende boletos ni tickets de rifa</strong>, no recauda dinero ni cuotas de inscripción de participantes, no administra fondos ni premios, ni opera juegos de azar, casinos o loterías. El uso de la plataforma está limitado estrictamente a selecciones aleatorias con participación gratuita (educación, equipos de trabajo, eventos y dinámicas gratuitas de creadores). Cualquier uso para apuestas o rifas con cobro de entrada está estrictamente prohibido. El organizador es el único responsable del cumplimiento de las leyes aplicables en su jurisdicción.
           </p>
         </section>
 
