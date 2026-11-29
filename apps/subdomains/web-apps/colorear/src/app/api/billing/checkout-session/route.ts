@@ -1,15 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDynamicPlanById } from '@/lib/server/ecosystemPayments';
+import {
+  createPolarCheckoutSession,
+  isPolarApiConfigured,
+  resolveColorearPolarProductId,
+} from '@/lib/server/polar';
 import { getAuthenticatedUser } from '@/lib/server/session';
 import { createOrder } from '@/lib/server/store';
 
 /**
  * POST /api/billing/checkout-session { planId, billingCycle }
- * Mismo motor directo Stripe REST que Sorteos Pro (sin SDK externo):
- * - Si STRIPE_SECRET_KEY está configurado: crea Checkout Session real en USD
- *   (usando STRIPE_PRICE_<PLAN>_<CYCLE> si existe, o price_data automático).
- * - Si aún no hay STRIPE_SECRET_KEY: responde indicando que use el canal Yape/Plin
- *   o que falta activar la clave Stripe en el servidor (nunca regala créditos sin pago).
+ * Prioridad:
+ * 1) Polar Checkout API (tarjeta internacional en USD desde Perú, acreditación automática)
+ * 2) Stripe Checkout REST si STRIPE_SECRET_KEY está configurado
+ * 3) Fallback informativo a Yape/Plin (nunca regala créditos sin pago)
  */
 export async function POST(req: NextRequest) {
   const user = getAuthenticatedUser(req);
@@ -44,17 +48,65 @@ export async function POST(req: NextRequest) {
   const stripeKey = process.env.STRIPE_SECRET_KEY?.trim();
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://colorear.atpdev.dev';
 
+  if (isPolarApiConfigured()) {
+    const productId = await resolveColorearPolarProductId(plan.id, billingCycle);
+    if (productId) {
+      const created = await createPolarCheckoutSession({
+        productId,
+        successUrl: `${siteUrl}/cuenta?payment=success&checkout_id={CHECKOUT_ID}&plan=${plan.id}`,
+        returnUrl: `${siteUrl}/planes?payment=cancelled`,
+        customerEmail: user.email,
+        customerName: user.name,
+        externalCustomerId: user.id,
+        metadata: {
+          app: 'colorear',
+          userId: user.id,
+          planId: plan.id,
+          billingCycle,
+          credits: String(plan.credits),
+        },
+      });
+
+      if (!created.ok) {
+        return NextResponse.json({ error: created.error }, { status: 502 });
+      }
+
+      const order = createOrder({
+        userId: user.id,
+        userEmail: user.email,
+        planId: plan.id,
+        billingCycle,
+        credits: plan.credits,
+        amountUsd,
+        amountPen,
+        method: 'polar',
+        stripeSessionId: created.checkout.id,
+      });
+
+      return NextResponse.json({
+        mode: 'live',
+        provider: 'polar',
+        polarConfigured: true,
+        stripeConfigured: true,
+        sessionId: created.checkout.id,
+        orderCode: order.orderCode,
+        url: created.checkout.url,
+      });
+    }
+  }
+
   if (!stripeKey) {
     return NextResponse.json({
       mode: 'yape_recommended',
       stripeConfigured: false,
+      polarConfigured: isPolarApiConfigured(),
       planId: plan.id,
       billingCycle,
       amountUsd,
       amountPen,
       credits: plan.credits,
       message:
-        'El pago automático con tarjeta Stripe se activa al configurar STRIPE_SECRET_KEY. Mientras tanto puedes pagar al instante por Yape o Plin (S/ ' +
+        'El pago automático con tarjeta se activa al configurar Polar o Stripe. Mientras tanto puedes pagar al instante por Yape o Plin (S/ ' +
         amountPen +
         ').',
     });

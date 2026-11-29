@@ -33,7 +33,7 @@ export interface StoredOrder {
   credits: number;
   amountUsd: number;
   amountPen: number;
-  method: 'stripe' | 'yape' | 'plin';
+  method: 'stripe' | 'polar' | 'yape' | 'plin';
   status: 'pending' | 'paid' | 'rejected';
   stripeSessionId?: string;
   operationCode?: string;
@@ -261,7 +261,7 @@ export function createOrder(input: {
   credits: number;
   amountUsd: number;
   amountPen: number;
-  method: 'stripe' | 'yape' | 'plin';
+  method: 'stripe' | 'polar' | 'yape' | 'plin';
   stripeSessionId?: string;
   operationCode?: string;
   payerPhone?: string;
@@ -316,13 +316,15 @@ export function listAllOrders(statusFilter?: 'pending' | 'paid' | 'rejected'): S
 export function markOrderPaidByMatcher(
   matcher: { orderCode?: string; stripeSessionId?: string },
   fallbackCreate?: {
-    userId: string;
+    userId?: string;
+    userEmail?: string;
     planId: ColorearPlanId;
     credits: number;
     amountUsd: number;
     amountPen: number;
     billingCycle: 'one_time' | 'monthly' | 'annual';
     stripeSessionId: string;
+    method?: 'stripe' | 'polar';
   }
 ): { order: StoredOrder; user: StoredUser; alreadyPaid: boolean } | null {
   const db = readDb();
@@ -333,7 +335,10 @@ export function markOrderPaidByMatcher(
   );
 
   if (!order && fallbackCreate) {
-    const u = db.users.find((x) => x.id === fallbackCreate.userId);
+    const cleanEmail = (fallbackCreate.userEmail || '').trim().toLowerCase();
+    const u =
+      (fallbackCreate.userId ? db.users.find((x) => x.id === fallbackCreate.userId) : undefined) ||
+      (cleanEmail ? db.users.find((x) => x.email.toLowerCase() === cleanEmail) : undefined);
     if (!u) return null;
     order = {
       id: generateId('ord'),
@@ -345,7 +350,7 @@ export function markOrderPaidByMatcher(
       credits: fallbackCreate.credits,
       amountUsd: fallbackCreate.amountUsd,
       amountPen: fallbackCreate.amountPen,
-      method: 'stripe',
+      method: fallbackCreate.method || 'stripe',
       status: 'pending',
       stripeSessionId: fallbackCreate.stripeSessionId,
       createdAt: new Date().toISOString(),

@@ -52,7 +52,7 @@ export default function CuentaClient() {
   const initialMode = searchParams.get('mode') === 'register' ? 'register' : 'login';
   const requestedPlan = searchParams.get('plan');
   const paymentStatus = searchParams.get('payment');
-  const sessionId = searchParams.get('session_id');
+  const sessionId = searchParams.get('checkout_id') || searchParams.get('session_id');
   const oauthSuccess = searchParams.get('oauth');
   const oauthWelcome = searchParams.get('welcome');
   const oauthError = searchParams.get('oauth_error');

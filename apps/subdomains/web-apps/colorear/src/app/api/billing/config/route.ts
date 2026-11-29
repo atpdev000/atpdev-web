@@ -9,7 +9,9 @@ export async function GET() {
   const plans = getDynamicColorearPlans();
 
   return NextResponse.json({
-    stripeConfigured: cfg.stripeApiConfigured,
+    stripeConfigured: cfg.cardApiConfigured,
+    polarConfigured: cfg.polarApiConfigured,
+    cardApiConfigured: cfg.cardApiConfigured,
     yapePhone: cfg.yapePhoneDisplay,
     plinPhone: cfg.yapePhoneDisplay,
     yapeHolder: cfg.yapeHolder,

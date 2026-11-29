@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { COLOREAR_PLANS, ColorearPlan, WELCOME_FREE_CREDITS } from '../plans';
+import { isPolarApiConfigured } from './polar';
 
 export interface EcosystemPaymentsConfig {
   whatsappNumber: string;
@@ -20,6 +21,8 @@ export interface EcosystemPaymentsConfig {
   demoModeEnabled: boolean;
   demoLicenseCode: string;
   stripeApiConfigured: boolean;
+  polarApiConfigured: boolean;
+  cardApiConfigured: boolean;
   // Precios, créditos y nombres dinámicos editables desde admin.atpdev.dev
   welcomeCredits: number;
   annualBillingEnabled: boolean;
@@ -119,21 +122,28 @@ export function getColorearPaymentsConfig(): EcosystemPaymentsConfig {
     Math.round(editorialPricePenMonthly * 12 * (1 - annualDiscountPercent / 100))
   );
 
-  const stripeKdpUrl =
-    process.env.STRIPE_LINK_MONTHLY ||
-    colorearPay.stripe_pro_monthly_url ||
-    descargadorPay.stripe_pro_monthly_url ||
-    'https://buy.stripe.com/test_6oUaEX1u63t25U1gJ51kA02';
+  const sanitizeCardLink = (raw: unknown): string => {
+    const u = String(raw || '').trim();
+    if (!u) return '';
+    if (!demoModeEnabled && /buy\.stripe\.com\/test_/i.test(u)) return '';
+    return u;
+  };
 
-  const stripeEditorialUrl =
+  const stripeKdpUrl = sanitizeCardLink(
+    process.env.STRIPE_LINK_MONTHLY ||
+      colorearPay.stripe_pro_monthly_url ||
+      ''
+  );
+
+  const stripeEditorialUrl = sanitizeCardLink(
     process.env.STRIPE_LINK_ANNUAL ||
-    colorearPay.stripe_business_monthly_url ||
-    colorearPay.stripe_pro_annual_url ||
-    descargadorPay.stripe_pro_annual_url ||
-    'https://buy.stripe.com/test_9B69ATegS4x6fuB3Wj1kA03';
+      colorearPay.stripe_business_monthly_url ||
+      colorearPay.stripe_pro_annual_url ||
+      ''
+  );
 
   const stripeEditorialAnnualUrl =
-    colorearPay.stripe_business_annual_url || stripeEditorialUrl;
+    sanitizeCardLink(colorearPay.stripe_business_annual_url) || stripeEditorialUrl;
 
   const mpKdpUrl =
     process.env.MERCADOPAGO_LINK_MONTHLY ||
@@ -179,6 +189,8 @@ export function getColorearPaymentsConfig(): EcosystemPaymentsConfig {
     demoModeEnabled,
     demoLicenseCode,
     stripeApiConfigured: Boolean(process.env.STRIPE_SECRET_KEY?.trim()),
+    polarApiConfigured: isPolarApiConfigured(),
+    cardApiConfigured: Boolean(process.env.STRIPE_SECRET_KEY?.trim()) || isPolarApiConfigured(),
     welcomeCredits,
     annualBillingEnabled,
     annualDiscountPercent,

@@ -97,10 +97,15 @@ export default function CheckoutModal({
   const annualMonthlyEquivalent = formatPrice(annualTotalNumber / 12, currentCurrency)
   const currentPriceDisplay = cycle === 'annual' ? annualTotalDisplay : monthlyPriceDisplay
 
-  // URLs de pasarela
-  const stripeUrl = cycle === 'annual'
-    ? (paymentConfig?.stripe_pro_annual_url || 'https://buy.stripe.com/test_dRm8wPa0Cd3C2HPakH1kA00')
-    : (paymentConfig?.stripe_pro_monthly_url || 'https://buy.stripe.com/test_5kQdR94GigfOeqxgJ51kA01')
+  // URLs de pasarela (Polar.sh / tarjeta internacional sin URLs de prueba)
+  const isBusinessPlan = plan === 'business'
+  const stripeUrl = isBusinessPlan
+    ? (cycle === 'annual'
+      ? (paymentConfig?.stripe_business_annual_url || '')
+      : (paymentConfig?.stripe_business_monthly_url || ''))
+    : (cycle === 'annual'
+      ? (paymentConfig?.stripe_pro_annual_url || '')
+      : (paymentConfig?.stripe_pro_monthly_url || ''))
 
   const mercadopagoUrl = cycle === 'annual'
     ? (paymentConfig?.mercadopago_pro_annual_url || 'https://mpago.la/2EJNTrd')
