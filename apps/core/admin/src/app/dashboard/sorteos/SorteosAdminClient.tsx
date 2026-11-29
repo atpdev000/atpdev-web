@@ -2001,12 +2001,12 @@ export default function SorteosAdminClient({
             </div>
           </div>
 
-          {/* Stripe Payment Links */}
+          {/* Polar / Tarjeta Internacional Payment Links */}
           <div className="p-5 rounded-2xl bg-slate-900/70 border border-indigo-500/30 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-white">Stripe Payment Links (Tarjeta Internacional)</h3>
+                  <h3 className="text-sm font-bold text-white">Polar Checkout Links (Tarjeta Internacional)</h3>
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                     ((siteConfig.payments?.stripe_pro_monthly_url || '').includes('/test_') ||
                      (siteConfig.payments?.stripe_pro_annual_url || '').includes('/test_'))
@@ -2019,22 +2019,22 @@ export default function SorteosAdminClient({
                       : 'MODO LIVE'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-400 mt-0.5">Enlaces usados en la página de planes de Sorteos Pro.</p>
+                <p className="text-xs text-slate-400 mt-0.5">Enlaces de respaldo Polar (buy.polar.sh) usados junto a la API de Polar en Sorteos Pro.</p>
               </div>
               <a
-                href="https://dashboard.stripe.com/payment-links"
+                href="https://polar.sh/dashboard/atpdev"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition shrink-0"
               >
                 <ExternalLink size={13} />
-                <span>Stripe Dashboard</span>
+                <span>Polar Dashboard</span>
               </a>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Link Stripe Pro Mensual (${siteConfig.payments?.pro_monthly_price ?? 9.99})</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Link Polar Pro Mensual (${siteConfig.payments?.pro_monthly_price ?? 9.99})</label>
                 <input
                   type="text"
                   value={siteConfig.payments?.stripe_pro_monthly_url || ''}
@@ -2042,12 +2042,12 @@ export default function SorteosAdminClient({
                     ...siteConfig,
                     payments: { ...(siteConfig.payments || {}), stripe_pro_monthly_url: e.target.value }
                   })}
-                  placeholder="https://buy.stripe.com/..."
+                  placeholder="https://buy.polar.sh/..."
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-indigo-300 font-mono text-xs"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Link Stripe Pro Anual (${siteConfig.payments?.pro_annual_price ?? 95.9})</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Link Polar Pro Anual (${siteConfig.payments?.pro_annual_price ?? 95.9})</label>
                 <input
                   type="text"
                   value={siteConfig.payments?.stripe_pro_annual_url || ''}
@@ -2055,12 +2055,12 @@ export default function SorteosAdminClient({
                     ...siteConfig,
                     payments: { ...(siteConfig.payments || {}), stripe_pro_annual_url: e.target.value }
                   })}
-                  placeholder="https://buy.stripe.com/..."
+                  placeholder="https://buy.polar.sh/..."
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-indigo-300 font-mono text-xs"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Link Stripe Business Mensual (${siteConfig.payments?.business_monthly_price ?? 24.99})</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Link Polar Business Mensual (${siteConfig.payments?.business_monthly_price ?? 24.99})</label>
                 <input
                   type="text"
                   value={siteConfig.payments?.stripe_business_monthly_url || ''}
@@ -2068,12 +2068,12 @@ export default function SorteosAdminClient({
                     ...siteConfig,
                     payments: { ...(siteConfig.payments || {}), stripe_business_monthly_url: e.target.value }
                   })}
-                  placeholder="Opcional (usa Pro Mensual si está vacío)"
+                  placeholder="https://buy.polar.sh/..."
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-indigo-300 font-mono text-xs"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Link Stripe Business Anual (${siteConfig.payments?.business_annual_price ?? 239.9})</label>
+                <label className="block text-xs font-bold text-slate-300 mb-1">Link Polar Business Anual (${siteConfig.payments?.business_annual_price ?? 239.9})</label>
                 <input
                   type="text"
                   value={siteConfig.payments?.stripe_business_annual_url || ''}
@@ -2081,7 +2081,7 @@ export default function SorteosAdminClient({
                     ...siteConfig,
                     payments: { ...(siteConfig.payments || {}), stripe_business_annual_url: e.target.value }
                   })}
-                  placeholder="Opcional (usa Pro Anual si está vacío)"
+                  placeholder="https://buy.polar.sh/..."
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-indigo-300 font-mono text-xs"
                 />
               </div>

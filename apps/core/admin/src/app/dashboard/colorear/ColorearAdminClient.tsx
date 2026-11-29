@@ -973,11 +973,11 @@ export default function ColorearAdminClient({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-300 flex items-center justify-center font-black">
-                  S
+                  P
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="text-sm font-bold text-white">Stripe Payment Links (Internacional)</h3>
+                    <h3 className="text-sm font-bold text-white">Polar Checkout Links (Internacional)</h3>
                     <span
                       className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
                         isStripeTestMode
@@ -989,25 +989,25 @@ export default function ColorearAdminClient({
                     </span>
                   </div>
                   <p className="text-xs text-slate-400">
-                    Reemplaza estos enlaces cuando actives tus Payment Links Live en Stripe Dashboard.
+                    Enlaces Polar (buy.polar.sh) sincronizados junto con la API de Polar en Colorear Pro.
                   </p>
                 </div>
               </div>
               <a
-                href="https://dashboard.stripe.com/payment-links"
+                href="https://polar.sh/dashboard/atpdev"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition shrink-0"
               >
                 <ExternalLink size={13} />
-                <span>Stripe Dashboard</span>
+                <span>Polar Dashboard</span>
               </a>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-300 block">
-                  Link Stripe — {payments.pro_plan_name ?? 'Pack KDP'} (${payments.pro_monthly_price ?? 9} USD / {payments.pro_credits ?? 120} cr.)
+                  Link Polar — {payments.pro_plan_name ?? 'Pack KDP'} (${payments.pro_monthly_price ?? 9} USD / {payments.pro_credits ?? 120} cr.)
                 </label>
                 <input
                   type="text"
@@ -1018,14 +1018,14 @@ export default function ColorearAdminClient({
                       payments: { ...payments, stripe_pro_monthly_url: e.target.value },
                     })
                   }
-                  placeholder="https://buy.stripe.com/..."
+                  placeholder="https://buy.polar.sh/..."
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-indigo-300 font-mono text-xs focus:border-indigo-500 outline-none"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-300 block">
-                  Link Stripe — {payments.business_plan_name ?? 'Plan Editorial'} Mensual (${payments.business_monthly_price ?? 19} USD)
+                  Link Polar — {payments.business_plan_name ?? 'Plan Editorial'} Mensual (${payments.business_monthly_price ?? 19} USD)
                 </label>
                 <input
                   type="text"
@@ -1036,14 +1036,14 @@ export default function ColorearAdminClient({
                       payments: { ...payments, stripe_pro_annual_url: e.target.value },
                     })
                   }
-                  placeholder="https://buy.stripe.com/..."
+                  placeholder="https://buy.polar.sh/..."
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-indigo-300 font-mono text-xs focus:border-indigo-500 outline-none"
                 />
               </div>
 
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-300 block">
-                  Link Stripe — Editorial Anual Opcional (${payments.business_annual_price ?? 182} USD)
+                  Link Polar — Editorial Anual Opcional (${payments.business_annual_price ?? 182} USD)
                 </label>
                 <input
                   type="text"
@@ -1054,7 +1054,7 @@ export default function ColorearAdminClient({
                       payments: { ...payments, stripe_business_annual_url: e.target.value },
                     })
                   }
-                  placeholder="Opcional (usa el mensual si está vacío)"
+                  placeholder="https://buy.polar.sh/..."
                   className="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-indigo-300 font-mono text-xs focus:border-indigo-500 outline-none"
                 />
               </div>
