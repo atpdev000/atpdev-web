@@ -201,25 +201,23 @@ const KNOWN_ORGANIZATIONS_METADATA: Record<string, {
   'BANCO INTERNACIONAL DEL PERÚ S.A.A. - INTERBANK': {
     shortName: 'INTERBANK',
     category: 'Empresas',
-    logo: '/logos/interbank.png',
+    logo: '/logos/interbank.svg',
     officialUrl: 'https://interbank.hiringroom.com/jobs'
   },
   'INTERBANK': {
     shortName: 'INTERBANK',
     category: 'Empresas',
-    logo: '/logos/interbank.png',
+    logo: '/logos/interbank.svg',
     officialUrl: 'https://interbank.hiringroom.com/jobs'
   },
   'BANCO DE CREDITO DEL PERU': {
     shortName: 'BCP',
     category: 'Empresas',
-    logo: '/logos/bcp.png',
     officialUrl: 'https://jobs.bcp.com.pe/'
   },
   'SCOTIABANK': {
     shortName: 'SCOTIABANK',
     category: 'Empresas',
-    logo: '/logos/scotiabank.png',
     officialUrl: 'https://scotiabank.evaluar.com/'
   }
 };
