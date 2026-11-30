@@ -20,7 +20,7 @@ export async function POST(request: Request) {
     });
 
     if (!success) {
-      return NextResponse.json({ error: 'Error guardando vista en BD' }, { status: 500 });
+      return NextResponse.json({ success: false }, { status: 202 });
     }
 
     return NextResponse.json({ success: true }, { status: 200 });

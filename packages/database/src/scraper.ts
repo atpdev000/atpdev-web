@@ -799,7 +799,7 @@ async function flushCdJobsAsync(jobsToPersist: JobPosting[]): Promise<void> {
 
     const sanitizedJobs = sanitizeJobListForDisk(Array.from(jobMap.values()));
     const serialized = JSON.stringify(sanitizedJobs);
-    const tmpPath = `${filePath}.${process.pid}.tmp`;
+    const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 7)}.tmp`;
     await fsMod.promises.writeFile(tmpPath, serialized, 'utf-8');
     await fsMod.promises.rename(tmpPath, filePath);
 
@@ -1658,18 +1658,18 @@ function extractServirDepartment(ubicacion: string): string {
 
 export function extractServirEntityLogo(entidad: string): string {
   const eLow = entidad.toLowerCase();
-  if (eLow.includes('educacion') || eLow.includes('minedu') || eLow.includes('ugel') || eLow.includes('drelm')) return '/logos/minedu.svg';
-  if (eLow.includes('sunat')) return '/logos/sunat.svg';
-  if (eLow.includes('mef') || eLow.includes('economia')) return '/logos/mef.svg';
-  if (eLow.includes('osiptel')) return '/logos/osiptel.svg';
-  if (eLow.includes('sedapal')) return '/logos/sedapal.svg';
-  if (eLow.includes('essalud') || eLow.includes('seguro social')) return '/logos/essalud.svg';
-  if (eLow.includes('onpe')) return '/logos/onpe.svg';
-  if (eLow.includes('reniec')) return '/logos/reniec.svg';
-  if (eLow.includes('banco central') || eLow.includes('bcrp')) return '/logos/bcrp.svg';
-  if (eLow.includes('poder judicial') || eLow.includes('corte superior')) return '/logos/poder-judicial.svg';
-  if (eLow.includes('salud') || eLow.includes('minsa') || eLow.includes('hospital') || eLow.includes('red de salud') || eLow.includes('diris')) return '/logos/minsa.svg';
-  if (eLow.includes('proinversion')) return '/logos/proinversion.svg';
+  if (eLow.includes('educacion') || eLow.includes('minedu') || eLow.includes('ugel') || eLow.includes('drelm')) return '/logos/minedu.jpg';
+  if (eLow.includes('sunat')) return '/logos/sunat.jpg';
+  if (eLow.includes('mef') || eLow.includes('economia')) return '/logos/mef.jpg';
+  if (eLow.includes('osiptel')) return '/logos/osiptel.jpg';
+  if (eLow.includes('sedapal')) return '/logos/orgs/th-imagen-SERVICIO-DE-AGUA-POTABLE-Y-ALCANTARILLADO-DE-LIMA-SEDAPAL.jpg';
+  if (eLow.includes('essalud') || eLow.includes('seguro social')) return '/logos/essalud.jpg';
+  if (eLow.includes('onpe')) return '/logos/onpe.jpg';
+  if (eLow.includes('reniec')) return '/logos/reniec.jpg';
+  if (eLow.includes('banco central') || eLow.includes('bcrp')) return '/logos/bcrp.jpg';
+  if (eLow.includes('poder judicial') || eLow.includes('corte superior')) return '/logos/poder-judicial.jpg';
+  if (eLow.includes('salud') || eLow.includes('minsa') || eLow.includes('hospital') || eLow.includes('red de salud') || eLow.includes('diris')) return '/logos/minsa.jpg';
+  if (eLow.includes('proinversion')) return '/logos/gob-pe.png';
   return '/logos/gob-pe.png';
 }
 
@@ -1977,7 +1977,7 @@ export const UNAJMA_OFFICIAL_JOBS: JobPosting[] = [
     entity_name: "UNIVERSIDAD NACIONAL JOSÉ MARÍA ARGUEDAS - UNAJMA",
     entity_ruc: "20452391039",
     entity_verified: true,
-    entity_logo: "/logos/unajma.png",
+    entity_logo: "/logos/gob-pe.png",
     sector_type: "D.L. 276",
     region: "Apurímac",
     category: "Administración, Salud y Contabilidad",
@@ -2089,7 +2089,7 @@ export const UNAJMA_OFFICIAL_JOBS: JobPosting[] = [
     entity_name: "UNIVERSIDAD NACIONAL JOSÉ MARÍA ARGUEDAS - UNAJMA",
     entity_ruc: "20452391039",
     entity_verified: true,
-    entity_logo: "/logos/unajma.png",
+    entity_logo: "/logos/gob-pe.png",
     sector_type: "CAS 1057",
     region: "Apurímac",
     category: "Administración y Servicios Generales",
@@ -2159,7 +2159,7 @@ export const UNAJMA_OFFICIAL_JOBS: JobPosting[] = [
     entity_name: "UNIVERSIDAD NACIONAL JOSÉ MARÍA ARGUEDAS - UNAJMA",
     entity_ruc: "20452391039",
     entity_verified: true,
-    entity_logo: "/logos/unajma.png",
+    entity_logo: "/logos/gob-pe.png",
     sector_type: "CAS 1057",
     region: "Apurímac",
     category: "Administración y Servicios",
@@ -2203,7 +2203,7 @@ export const UNAJMA_OFFICIAL_JOBS: JobPosting[] = [
     entity_name: "UNIVERSIDAD NACIONAL JOSÉ MARÍA ARGUEDAS - UNAJMA",
     entity_ruc: "20452391039",
     entity_verified: true,
-    entity_logo: "/logos/unajma.png",
+    entity_logo: "/logos/gob-pe.png",
     sector_type: "D.L. 276",
     region: "Apurímac",
     category: "Administración",

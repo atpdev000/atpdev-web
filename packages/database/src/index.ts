@@ -1034,8 +1034,11 @@ import { translate as googleTranslate } from '@vitalets/google-translate-api';
  * @param targetLang Código del idioma (ej: "en", "ru", "hi")
  */
 export async function translateText(sourceText: string, targetLang: string): Promise<string> {
-  if (!sourceText) return sourceText;
-  if (targetLang === 'es') return sourceText;
+  if (!sourceText || !targetLang || targetLang === 'es' || !/^[a-z]{2}(-[A-Za-z]{2,4})?$/.test(targetLang)) {
+    return sourceText;
+  }
+
+  if (!supabase) return sourceText;
 
   // 1. Buscar en la base de datos de caché
   const { data: cached } = await supabase
@@ -1055,13 +1058,15 @@ export async function translateText(sourceText: string, targetLang: string): Pro
 
     // 3. Guardar asíncronamente en Supabase (fire and forget)
     // Usamos adminSupabase (service_role) para garantizar escritura en SSR/SSG saltando RLS
-    adminSupabase.from('translation_cache').insert([
-      { source_text: sourceText, target_lang: targetLang, translated_text: text }
-    ]).then(({ error }) => {
-      if (error && error.code !== '23505') { // Ignorar error de unique constraint (race condition)
-        console.error('Error caching translation:', error);
-      }
-    });
+    if (adminSupabase) {
+      adminSupabase.from('translation_cache').insert([
+        { source_text: sourceText, target_lang: targetLang, translated_text: text }
+      ]).then(({ error }: { error: any }) => {
+        if (error && error.code !== '23505') { // Ignorar error de unique constraint (race condition)
+          console.error('Error caching translation:', error);
+        }
+      });
+    }
 
     return text;
   } catch (error) {

@@ -79,6 +79,26 @@ const nextConfig = {
         destination: '/en/terms',
         permanent: true,
       },
+      {
+        source: '/apps/master-at-pdf',
+        destination: '/apps/masteratpdf-pro',
+        permanent: true,
+      },
+      {
+        source: '/en/apps/master-at-pdf',
+        destination: '/en/apps/masteratpdf-pro',
+        permanent: true,
+      },
+      {
+        source: '/apps/dni-scanner',
+        destination: '/apps/dni-scanner-pro',
+        permanent: true,
+      },
+      {
+        source: '/en/apps/dni-scanner',
+        destination: '/en/apps/dni-scanner-pro',
+        permanent: true,
+      },
     ];
   },
   compiler: {

@@ -26,7 +26,9 @@ export async function trackPageView(data: {
   user_agent?: string;
   session_id?: string;
 }): Promise<boolean> {
-  const { error } = await supabase.from('page_views').insert([
+  const client = supabase || adminSupabase;
+  if (!client) return false;
+  const { error } = await client.from('page_views').insert([
     {
       domain: data.domain,
       path: data.path,
@@ -52,6 +54,45 @@ export type AnalyticsSummary = {
   visitsByPath: { domain: string; path: string; count: number }[];
 };
 
+async function fetchAllPageViewsSince<T>(
+  columns: string,
+  sinceIso: string
+): Promise<{ data: T[] | null; error: any }> {
+  const client = adminSupabase || supabase;
+  if (!client) {
+    return { data: null, error: new Error('Supabase client not initialized') };
+  }
+
+  const pageSize = 1000;
+  const maxRows = 50000;
+  const allRows: T[] = [];
+
+  for (let from = 0; from < maxRows; from += pageSize) {
+    const { data, error } = await client
+      .from('page_views')
+      .select(columns)
+      .gte('created_at', sinceIso)
+      .order('created_at', { ascending: false })
+      .range(from, from + pageSize - 1);
+
+    if (error) {
+      return { data: allRows.length > 0 ? allRows : null, error };
+    }
+
+    if (!data || data.length === 0) {
+      break;
+    }
+
+    allRows.push(...(data as T[]));
+
+    if (data.length < pageSize) {
+      break;
+    }
+  }
+
+  return { data: allRows, error: null };
+}
+
 export async function getAnalyticsSummary(): Promise<AnalyticsSummary | null> {
   // En Supabase, para hacer agregaciones complejas sin RPC, a veces es más fácil traer la data de los últimos 30 días
   // o hacer conteos. Dado que page_views crecerá mucho, lo ideal sería RPC. Pero por ahora, traeremos todo o las agruparemos
@@ -60,10 +101,10 @@ export async function getAnalyticsSummary(): Promise<AnalyticsSummary | null> {
   const thirtyDaysAgo = new Date();
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-  const { data, error } = await adminSupabase
-    .from('page_views')
-    .select('domain, path')
-    .gte('created_at', thirtyDaysAgo.toISOString());
+  const { data, error } = await fetchAllPageViewsSince<{ domain: string; path: string }>(
+    'domain, path',
+    thirtyDaysAgo.toISOString()
+  );
 
   if (error) {
     console.error('Error fetching analytics summary:', error);
@@ -116,10 +157,10 @@ export async function getTrafficChartData(): Promise<TrafficChartData[]> {
   const thirtyDaysAgo = new Date();
   thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 29); // 30 dias incluyéndo hoy
 
-  const { data, error } = await adminSupabase
-    .from('page_views')
-    .select('created_at')
-    .gte('created_at', thirtyDaysAgo.toISOString());
+  const { data, error } = await fetchAllPageViewsSince<{ created_at: string }>(
+    'created_at',
+    thirtyDaysAgo.toISOString()
+  );
 
   if (error) {
     console.error('Error fetching chart data:', error);

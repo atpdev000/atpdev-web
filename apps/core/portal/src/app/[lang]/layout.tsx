@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { notFound } from "next/navigation";
 import { Hanken_Grotesk, Inter, Fira_Code, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";
 import CookieBanner from "@/components/CookieBanner";
@@ -73,6 +74,9 @@ export async function generateMetadata(
   { params }: { params: Promise<{ lang: string }> }
 ): Promise<Metadata> {
   const { lang = 'es' } = await params;
+  if (!supportedLocales.includes(lang)) {
+    notFound();
+  }
   const config = await getSiteConfig();
 
   const descBase = "Publicación técnica de Ingeniería de Software: guías prácticas de Android Offline-First, Next.js, Core Web Vitals, WebAssembly, visión computacional e infraestructura web.";
@@ -193,6 +197,9 @@ export default async function RootLayout({
   params: Promise<{ lang: string }>;
 }>) {
   const { lang = 'es' } = await params;
+  if (!supportedLocales.includes(lang)) {
+    notFound();
+  }
   const config = await getSiteConfig();
 
   // Valores por defecto

@@ -460,7 +460,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "WebAssembly",
       "Seguridad Documental"
     ],
-    "relatedProjectSlug": "master-at-pdf",
+    "relatedProjectSlug": "masteratpdf-pro",
     "relatedProjectName": "MasterAtPDF",
     "es": {
       "title": "Arquitectura híbrida para procesamiento PDF: WebAssembly en el navegador + FastAPI y PyMuPDF C++",
@@ -487,7 +487,7 @@ export const BLOG_POSTS: BlogPost[] = [
       "Procesamiento de Imágenes",
       "Privacidad"
     ],
-    "relatedProjectSlug": "dni-scanner",
+    "relatedProjectSlug": "dni-scanner-pro",
     "relatedProjectName": "DNI Scanner Perú",
     "es": {
       "title": "Geometría proyectiva y umbralización adaptativa para digitalización de documentos de identidad",

@@ -2506,7 +2506,7 @@ export function getOfficialEntityPortalUrl(entityName?: string, sectorType?: str
   if (norm.includes('TELEFONICA') || norm.includes('TELEFÓNICA') || norm.includes('MOVISTAR')) return 'https://telefonica.com.pe/trabaja-con-nosotros/';
 
   if (sectorType === 'Privado') {
-    return 'https://empleos.atpdev.dev/empleos';
+    return 'https://chamba.atpdev.dev/empleos';
   }
 
   // Sector Público: Resolver a través del Directorio Canónico Oficial
