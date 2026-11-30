@@ -105,3 +105,4 @@ export async function saveOrShareCanvasPNG(canvas, fileName, shareTitle = 'Mi Ma
   document.body.removeChild(link);
   return 'downloaded';
 }
+

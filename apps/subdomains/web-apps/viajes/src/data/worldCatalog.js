@@ -1,7 +1,11 @@
 /**
- * World Countries Catalog mapped to Natural Earth / world-atlas ISO-3166 numeric IDs.
- * Supports Scratch-Off World Map + drill-down registry (`hasDetailedMap`) starting with Peru.
+ * Global Countries Catalog (176 nations = 100% of inhabited World Map)
+ * + Lazy ADM1 (states/provinces/oblasts/departments) loader with offline cache.
  */
+
+import worldCountriesMeta from './worldCountriesMeta.json';
+import peruGeo from './peruGeo.json';
+import { PERU_REGION_BY_ID, PERU_REGIONS } from './peruCatalog';
 
 export const SCRATCH_PALETTE = [
   '#E04F5F',
@@ -16,100 +20,175 @@ export const SCRATCH_PALETTE = [
   '#84CC16',
 ];
 
-export const WORLD_COUNTRY_META = {
-  // América del Sur
-  '604': { name: 'Perú', flag: '🇵🇪', continent: 'América del Sur', color: '#E03E52', hasDetailedMap: true },
-  '032': { name: 'Argentina', flag: '🇦🇷', continent: 'América del Sur', color: '#38BDF8' },
-  '068': { name: 'Bolivia', flag: '🇧🇴', continent: 'América del Sur', color: '#EAB308' },
-  '076': { name: 'Brasil', flag: '🇧🇷', continent: 'América del Sur', color: '#10B981' },
-  '152': { name: 'Chile', flag: '🇨🇱', continent: 'América del Sur', color: '#EF4444' },
-  '170': { name: 'Colombia', flag: '🇨🇴', continent: 'América del Sur', color: '#F59E0B' },
-  '218': { name: 'Ecuador', flag: '🇪🇨', continent: 'América del Sur', color: '#FBBF24' },
-  '328': { name: 'Guyana', flag: '🇬🇾', continent: 'América del Sur', color: '#22C55E' },
-  '600': { name: 'Paraguay', flag: '🇵🇾', continent: 'América del Sur', color: '#F43F5E' },
-  '740': { name: 'Surinam', flag: '🇸🇷', continent: 'América del Sur', color: '#14B8A6' },
-  '858': { name: 'Uruguay', flag: '🇺🇾', continent: 'América del Sur', color: '#60A5FA' },
-  '862': { name: 'Venezuela', flag: '🇻🇪', continent: 'América del Sur', color: '#F97316' },
+export const WORLD_COUNTRY_META = worldCountriesMeta;
 
-  // América del Norte y Centroamérica
-  '484': { name: 'México', flag: '🇲🇽', continent: 'América del Norte y Centro', color: '#16A34A' },
-  '840': { name: 'Estados Unidos', flag: '🇺🇸', continent: 'América del Norte y Centro', color: '#3B82F6' },
-  '124': { name: 'Canadá', flag: '🇨🇦', continent: 'América del Norte y Centro', color: '#DC2626' },
-  '188': { name: 'Costa Rica', flag: '🇨🇷', continent: 'América del Norte y Centro', color: '#06B6D4' },
-  '591': { name: 'Panamá', flag: '🇵🇦', continent: 'América del Norte y Centro', color: '#EC4899' },
-  '192': { name: 'Cuba', flag: '🇨🇺', continent: 'América del Norte y Centro', color: '#2563EB' },
-  '214': { name: 'República Dominicana', flag: '🇩🇴', continent: 'América del Norte y Centro', color: '#E11D48' },
-  '320': { name: 'Guatemala', flag: '🇬🇹', continent: 'América del Norte y Centro', color: '#0EA5E9' },
-  '222': { name: 'El Salvador', flag: '🇸🇻', continent: 'América del Norte y Centro', color: '#6366F1' },
-  '340': { name: 'Honduras', flag: '🇭🇳', continent: 'América del Norte y Centro', color: '#38BDF8' },
-  '558': { name: 'Nicaragua', flag: '🇳🇮', continent: 'América del Norte y Centro', color: '#0284C7' },
-  '388': { name: 'Jamaica', flag: '🇯🇲', continent: 'América del Norte y Centro', color: '#84CC16' },
-  '630': { name: 'Puerto Rico', flag: '🇵🇷', continent: 'América del Norte y Centro', color: '#F43F5E' },
+export const ALL_WORLD_COUNTRIES = Object.values(worldCountriesMeta).sort((a, b) =>
+  a.name.localeCompare(b.name, 'es')
+);
 
-  // Europa
-  '724': { name: 'España', flag: '🇪🇸', continent: 'Europa', color: '#EA580C' },
-  '250': { name: 'Francia', flag: '🇫🇷', continent: 'Europa', color: '#3B82F6' },
-  '380': { name: 'Italia', flag: '🇮🇹', continent: 'Europa', color: '#10B981' },
-  '620': { name: 'Portugal', flag: '🇵🇹', continent: 'Europa', color: '#059669' },
-  '826': { name: 'Reino Unido', flag: '🇬🇧', continent: 'Europa', color: '#E11D48' },
-  '276': { name: 'Alemania', flag: '🇩🇪', continent: 'Europa', color: '#F59E0B' },
-  '756': { name: 'Suiza', flag: '🇨🇭', continent: 'Europa', color: '#EF4444' },
-  '528': { name: 'Países Bajos', flag: '🇳🇱', continent: 'Europa', color: '#F97316' },
-  '056': { name: 'Bélgica', flag: '🇧🇪', continent: 'Europa', color: '#D97706' },
-  '040': { name: 'Austria', flag: '🇦🇹', continent: 'Europa', color: '#EC4899' },
-  '300': { name: 'Grecia', flag: '🇬🇷', continent: 'Europa', color: '#0EA5E9' },
-  '191': { name: 'Croacia', flag: '🇭🇷', continent: 'Europa', color: '#F43F5E' },
-  '203': { name: 'República Checa', flag: '🇨🇿', continent: 'Europa', color: '#6366F1' },
-  '616': { name: 'Polonia', flag: '🇵🇱', continent: 'Europa', color: '#E11D48' },
-  '372': { name: 'Irlanda', flag: '🇮🇪', continent: 'Europa', color: '#22C55E' },
-  '752': { name: 'Suecia', flag: '🇸🇪', continent: 'Europa', color: '#FACC15' },
-  '578': { name: 'Noruega', flag: '🇳🇴', continent: 'Europa', color: '#EF4444' },
-  '208': { name: 'Dinamarca', flag: '🇩🇰', continent: 'Europa', color: '#F43F5E' },
-  '246': { name: 'Finlandia', flag: '🇫🇮', continent: 'Europa', color: '#38BDF8' },
-  '352': { name: 'Islandia', flag: '🇮🇸', continent: 'Europa', color: '#06B6D4' },
-  '348': { name: 'Hungría', flag: '🇭🇺', continent: 'Europa', color: '#14B8A6' },
-  '792': { name: 'Turquía', flag: '🇹🇷', continent: 'Europa', color: '#DC2626' },
-  '643': { name: 'Rusia', flag: '🇷🇺', continent: 'Europa', color: '#8B5CF6' },
+/**
+ * Resolves a stable country ID for every feature in world-atlas/countries-110m.json
+ * (including territories without an ISO numeric code like Kosovo, N. Cyprus, Somaliland).
+ */
+export function resolveAtlasCountryId(feature) {
+  if (feature?.id != null && String(feature.id).trim() !== '') {
+    return String(feature.id).padStart(3, '0');
+  }
+  const rawName = String(feature?.properties?.name || '').toLowerCase();
+  if (rawName.includes('kosovo')) return 'XKX';
+  if (rawName.includes('cyprus')) return 'CYN';
+  if (rawName.includes('somaliland')) return 'SOL';
+  return rawName.replace(/[^a-z0-9]/g, '').toUpperCase().slice(0, 6) || 'UNK';
+}
 
-  // Asia
-  '392': { name: 'Japón', flag: '🇯🇵', continent: 'Asia', color: '#F43F5E' },
-  '410': { name: 'Corea del Sur', flag: '🇰🇷', continent: 'Asia', color: '#3B82F6' },
-  '156': { name: 'China', flag: '🇨🇳', continent: 'Asia', color: '#DC2626' },
-  '356': { name: 'India', flag: '🇮🇳', continent: 'Asia', color: '#F97316' },
-  '764': { name: 'Tailandia', flag: '🇹🇭', continent: 'Asia', color: '#8B5CF6' },
-  '704': { name: 'Vietnam', flag: '🇻🇳', continent: 'Asia', color: '#EF4444' },
-  '360': { name: 'Indonesia', flag: '🇮🇩', continent: 'Asia', color: '#10B981' },
-  '784': { name: 'Emiratos Árabes', flag: '🇦🇪', continent: 'Asia', color: '#F59E0B' },
-  '376': { name: 'Israel', flag: '🇮🇱', continent: 'Asia', color: '#0EA5E9' },
-  '400': { name: 'Jordania', flag: '🇯🇴', continent: 'Asia', color: '#D97706' },
-  '458': { name: 'Malasia', flag: '🇲🇾', continent: 'Asia', color: '#14B8A6' },
-  '608': { name: 'Filipinas', flag: '🇵🇭', continent: 'Asia', color: '#06B6D4' },
-
-  // África
-  '504': { name: 'Marruecos', flag: '🇲🇦', continent: 'África', color: '#DC2626' },
-  '818': { name: 'Egipto', flag: '🇪🇬', continent: 'África', color: '#D97706' },
-  '710': { name: 'Sudáfrica', flag: '🇿🇦', continent: 'África', color: '#10B981' },
-  '404': { name: 'Kenia', flag: '🇰🇪', continent: 'África', color: '#EA580C' },
-  '834': { name: 'Tanzania', flag: '🇹🇿', continent: 'África', color: '#06B6D4' },
-  '450': { name: 'Madagascar', flag: '🇲🇬', continent: 'África', color: '#EC4899' },
-
-  // Oceanía
-  '036': { name: 'Australia', flag: '🇦🇺', continent: 'Oceanía', color: '#F59E0B' },
-  '554': { name: 'Nueva Zelanda', flag: '🇳🇿', continent: 'Oceanía', color: '#EC4899' },
-};
-
-export function getCountryMeta(numericId, fallbackName = '') {
-  const key = String(numericId || '').padStart(3, '0');
+export function getCountryMeta(countryId, fallbackName = '') {
+  const raw = String(countryId || '');
+  const key = /^\d+$/.test(raw) ? raw.padStart(3, '0') : raw;
   const known = WORLD_COUNTRY_META[key];
-  if (known) return { id: key, ...known };
+  if (known) return { ...known };
+
   const hash = key.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
   return {
     id: key,
+    iso2: key.slice(0, 2).toUpperCase(),
+    a3: key,
     name: fallbackName || `País ${key}`,
     flag: '🌍',
     continent: 'Mundo',
     color: SCRATCH_PALETTE[hash % SCRATCH_PALETTE.length],
+    divisionLabel: 'regiones',
+    regionCount: 1,
     hasDetailedMap: false,
   };
 }
 
+/**
+ * Builds the canonical scopeKey for a sub-region inside a country:
+ *  - Peru ('604' / 'PE') + '08' -> 'PE-08'
+ *  - Russia ('643' / 'RU') + 'MOW' -> 'RU-MOW'
+ */
+export function getRegionScopeKey(countryIso2, regionId) {
+  const prefix = String(countryIso2 || 'XX').toUpperCase();
+  const rid = String(regionId || '');
+  if (rid.startsWith(`${prefix}-`)) return rid;
+  return `${prefix}-${rid}`;
+}
+
+/**
+ * Builds the bundled curated Peru ADM1 payload in the exact universal schema
+ * (0 ms load time, preserves all 25 departments + Callao + 1,874 INEI districts).
+ */
+function buildBundledPeruData() {
+  return {
+    countryId: '604',
+    iso2: 'PE',
+    name: 'Perú',
+    flag: '🇵🇪',
+    continent: 'América del Sur',
+    divisionLabel: 'departamentos',
+    isCuratedPeru: true,
+    projection: { type: 'mercator', rotate: [0, 0] },
+    canvas: { width: 760, height: 980, layout: 'portrait' },
+    features: peruGeo.features.map((f) => {
+      const id = f.properties.id;
+      const meta = PERU_REGION_BY_ID[id] || {
+        id,
+        name: f.properties.name,
+        color: '#147D5C',
+        macroRegion: 'Perú',
+        capital: '',
+        tagline: '',
+        highlights: [],
+        labelOffset: { dx: 0, dy: 0 },
+      };
+      return {
+        type: 'Feature',
+        properties: {
+          id,
+          name: meta.name,
+          localName: '',
+          type: id === '07' ? 'Provincia Constitucional' : 'Departamento',
+          macroRegion: meta.macroRegion,
+          capital: meta.capital,
+          tagline: meta.tagline,
+          highlights: meta.highlights || [],
+          labelOffset: meta.labelOffset || { dx: 0, dy: 0 },
+          color: meta.color,
+        },
+        geometry: f.geometry,
+      };
+    }),
+    regionsList: PERU_REGIONS.map((r) => ({
+      id: r.id,
+      scopeKey: `PE-${r.id}`,
+      name: r.name,
+      localName: '',
+      type: r.id === '07' ? 'Provincia Constitucional' : 'Departamento',
+      macroRegion: r.macroRegion,
+      capital: r.capital,
+      tagline: r.tagline,
+      highlights: r.highlights || [],
+      color: r.color,
+    })),
+  };
+}
+
+const adm1Cache = new Map();
+const adm1Pending = new Map();
+
+export const PERU_COUNTRY_DATA = buildBundledPeruData();
+adm1Cache.set('604', PERU_COUNTRY_DATA);
+
+export function getCachedCountryAdm1(countryId) {
+  const key = /^\d+$/.test(String(countryId || '')) ? String(countryId).padStart(3, '0') : String(countryId || '');
+  return adm1Cache.get(key) || null;
+}
+
+/**
+ * Loads the ADM1 states/provinces map bundle for ANY of the 176 countries in the world.
+ * Uses static ./maps/adm1/{id}.json (works both over HTTPS and offline inside Capacitor Android APK).
+ */
+export async function loadCountryAdm1(countryId) {
+  const raw = String(countryId || '604');
+  const key = /^\d+$/.test(raw) ? raw.padStart(3, '0') : raw;
+  if (adm1Cache.has(key)) return adm1Cache.get(key);
+  if (adm1Pending.has(key)) return adm1Pending.get(key);
+
+  const meta = getCountryMeta(key);
+  const promise = (async () => {
+    const resp = await fetch(`./maps/adm1/${encodeURIComponent(key)}.json`);
+    if (!resp.ok) {
+      throw new Error(`No se encontró el mapa detallado para ${meta.name} (${key})`);
+    }
+    const data = await resp.json();
+    const iso2 = data.iso2 || meta.iso2;
+    const normalized = {
+      ...data,
+      countryId: key,
+      iso2,
+      name: meta.name || data.name,
+      flag: meta.flag || data.flag || '🌍',
+      continent: meta.continent || 'Mundo',
+      divisionLabel: data.divisionLabel || meta.divisionLabel || 'regiones',
+      isCuratedPeru: false,
+      regionsList: (data.features || []).map((f) => ({
+        id: f.properties.id,
+        scopeKey: getRegionScopeKey(iso2, f.properties.id),
+        name: f.properties.name,
+        localName: f.properties.localName || '',
+        type: f.properties.type || '',
+        macroRegion: f.properties.macroRegion || meta.continent || '',
+        color: f.properties.color || '#1E6FA8',
+      })),
+    };
+    adm1Cache.set(key, normalized);
+    adm1Pending.delete(key);
+    return normalized;
+  })().catch((err) => {
+    adm1Pending.delete(key);
+    throw err;
+  });
+
+  adm1Pending.set(key, promise);
+  return promise;
+}

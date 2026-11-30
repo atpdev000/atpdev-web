@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  Map,
+  Map as MapIcon,
   Grid,
   Globe2,
   BookOpen,
@@ -14,24 +14,35 @@ import {
   ChevronRight,
   Sun,
   Moon,
-  Frame,
   Pencil,
   Check,
   HardDriveDownload,
   Crown,
   LogIn,
   LogOut,
+  Plus,
+  Search,
+  Loader2,
 } from 'lucide-react';
-import PeruPhotoMap from './components/PeruPhotoMap';
-import PeruStoryGrid from './components/PeruStoryGrid';
+import CountryPhotoMap from './components/CountryPhotoMap';
+import CountryStoryGrid from './components/CountryStoryGrid';
+import CountrySwitcherMenu from './components/CountrySwitcherMenu';
 import WorldScratchMap from './components/WorldScratchMap';
 import RegionAlbumDrawer from './components/RegionAlbumDrawer';
 import MemoryTimeline from './components/MemoryTimeline';
 import AuthModal from './components/AuthModal';
 import UpgradeModal from './components/UpgradeModal';
 import AdSenseBanner from './components/AdSenseBanner';
-import { PERU_REGIONS, TOTAL_PERU_DISTRICTS } from './data/peruCatalog';
-import { getCountryMeta } from './data/worldCatalog';
+import { TOTAL_PERU_DISTRICTS, normalizeText } from './data/peruCatalog';
+import {
+  ALL_WORLD_COUNTRIES,
+  PERU_COUNTRY_DATA,
+  WORLD_COUNTRY_META,
+  getCachedCountryAdm1,
+  getCountryMeta,
+  getRegionScopeKey,
+  loadCountryAdm1,
+} from './data/worldCatalog';
 import {
   DEFAULT_ALBUM_STATE,
   loadAlbumData,
@@ -41,29 +52,47 @@ import {
   replaceAllAlbumData,
 } from './utils/storage';
 import {
-  exportPeruPosterPNG,
-  exportPeruStoryPNG,
+  exportCountryPosterPNG,
+  exportCountryStoryPNG,
   exportWorldMapPNG,
 } from './utils/exportPosters';
 import { apiFetch } from './utils/mobileBridge';
+
+// Reverse lookup: ISO2 ("PE", "RU", "US", ...) -> Country ID ("604", "643", "840", ...)
+const COUNTRY_ID_BY_ISO2 = {};
+for (const c of Object.values(WORLD_COUNTRY_META)) {
+  if (c.iso2 && !COUNTRY_ID_BY_ISO2[c.iso2]) {
+    COUNTRY_ID_BY_ISO2[c.iso2] = c.id;
+  }
+}
 
 export default function App() {
   const [albumState, setAlbumState] = useState(DEFAULT_ALBUM_STATE);
   const [photos, setPhotos] = useState([]);
   const [loaded, setLoaded] = useState(false);
 
-  // Navigation: 'peru_map' | 'story_grid' | 'world_map' | 'timeline'
-  const [activeTab, setActiveTab] = useState('peru_map');
+  // Navigation: 'country_map' | 'story_grid' | 'world_map' | 'timeline'
+  const [activeTab, setActiveTab] = useState('country_map');
 
-  // Selected Region (Peru "01".."25") or Country (World ISO numeric)
-  const [selectedPeruId, setSelectedPeruId] = useState('08'); // Cusco selected by default on desktop
+  // Active Country Detailed Map (100% of 176 world countries supported!)
+  const [activeCountryId, setActiveCountryId] = useState('604'); // Peru default
+  const [activeCountryData, setActiveCountryData] = useState(PERU_COUNTRY_DATA);
+  const [loadingCountryMap, setLoadingCountryMap] = useState(false);
+  const [countryLoadError, setCountryLoadError] = useState('');
+
+  // Selected Region ID per country (remembered per country when switching!)
+  const [selectedRegionByCountry, setSelectedRegionByCountry] = useState({ '604': '08' });
+  const [regionQuickSearch, setRegionQuickSearch] = useState('');
+  const [showAddCountryModal, setShowAddCountryModal] = useState(false);
+  const [addCountryQuery, setAddCountryQuery] = useState('');
+
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [selectedWorldCountry, setSelectedWorldCountry] = useState({
     id: '604',
     ...getCountryMeta('604'),
   });
 
-  // Profile name editor modal/inline
+  // Profile name editor modal
   const [editingProfile, setEditingProfile] = useState(false);
   const [nameDraft, setNameDraft] = useState('');
   const [prefixDraft, setPrefixDraft] = useState('');
@@ -80,7 +109,11 @@ export default function App() {
   const [googleOAuthEnabled, setGoogleOAuthEnabled] = useState(true);
   const [billingConfig, setBillingConfig] = useState(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [upgradeModalState, setUpgradeModalState] = useState({ open: false, reason: null, regionName: '' });
+  const [upgradeModalState, setUpgradeModalState] = useState({
+    open: false,
+    reason: null,
+    regionName: '',
+  });
 
   // Lightbox & export state
   const [lightboxPhotoId, setLightboxPhotoId] = useState(null);
@@ -99,10 +132,12 @@ export default function App() {
     loadAlbumData().then(({ state, photos: savedPhotos }) => {
       setAlbumState(state);
       setPhotos(savedPhotos);
+      if (state.lastCountryId && WORLD_COUNTRY_META[state.lastCountryId]) {
+        setActiveCountryId(state.lastCountryId);
+      }
       setLoaded(true);
     });
 
-    // Load authenticated user session & server-side plan limits
     apiFetch('/api/auth/me')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
@@ -110,7 +145,6 @@ export default function App() {
         setUser(data.user || null);
         if (data.limits) setLimits(data.limits);
         setGoogleOAuthEnabled(Boolean(data.googleOAuthEnabled));
-        // If user just signed in with Google and travelerName is still default, adopt their first name
         if (data.user?.name) {
           setAlbumState((prev) => {
             if (prev.profile.travelerName === 'Percy' || prev.profile.travelerName === 'Viajero') {
@@ -132,7 +166,6 @@ export default function App() {
       })
       .catch(() => {});
 
-    // Handle Google OAuth return notices
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const oauth = params.get('oauth');
@@ -155,7 +188,51 @@ export default function App() {
     }
   }, []);
 
-  // Persist album state changes automatically to IndexedDB
+  // Load ADM1 map bundle whenever activeCountryId changes
+  useEffect(() => {
+    let cancelled = false;
+    setCountryLoadError('');
+    setRegionQuickSearch('');
+
+    const cached = getCachedCountryAdm1(activeCountryId);
+    if (cached) {
+      setActiveCountryData(cached);
+      setLoadingCountryMap(false);
+      setSelectedRegionByCountry((prev) => {
+        if (prev[activeCountryId]) return prev;
+        const firstId = cached.isCuratedPeru ? '08' : cached.regionsList?.[0]?.id || '';
+        return { ...prev, [activeCountryId]: firstId };
+      });
+      return;
+    }
+
+    setLoadingCountryMap(true);
+    loadCountryAdm1(activeCountryId)
+      .then((data) => {
+        if (cancelled) return;
+        setActiveCountryData(data);
+        setLoadingCountryMap(false);
+        setSelectedRegionByCountry((prev) => {
+          if (prev[activeCountryId] && data.regionsList.some((r) => r.id === prev[activeCountryId])) {
+            return prev;
+          }
+          // Pick an iconic default or first region
+          const firstId = data.regionsList?.[0]?.id || '';
+          return { ...prev, [activeCountryId]: firstId };
+        });
+      })
+      .catch((err) => {
+        if (cancelled) return;
+        console.error('Failed loading country ADM1 map:', err);
+        setCountryLoadError(err?.message || 'No se pudo cargar el mapa detallado de este país.');
+        setLoadingCountryMap(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [activeCountryId]);
+
   const updateAlbumState = (updater) => {
     setAlbumState((prev) => {
       const next = typeof updater === 'function' ? updater(prev) : updater;
@@ -183,6 +260,112 @@ export default function App() {
     [photosByScope]
   );
 
+  /**
+   * Computes visited sub-region count, total photos, and best cover photo for EVERY country in the world!
+   * Synchronizes World Map colors/covers automatically whenever you edit ANY state/province/department.
+   */
+  const countryProgressById = useMemo(() => {
+    const prog = {};
+    const ensure = (cid) => {
+      if (!prog[cid]) prog[cid] = { visitedKeys: new Set(), totalPhotos: 0, coverPhoto: null };
+      return prog[cid];
+    };
+
+    // Scan sub-regions (e.g., "PE-08", "RU-MOW", "US-CA")
+    for (const [scopeKey, st] of Object.entries(albumState.regions || {})) {
+      const dashIdx = scopeKey.indexOf('-');
+      if (dashIdx <= 0) continue;
+      const iso2 = scopeKey.slice(0, dashIdx);
+      const cid = COUNTRY_ID_BY_ISO2[iso2];
+      if (!cid) continue;
+      const entry = ensure(cid);
+      const regPhotos = photosByScope[scopeKey] || [];
+      if (st?.visited || regPhotos.length > 0 || (st?.visitedDistricts?.length || 0) > 0) {
+        entry.visitedKeys.add(scopeKey);
+      }
+      if (!entry.coverPhoto) {
+        const cov = (st?.coverPhotoId && photosById[st.coverPhotoId]) || regPhotos[0] || null;
+        if (cov) entry.coverPhoto = cov;
+      }
+    }
+
+    // Scan all photos (region-level AND country-level)
+    for (const p of photos) {
+      let cid = p.countryId;
+      if (!cid && p.scopeKey?.startsWith('WORLD-')) {
+        cid = p.scopeKey.slice(6);
+      } else if (!cid && p.scopeKey?.includes('-')) {
+        const iso2 = p.scopeKey.split('-')[0];
+        cid = COUNTRY_ID_BY_ISO2[iso2];
+      }
+      if (!cid) continue;
+      const entry = ensure(cid);
+      entry.totalPhotos += 1;
+      if (!p.scopeKey?.startsWith('WORLD-')) {
+        entry.visitedKeys.add(p.scopeKey);
+      }
+      if (!entry.coverPhoto) {
+        entry.coverPhoto = p;
+      }
+    }
+
+    const result = {};
+    for (const [cid, data] of Object.entries(prog)) {
+      result[cid] = {
+        visitedRegions: data.visitedKeys.size,
+        totalPhotos: data.totalPhotos,
+        coverPhoto: data.coverPhoto,
+      };
+    }
+    return result;
+  }, [albumState.regions, photos, photosById, photosByScope]);
+
+  /**
+   * Dynamic list of countries that appear in the user's Country Maps menu!
+   * Includes: Peru by default + all pinned countries + EVERY country marked visited on World Map
+   * + EVERY country with state visits/photos + the active country.
+   */
+  const myMenuCountryIds = useMemo(() => {
+    const ordered = [];
+    const add = (id) => {
+      if (!id || !WORLD_COUNTRY_META[id]) return;
+      if (!ordered.includes(id)) ordered.push(id);
+    };
+
+    for (const id of albumState.pinnedCountries || ['604']) add(id);
+    add(activeCountryId);
+
+    for (const [cid, st] of Object.entries(albumState.countries || {})) {
+      if (st?.visited || (st?.cities || []).length > 0 || (photosByScope[`WORLD-${cid}`] || []).length > 0) {
+        add(cid);
+      }
+    }
+    for (const [cid, prog] of Object.entries(countryProgressById)) {
+      if (prog.visitedRegions > 0 || prog.totalPhotos > 0) {
+        add(cid);
+      }
+    }
+    if (ordered.length === 0) add('604');
+    return ordered;
+  }, [albumState.pinnedCountries, albumState.countries, activeCountryId, countryProgressById, photosByScope]);
+
+  const openCountryDetailed = (countryId, optionalRegionId = null) => {
+    const meta = getCountryMeta(countryId);
+    const id = meta.id;
+    setActiveCountryId(id);
+    setSelectedWorldCountry(meta);
+    if (optionalRegionId) {
+      setSelectedRegionByCountry((prev) => ({ ...prev, [id]: optionalRegionId }));
+    }
+    updateAlbumState((prev) => {
+      const pinned = Array.isArray(prev.pinnedCountries) ? prev.pinnedCountries : ['604'];
+      const nextPinned = pinned.includes(id) ? pinned : [...pinned, id];
+      return { ...prev, pinnedCountries: nextPinned, lastCountryId: id };
+    });
+    setActiveTab('country_map');
+    setMobileDrawerOpen(Boolean(optionalRegionId));
+  };
+
   const handleLogout = async () => {
     await apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
     setUser(null);
@@ -196,46 +379,77 @@ export default function App() {
     showToast('Sesión cerrada');
   };
 
-  const peruVisitedCount = useMemo(
+  // Current active country stats
+  const activeCountryRegions = activeCountryData?.regionsList || [];
+  const activeCountryVisitedCount = useMemo(
     () =>
-      PERU_REGIONS.filter((r) => {
-        const key = `PE-${r.id}`;
-        const st = albumState.regions[key];
-        return Boolean(st?.visited || (photosByScope[key] || []).length > 0);
+      activeCountryRegions.filter((r) => {
+        const st = albumState.regions[r.scopeKey];
+        return Boolean(
+          st?.visited ||
+            (photosByScope[r.scopeKey] || []).length > 0 ||
+            (st?.visitedDistricts?.length || 0) > 0
+        );
       }).length,
-    [albumState.regions, photosByScope]
+    [activeCountryRegions, albumState.regions, photosByScope]
   );
 
-  const totalPeruDistrictsVisited = useMemo(
+  const activeCountryPlacesVisited = useMemo(
     () =>
-      PERU_REGIONS.reduce(
-        (sum, r) => sum + (albumState.regions[`PE-${r.id}`]?.visitedDistricts?.length || 0),
+      activeCountryRegions.reduce(
+        (sum, r) => sum + (albumState.regions[r.scopeKey]?.visitedDistricts?.length || 0),
         0
       ),
-    [albumState.regions]
+    [activeCountryRegions, albumState.regions]
   );
 
-  const handleUpdatePeruRegion = (regionId, patch) => {
-    const key = `PE-${regionId}`;
+  const selectedRegionId =
+    selectedRegionByCountry[activeCountryId] ||
+    (activeCountryData?.isCuratedPeru ? '08' : activeCountryRegions[0]?.id || '');
+
+  const selectedRegionMeta = useMemo(
+    () => activeCountryRegions.find((r) => r.id === selectedRegionId) || activeCountryRegions[0] || null,
+    [activeCountryRegions, selectedRegionId]
+  );
+
+  const handleUpdateCountryRegion = (countryData, regionId, patch) => {
+    if (!countryData || !regionId) return;
+    const key = getRegionScopeKey(countryData.iso2, regionId);
+    const cid = countryData.countryId;
     updateAlbumState((prev) => {
       const nextRegion = { ...(prev.regions[key] || {}), ...patch };
       const nextRegions = { ...prev.regions, [key]: nextRegion };
-      // Auto-mark Peru in World Map if any Peru department is visited
+      const pinned = Array.isArray(prev.pinnedCountries) ? prev.pinnedCountries : ['604'];
+      const nextPinned = nextRegion.visited && !pinned.includes(cid) ? [...pinned, cid] : pinned;
       const nextCountries = nextRegion.visited
-        ? { ...prev.countries, '604': { ...(prev.countries['604'] || {}), visited: true } }
+        ? { ...prev.countries, [cid]: { ...(prev.countries[cid] || {}), visited: true } }
         : prev.countries;
-      return { ...prev, regions: nextRegions, countries: nextCountries };
+      return { ...prev, regions: nextRegions, countries: nextCountries, pinnedCountries: nextPinned };
     });
   };
 
   const handleUpdateWorldCountry = (countryId, patch) => {
-    updateAlbumState((prev) => ({
-      ...prev,
-      countries: {
-        ...prev.countries,
-        [countryId]: { ...(prev.countries[countryId] || {}), ...patch },
-      },
-    }));
+    const meta = getCountryMeta(countryId);
+    const wasInMenu = myMenuCountryIds.includes(countryId);
+    updateAlbumState((prev) => {
+      const nextCountry = { ...(prev.countries[countryId] || {}), ...patch };
+      const pinned = Array.isArray(prev.pinnedCountries) ? prev.pinnedCountries : ['604'];
+      const nextPinned =
+        nextCountry.visited && !pinned.includes(countryId) ? [...pinned, countryId] : pinned;
+      return {
+        ...prev,
+        countries: {
+          ...prev.countries,
+          [countryId]: nextCountry,
+        },
+        pinnedCountries: nextPinned,
+      };
+    });
+    if (patch.visited && !wasInMenu) {
+      showToast(
+        `${meta.flag} ${meta.name} agregado al menú de mapas (${meta.regionCount} ${meta.divisionLabel})`
+      );
+    }
   };
 
   const handleAddPhotos = async (mode, id, newPhotos, taggedPlace) => {
@@ -245,13 +459,16 @@ export default function App() {
     setPhotos((prev) => [...newPhotos, ...prev]);
 
     const firstId = newPhotos[0]?.id;
-    if (mode === 'peru') {
-      const key = `PE-${id}`;
+    if (mode === 'region' && activeCountryData) {
+      const key = getRegionScopeKey(activeCountryData.iso2, id);
+      const cid = activeCountryData.countryId;
       updateAlbumState((prev) => {
         const cur = prev.regions[key] || {};
         const curDist = cur.visitedDistricts || [];
         const nextDist =
           taggedPlace && !curDist.includes(taggedPlace) ? [taggedPlace, ...curDist] : curDist;
+        const pinned = Array.isArray(prev.pinnedCountries) ? prev.pinnedCountries : ['604'];
+        const nextPinned = pinned.includes(cid) ? pinned : [...pinned, cid];
         return {
           ...prev,
           regions: {
@@ -265,8 +482,9 @@ export default function App() {
           },
           countries: {
             ...prev.countries,
-            '604': { ...(prev.countries['604'] || {}), visited: true },
+            [cid]: { ...(prev.countries[cid] || {}), visited: true },
           },
+          pinnedCountries: nextPinned,
         };
       });
     } else {
@@ -275,6 +493,8 @@ export default function App() {
         const curCities = cur.cities || [];
         const nextCities =
           taggedPlace && !curCities.includes(taggedPlace) ? [taggedPlace, ...curCities] : curCities;
+        const pinned = Array.isArray(prev.pinnedCountries) ? prev.pinnedCountries : ['604'];
+        const nextPinned = pinned.includes(id) ? pinned : [...pinned, id];
         return {
           ...prev,
           countries: {
@@ -286,6 +506,7 @@ export default function App() {
               cities: nextCities,
             },
           },
+          pinnedCountries: nextPinned,
         };
       });
     }
@@ -331,38 +552,49 @@ export default function App() {
     showToast('Nombre actualizado en tu cuadro');
   };
 
-  const handlePrimaryExport = async () => {
+  const handlePrimaryExport = async (customStoryRegions = null) => {
     setExporting(true);
     try {
       const watermark = !isPro;
       if (activeTab === 'story_grid') {
-        await exportPeruStoryPNG({
+        await exportCountryStoryPNG({
+          countryData: activeCountryData,
+          displayRegions: Array.isArray(customStoryRegions) ? customStoryRegions : null,
           profile: albumState.profile,
           regionsState: albumState.regions,
           photosById,
           photosByScope,
           watermark,
         });
-        showToast(isPro ? 'Story Ultra HD sin marca descargada' : 'Story 1080×1920 descargada (Gratis)');
+        showToast(
+          isPro
+            ? `Story Ultra HD de ${activeCountryData.name} sin marca descargada`
+            : `Story 1080×1920 de ${activeCountryData.name} descargada`
+        );
       } else if (activeTab === 'world_map') {
         await exportWorldMapPNG({
           profile: albumState.profile,
           countriesState: albumState.countries,
-          peruVisitedCount,
+          countryProgressById,
           photosById,
           photosByScope,
           watermark,
         });
-        showToast(isPro ? 'Mapa Mundial HD sin marca descargado' : 'Mapa Mundial descargado (Gratis)');
+        showToast(isPro ? 'Mapa Mundial HD sin marca descargado' : 'Mapa Mundial descargado');
       } else {
-        await exportPeruPosterPNG({
+        await exportCountryPosterPNG({
+          countryData: activeCountryData,
           profile: albumState.profile,
           regionsState: albumState.regions,
           photosById,
           photosByScope,
           watermark,
         });
-        showToast(isPro ? 'Cuadro Perú 2400×3120 sin marca descargado' : 'Cuadro Perú HD descargado (Gratis)');
+        showToast(
+          isPro
+            ? `Cuadro HD de ${activeCountryData.name} sin marca descargado`
+            : `Cuadro de ${activeCountryData.name} descargado`
+        );
       }
     } catch (err) {
       console.error('Export failed:', err);
@@ -375,7 +607,7 @@ export default function App() {
   const handleExportBackupJson = () => {
     const payload = {
       app: 'MapaVivo',
-      version: 1,
+      version: 2,
       exportedAt: new Date().toISOString(),
       state: albumState,
       photos,
@@ -407,20 +639,46 @@ export default function App() {
     }
   };
 
+  const filteredQuickRegions = useMemo(() => {
+    const q = normalizeText(regionQuickSearch);
+    if (!q) return activeCountryRegions;
+    return activeCountryRegions.filter(
+      (r) =>
+        normalizeText(r.name).includes(q) ||
+        normalizeText(r.localName || '').includes(q) ||
+        normalizeText(r.type || '').includes(q)
+    );
+  }, [activeCountryRegions, regionQuickSearch]);
+
+  const addCountryResults = useMemo(() => {
+    const q = normalizeText(addCountryQuery);
+    if (!q) return ALL_WORLD_COUNTRIES;
+    return ALL_WORLD_COUNTRIES.filter(
+      (c) =>
+        normalizeText(c.name).includes(q) ||
+        normalizeText(c.continent).includes(q) ||
+        normalizeText(c.iso2).includes(q)
+    );
+  }, [addCountryQuery]);
+
   const lightboxIndex = lightboxPhotoId ? photos.findIndex((p) => p.id === lightboxPhotoId) : -1;
   const lightboxPhoto = lightboxIndex >= 0 ? photos[lightboxIndex] : null;
 
   const isWorldTab = activeTab === 'world_map';
-  const drawerMode = isWorldTab ? 'world' : 'peru';
-  const activeRegionId = isWorldTab ? selectedWorldCountry.id : selectedPeruId;
-  const activeScopeKey = isWorldTab ? `WORLD-${selectedWorldCountry.id}` : `PE-${selectedPeruId}`;
+  const drawerMode = isWorldTab ? 'world' : 'region';
+  const activeRegionId = isWorldTab ? selectedWorldCountry.id : selectedRegionId;
+  const activeScopeKey = isWorldTab
+    ? `WORLD-${selectedWorldCountry.id}`
+    : getRegionScopeKey(activeCountryData?.iso2 || 'PE', selectedRegionId);
   const activeEntryState = isWorldTab
     ? albumState.countries[selectedWorldCountry.id] || {}
-    : albumState.regions[`PE-${selectedPeruId}`] || {};
+    : albumState.regions[activeScopeKey] || {};
+
+  const activeCountryMeta = getCountryMeta(activeCountryId);
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7F6F2] text-[#141923] pb-20 md:pb-0">
-      {/* Quiet, Refined Studio Header */}
+      {/* Studio Header */}
       <header className="sticky top-0 z-40 bg-[#F7F6F2]/92 backdrop-blur-md border-b border-slate-200/80 pt-[env(safe-area-inset-top,0px)]">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           {/* Brand */}
@@ -433,18 +691,26 @@ export default function App() {
                 MapaVivo
               </div>
               <div className="text-[11px] text-slate-500 hidden sm:block">
-                Álbum fotográfico de viajes · Perú y el Mundo
+                Álbum fotográfico · 176 países y sus estados
               </div>
             </div>
           </div>
 
-          {/* Main View Switcher */}
+          {/* Main View Switcher with Dynamic Country Map Menu */}
           <nav
             aria-label="Vistas del álbum"
             className="hidden md:flex items-center gap-1 bg-white p-1 rounded-xl border border-slate-200/90 shadow-xs"
           >
+            <CountrySwitcherMenu
+              activeTab={activeTab}
+              activeCountryId={activeCountryId}
+              myCountryIds={myMenuCountryIds}
+              countryProgressById={countryProgressById}
+              onSelectCountryMap={(cid) => openCountryDetailed(cid)}
+              onOpenWorldMap={() => setActiveTab('world_map')}
+            />
+
             {[
-              { id: 'peru_map', label: 'Mapa de Perú', icon: Map },
               { id: 'story_grid', label: 'Círculos Story', icon: Grid },
               { id: 'world_map', label: 'Mapa Mundial', icon: Globe2 },
               { id: 'timeline', label: `Álbum (${photos.length})`, icon: BookOpen },
@@ -469,7 +735,7 @@ export default function App() {
             })}
           </nav>
 
-          {/* Actions: Google Login / Account + Viajero Pro + Backup + Export HD */}
+          {/* Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {!isPro && (
               <button
@@ -570,8 +836,8 @@ export default function App() {
 
             <button
               type="button"
-              disabled={exporting}
-              onClick={handlePrimaryExport}
+              disabled={exporting || loadingCountryMap}
+              onClick={() => handlePrimaryExport()}
               className="px-3.5 py-2 rounded-xl bg-[#141923] hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm transition active:scale-95 disabled:opacity-50"
             >
               <Download size={14} className="text-[#D4AF6A]" />
@@ -582,7 +848,7 @@ export default function App() {
                     ? 'Exportar Story'
                     : activeTab === 'world_map'
                       ? 'Exportar Mundo'
-                      : 'Exportar Cuadro HD'}
+                      : `Exportar ${activeCountryMeta.name}`}
               </span>
               <span className="sm:hidden">HD</span>
             </button>
@@ -591,33 +857,88 @@ export default function App() {
       </header>
 
       {/* Main Workspace */}
-      <main className="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-6">
+      <main className="flex-1 max-w-[1380px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-6">
         {!loaded ? (
           <div className="py-24 text-center text-sm text-slate-500">Cargando tu álbum de viajes...</div>
         ) : activeTab === 'timeline' ? (
           <MemoryTimeline
             photos={photos}
             onOpenLightbox={(photo) => setLightboxPhotoId(photo.id)}
-            onSelectPeruRegion={(regionId) => {
-              setSelectedPeruId(regionId);
-              setActiveTab('peru_map');
-              setMobileDrawerOpen(true);
-            }}
+            onSelectDestination={(countryId, regionId) => openCountryDetailed(countryId, regionId)}
             onToggleFavorite={(photoId, fav) => handleUpdatePhoto(photoId, { favorite: fav })}
           />
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_415px] gap-6 items-start">
-            {/* LEFT CANVAS: Hero Map or Story Grid */}
-            <section className="space-y-4">
-              {/* Quiet Studio Bar for Peru Map */}
-              {activeTab === 'peru_map' && (
+            {/* LEFT CANVAS */}
+            <section className="space-y-4 min-w-0">
+              {/* Dynamic "Mis países" Horizontal Switcher Bar (Visible on Country Map & Story Grid on BOTH Desktop & Mobile!) */}
+              {(activeTab === 'country_map' || activeTab === 'story_grid') && (
+                <div className="flex items-center gap-2 overflow-x-auto pb-1 -mx-1 px-1 thin-scroll">
+                  {myMenuCountryIds.map((cid) => {
+                    const meta = getCountryMeta(cid);
+                    const prog = countryProgressById[cid];
+                    const active = cid === activeCountryId;
+                    return (
+                      <button
+                        key={cid}
+                        type="button"
+                        onClick={() => openCountryDetailed(cid)}
+                        className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border inline-flex items-center gap-1.5 transition ${
+                          active
+                            ? 'bg-[#141923] text-white border-[#141923] shadow-xs'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
+                        }`}
+                      >
+                        <span>{meta.flag}</span>
+                        <span>{meta.name}</span>
+                        <span
+                          className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
+                            active
+                              ? 'bg-white/15 text-[#F6E2B3]'
+                              : prog?.visitedRegions > 0
+                                ? 'bg-emerald-50 text-emerald-800'
+                                : 'bg-slate-100 text-slate-500'
+                          }`}
+                        >
+                          {prog?.visitedRegions || 0}/{meta.regionCount}
+                        </span>
+                      </button>
+                    );
+                  })}
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAddCountryQuery('');
+                      setShowAddCountryModal(true);
+                    }}
+                    className="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border border-dashed border-[#B58A4A] text-[#986F33] bg-amber-50/60 hover:bg-amber-50 inline-flex items-center gap-1 transition"
+                  >
+                    <Plus size={13} />
+                    <span>Agregar país</span>
+                  </button>
+                </div>
+              )}
+
+              {/* Studio Bar for Active Country Map */}
+              {activeTab === 'country_map' && (
                 <div className="flex flex-wrap items-center justify-between gap-3 px-1">
                   <div>
-                    <h1 className="font-serif text-xl sm:text-2xl font-semibold text-[#141923]">
-                      {albumState.profile.mapPrefix} {albumState.profile.travelerName}
+                    <h1 className="font-serif text-xl sm:text-2xl font-semibold text-[#141923] flex items-center gap-2">
+                      <span>{activeCountryMeta.flag}</span>
+                      <span>
+                        {albumState.profile.mapPrefix} {albumState.profile.travelerName} ·{' '}
+                        {activeCountryMeta.name}
+                      </span>
                     </h1>
-                    <p className="text-xs text-slate-500">
-                      {peruVisitedCount} de 25 regiones · {totalPeruDistrictsVisited} de {TOTAL_PERU_DISTRICTS.toLocaleString('es-PE')} distritos del Perú
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      {activeCountryVisitedCount} de {activeCountryRegions.length}{' '}
+                      {activeCountryMeta.divisionLabel}
+                      {activeCountryData?.isCuratedPeru
+                        ? ` · ${activeCountryPlacesVisited} de ${TOTAL_PERU_DISTRICTS.toLocaleString('es-PE')} distritos del Perú`
+                        : activeCountryPlacesVisited > 0
+                          ? ` · ${activeCountryPlacesVisited} lugares visitados`
+                          : ` · Toca cualquier territorio para subir tus recuerdos`}
                     </p>
                   </div>
 
@@ -656,88 +977,161 @@ export default function App() {
                           ...prev,
                           profile: {
                             ...prev.profile,
-                            mapSurface: prev.profile.mapSurface === 'obsidian' ? 'paper' : 'obsidian',
+                            mapSurface:
+                              prev.profile.mapSurface === 'obsidian' ? 'paper' : 'obsidian',
                           },
                         }))
                       }
                       className="p-2 rounded-xl bg-white border border-slate-200 hover:border-slate-400 text-slate-700 transition"
-                      title={albumState.profile.mapSurface === 'obsidian' ? 'Fondo papel blanco' : 'Fondo oscuro galería'}
+                      title={
+                        albumState.profile.mapSurface === 'obsidian'
+                          ? 'Fondo papel blanco'
+                          : 'Fondo oscuro galería'
+                      }
                     >
-                      {albumState.profile.mapSurface === 'obsidian' ? <Sun size={14} /> : <Moon size={14} />}
+                      {albumState.profile.mapSurface === 'obsidian' ? (
+                        <Sun size={14} />
+                      ) : (
+                        <Moon size={14} />
+                      )}
                     </button>
                   </div>
                 </div>
               )}
 
-              {activeTab === 'peru_map' && (
+              {/* Active Country Map View */}
+              {activeTab === 'country_map' && (
                 <>
-                  {/* Quick thumb-friendly 25-region selector for mobile phones */}
-                  <div className="lg:hidden flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 thin-scroll">
-                    {PERU_REGIONS.map((reg) => {
-                      const key = `PE-${reg.id}`;
-                      const visited = Boolean(
-                        albumState.regions[key]?.visited || (photosByScope[key] || []).length > 0
-                      );
-                      const isSel = selectedPeruId === reg.id;
-                      return (
-                        <button
-                          key={reg.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedPeruId(reg.id);
-                            setMobileDrawerOpen(true);
-                          }}
-                          className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
-                            isSel
-                              ? 'bg-[#141923] text-white border-[#141923]'
-                              : visited
-                                ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
-                                : 'bg-white text-slate-700 border-slate-200'
-                          }`}
-                        >
-                          {visited ? '✓ ' : ''}
-                          {reg.name}
-                        </button>
-                      );
-                    })}
-                  </div>
+                  {/* Quick States/Regions Search & Pill Selector (Desktop for big countries + Mobile always!) */}
+                  {activeCountryRegions.length > 1 && (
+                    <div
+                      className={`space-y-2 ${
+                        activeCountryRegions.length <= 26 ? 'lg:hidden' : ''
+                      }`}
+                    >
+                      {activeCountryRegions.length > 26 && (
+                        <div className="relative max-w-sm">
+                          <Search
+                            size={13}
+                            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                          />
+                          <input
+                            type="text"
+                            value={regionQuickSearch}
+                            onChange={(e) => setRegionQuickSearch(e.target.value)}
+                            placeholder={`Buscar entre los ${activeCountryRegions.length} ${activeCountryMeta.divisionLabel} de ${activeCountryMeta.name}...`}
+                            className="w-full pl-8 pr-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-[#141923] placeholder:text-slate-400 focus:outline-none focus:border-[#B58A4A]"
+                          />
+                        </div>
+                      )}
 
-                  <PeruPhotoMap
-                    profile={albumState.profile}
-                    regionsState={albumState.regions}
-                    photosById={photosById}
-                    photosByScope={photosByScope}
-                    selectedRegionId={selectedPeruId}
-                    onSelectRegion={(id) => {
-                      setSelectedPeruId(id);
-                      setMobileDrawerOpen(true);
-                    }}
-                    onEditName={openProfileEditor}
-                  />
+                      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 thin-scroll">
+                        {filteredQuickRegions.slice(0, 60).map((reg) => {
+                          const visited = Boolean(
+                            albumState.regions[reg.scopeKey]?.visited ||
+                              (photosByScope[reg.scopeKey] || []).length > 0
+                          );
+                          const isSel = selectedRegionId === reg.id;
+                          return (
+                            <button
+                              key={reg.id}
+                              type="button"
+                              onClick={() => {
+                                setSelectedRegionByCountry((prev) => ({
+                                  ...prev,
+                                  [activeCountryId]: reg.id,
+                                }));
+                                setMobileDrawerOpen(true);
+                              }}
+                              className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+                                isSel
+                                  ? 'bg-[#141923] text-white border-[#141923]'
+                                  : visited
+                                    ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                                    : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
+                              }`}
+                            >
+                              {visited ? '✓ ' : ''}
+                              {reg.name}
+                            </button>
+                          );
+                        })}
+                        {filteredQuickRegions.length > 60 && (
+                          <span className="shrink-0 text-[11px] text-slate-400 px-2">
+                            +{filteredQuickRegions.length - 60} más (usa el buscador)
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {loadingCountryMap ? (
+                    <div className="py-24 bg-white border border-slate-200 rounded-2xl flex flex-col items-center justify-center gap-3 text-slate-500">
+                      <Loader2 size={26} className="animate-spin text-[#B58A4A]" />
+                      <div className="text-sm font-medium">
+                        Cargando mapa detallado de {activeCountryMeta.flag} {activeCountryMeta.name} (
+                        {activeCountryMeta.regionCount} {activeCountryMeta.divisionLabel})...
+                      </div>
+                    </div>
+                  ) : countryLoadError ? (
+                    <div className="py-16 px-6 bg-white border border-rose-200 rounded-2xl text-center space-y-2">
+                      <p className="text-sm font-semibold text-rose-700">{countryLoadError}</p>
+                      <button
+                        type="button"
+                        onClick={() => openCountryDetailed('604')}
+                        className="px-4 py-2 rounded-xl bg-[#141923] text-white text-xs font-semibold"
+                      >
+                        Volver al mapa de Perú
+                      </button>
+                    </div>
+                  ) : (
+                    <CountryPhotoMap
+                      countryData={activeCountryData}
+                      profile={albumState.profile}
+                      regionsState={albumState.regions}
+                      photosById={photosById}
+                      photosByScope={photosByScope}
+                      selectedRegionId={selectedRegionId}
+                      onSelectRegion={(id) => {
+                        setSelectedRegionByCountry((prev) => ({
+                          ...prev,
+                          [activeCountryId]: id,
+                        }));
+                        setMobileDrawerOpen(true);
+                      }}
+                      onEditName={openProfileEditor}
+                    />
+                  )}
                 </>
               )}
 
+              {/* Story Circles View (works for ALL 176 countries!) */}
               {activeTab === 'story_grid' && (
-                <PeruStoryGrid
+                <CountryStoryGrid
+                  countryData={activeCountryData}
                   profile={albumState.profile}
                   regionsState={albumState.regions}
                   photosById={photosById}
                   photosByScope={photosByScope}
-                  selectedRegionId={selectedPeruId}
+                  selectedRegionId={selectedRegionId}
                   onSelectRegion={(id) => {
-                    setSelectedPeruId(id);
+                    setSelectedRegionByCountry((prev) => ({
+                      ...prev,
+                      [activeCountryId]: id,
+                    }));
                     setMobileDrawerOpen(true);
                   }}
-                  onExportStory={handlePrimaryExport}
+                  onExportStory={(regionsToExport) => handlePrimaryExport(regionsToExport)}
                   exporting={exporting}
                 />
               )}
 
+              {/* World Scratch-Off Map */}
               {activeTab === 'world_map' && (
                 <WorldScratchMap
                   profile={albumState.profile}
                   countriesState={albumState.countries}
-                  peruVisitedCount={peruVisitedCount}
+                  countryProgressById={countryProgressById}
                   photosById={photosById}
                   photosByScope={photosByScope}
                   selectedCountryId={selectedWorldCountry.id}
@@ -745,11 +1139,10 @@ export default function App() {
                     setSelectedWorldCountry(meta);
                     setMobileDrawerOpen(true);
                   }}
-                  onOpenPeruDetailed={() => setActiveTab('peru_map')}
+                  onOpenCountryDetailed={(cid) => openCountryDetailed(cid)}
                 />
               )}
 
-              {/* Non-intrusive AdSense Banner below canvas for Free plan users (0 ads for Pro) */}
               <AdSenseBanner
                 isPro={isPro}
                 onUpgrade={() => setUpgradeModalState({ open: true, reason: null, regionName: '' })}
@@ -760,8 +1153,11 @@ export default function App() {
             <aside className="hidden lg:block sticky top-20">
               <RegionAlbumDrawer
                 mode={drawerMode}
+                countryData={isWorldTab ? null : activeCountryData}
                 regionId={activeRegionId}
+                regionMeta={isWorldTab ? null : selectedRegionMeta}
                 countryMeta={isWorldTab ? selectedWorldCountry : null}
+                countryProgress={isWorldTab ? countryProgressById[selectedWorldCountry.id] : null}
                 entryState={activeEntryState}
                 photos={photosByScope[activeScopeKey] || []}
                 isPro={isPro}
@@ -773,7 +1169,7 @@ export default function App() {
                 onUpdateEntry={(patch) =>
                   isWorldTab
                     ? handleUpdateWorldCountry(selectedWorldCountry.id, patch)
-                    : handleUpdatePeruRegion(selectedPeruId, patch)
+                    : handleUpdateCountryRegion(activeCountryData, selectedRegionId, patch)
                 }
                 onAddPhotos={(newPhotos, place) =>
                   handleAddPhotos(drawerMode, activeRegionId, newPhotos, place)
@@ -781,7 +1177,7 @@ export default function App() {
                 onUpdatePhoto={handleUpdatePhoto}
                 onDeletePhoto={handleDeletePhoto}
                 onOpenLightbox={(photo) => setLightboxPhotoId(photo.id)}
-                onDrillIntoPeru={() => setActiveTab('peru_map')}
+                onDrillIntoCountry={(cid) => openCountryDetailed(cid)}
               />
             </aside>
           </div>
@@ -797,8 +1193,11 @@ export default function App() {
           <div className="w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
             <RegionAlbumDrawer
               mode={drawerMode}
+              countryData={isWorldTab ? null : activeCountryData}
               regionId={activeRegionId}
+              regionMeta={isWorldTab ? null : selectedRegionMeta}
               countryMeta={isWorldTab ? selectedWorldCountry : null}
+              countryProgress={isWorldTab ? countryProgressById[selectedWorldCountry.id] : null}
               entryState={activeEntryState}
               photos={photosByScope[activeScopeKey] || []}
               isPro={isPro}
@@ -811,7 +1210,7 @@ export default function App() {
               onUpdateEntry={(patch) =>
                 isWorldTab
                   ? handleUpdateWorldCountry(selectedWorldCountry.id, patch)
-                  : handleUpdatePeruRegion(selectedPeruId, patch)
+                  : handleUpdateCountryRegion(activeCountryData, selectedRegionId, patch)
               }
               onAddPhotos={(newPhotos, place) =>
                 handleAddPhotos(drawerMode, activeRegionId, newPhotos, place)
@@ -819,12 +1218,107 @@ export default function App() {
               onUpdatePhoto={handleUpdatePhoto}
               onDeletePhoto={handleDeletePhoto}
               onOpenLightbox={(photo) => setLightboxPhotoId(photo.id)}
-              onDrillIntoPeru={() => {
+              onDrillIntoCountry={(cid) => {
                 setMobileDrawerOpen(false);
-                setActiveTab('peru_map');
+                openCountryDetailed(cid);
               }}
               onClose={() => setMobileDrawerOpen(false)}
             />
+          </div>
+        </div>
+      )}
+
+      {/* Add Country Modal (All 176 countries searchable on both Mobile & Desktop!) */}
+      {showAddCountryModal && (
+        <div
+          className="fixed inset-0 z-[65] bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setShowAddCountryModal(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-2xl overflow-hidden flex flex-col max-h-[82vh]"
+          >
+            <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+              <div>
+                <h3 className="font-serif text-lg font-semibold text-[#141923]">
+                  Agregar mapa de país (176 países)
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Todos incluyen sus estados, provincias o regiones con foto recortada
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddCountryModal(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <div className="p-4 border-b border-slate-100">
+              <div className="relative">
+                <Search
+                  size={15}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  type="text"
+                  autoFocus
+                  value={addCountryQuery}
+                  onChange={(e) => setAddCountryQuery(e.target.value)}
+                  placeholder="Busca Rusia, España, EE.UU., Japón, Brasil, México..."
+                  className="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#F7F6F2] border border-slate-200 text-xs text-[#141923] focus:outline-none focus:border-[#B58A4A]"
+                />
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto thin-scroll divide-y divide-slate-100 p-2">
+              {addCountryResults.length === 0 ? (
+                <div className="py-10 text-center text-xs text-slate-500">
+                  No se encontró ningún país con "{addCountryQuery}".
+                </div>
+              ) : (
+                addCountryResults.map((c) => {
+                  const inMenu = myMenuCountryIds.includes(c.id);
+                  const prog = countryProgressById[c.id];
+                  return (
+                    <button
+                      key={c.id}
+                      type="button"
+                      onClick={() => {
+                        setShowAddCountryModal(false);
+                        openCountryDetailed(c.id);
+                      }}
+                      className="w-full px-3 py-2.5 text-left rounded-xl hover:bg-[#F7F6F2] flex items-center justify-between gap-2 transition"
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <span className="text-lg shrink-0">{c.flag}</span>
+                        <span className="min-w-0">
+                          <span className="text-xs font-bold text-[#141923] block truncate">
+                            {c.name}
+                          </span>
+                          <span className="text-[11px] text-slate-500 block">
+                            {c.regionCount} {c.divisionLabel} · {c.continent}
+                          </span>
+                        </span>
+                      </span>
+                      <span
+                        className={`text-[10px] font-bold px-2.5 py-1 rounded-full shrink-0 ${
+                          inMenu
+                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                            : 'bg-[#141923] text-white'
+                        }`}
+                      >
+                        {inMenu
+                          ? `En tu menú (${prog?.visitedRegions || 0}/${c.regionCount})`
+                          : '+ Abrir mapa'}
+                      </span>
+                    </button>
+                  );
+                })
+              )}
+            </div>
           </div>
         </div>
       )}
@@ -843,7 +1337,7 @@ export default function App() {
         />
       )}
 
-      {/* Upgrade to Viajero Pro Modal (Yape/Plin QR + License) */}
+      {/* Upgrade to Viajero Pro Modal */}
       {upgradeModalState.open && (
         <UpgradeModal
           reason={upgradeModalState.reason}
@@ -931,7 +1425,10 @@ export default function App() {
           className="fixed inset-0 z-[70] bg-black/92 backdrop-blur-md flex flex-col p-4 sm:p-6"
           onClick={() => setLightboxPhotoId(null)}
         >
-          <div className="flex items-center justify-between text-white mb-3" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="flex items-center justify-between text-white mb-3"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="min-w-0">
               <h3 className="font-serif text-lg font-semibold truncate">{lightboxPhoto.title}</h3>
               <div className="text-xs text-slate-300 flex items-center gap-2 flex-wrap">
@@ -940,6 +1437,9 @@ export default function App() {
                   {lightboxPhoto.districtName
                     ? `${lightboxPhoto.districtName}, ${lightboxPhoto.regionName}`
                     : lightboxPhoto.regionName}
+                  {lightboxPhoto.countryName && lightboxPhoto.countryName !== lightboxPhoto.regionName
+                    ? ` · ${lightboxPhoto.countryName}`
+                    : ''}
                 </span>
                 {lightboxPhoto.date && (
                   <span className="inline-flex items-center gap-1">
@@ -951,7 +1451,9 @@ export default function App() {
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                onClick={() => handleUpdatePhoto(lightboxPhoto.id, { favorite: !lightboxPhoto.favorite })}
+                onClick={() =>
+                  handleUpdatePhoto(lightboxPhoto.id, { favorite: !lightboxPhoto.favorite })
+                }
                 className={`p-2 rounded-xl border transition ${
                   lightboxPhoto.favorite
                     ? 'bg-amber-400 text-slate-950 border-amber-400'
@@ -978,7 +1480,9 @@ export default function App() {
               <button
                 type="button"
                 onClick={() =>
-                  setLightboxPhotoId(photos[(lightboxIndex - 1 + photos.length) % photos.length].id)
+                  setLightboxPhotoId(
+                    photos[(lightboxIndex - 1 + photos.length) % photos.length].id
+                  )
                 }
                 className="absolute left-2 sm:left-4 p-3 rounded-full bg-black/60 hover:bg-black/85 text-white border border-white/15"
                 aria-label="Foto anterior"
@@ -1020,10 +1524,15 @@ export default function App() {
       >
         <div className="grid grid-cols-4 gap-1">
           {[
-            { id: 'peru_map', label: 'Perú', icon: Map },
-            { id: 'story_grid', label: 'Story 25', icon: Grid },
+            {
+              id: 'country_map',
+              label: activeCountryMeta.name,
+              icon: MapIcon,
+              badge: myMenuCountryIds.length > 1 ? myMenuCountryIds.length : 0,
+            },
+            { id: 'story_grid', label: 'Story', icon: Grid },
             { id: 'world_map', label: 'Mundo', icon: Globe2 },
-            { id: 'timeline', label: `Álbum`, icon: BookOpen, badge: photos.length },
+            { id: 'timeline', label: 'Álbum', icon: BookOpen, badge: photos.length },
           ].map((tab) => {
             const Icon = tab.icon;
             const active = activeTab === tab.id;
@@ -1032,14 +1541,16 @@ export default function App() {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveTab(tab.id)}
-                className={`relative flex flex-col items-center justify-center py-1.5 rounded-xl transition ${
+                className={`relative flex flex-col items-center justify-center py-1.5 px-1 rounded-xl transition ${
                   active ? 'text-[#141923] bg-[#F7F6F2]' : 'text-slate-500'
                 }`}
               >
                 <Icon size={19} strokeWidth={active ? 2.4 : 1.9} />
-                <span className="text-[10px] font-semibold mt-0.5">{tab.label}</span>
+                <span className="text-[10px] font-semibold mt-0.5 max-w-full truncate">
+                  {tab.label}
+                </span>
                 {tab.badge > 0 && (
-                  <span className="absolute top-1 right-4 px-1.5 min-w-[16px] h-4 rounded-full bg-[#B58A4A] text-white text-[9px] font-bold flex items-center justify-center">
+                  <span className="absolute top-1 right-3 px-1.5 min-w-[16px] h-4 rounded-full bg-[#B58A4A] text-white text-[9px] font-bold flex items-center justify-center">
                     {tab.badge}
                   </span>
                 )}
@@ -1051,11 +1562,10 @@ export default function App() {
 
       {/* Subtle Toast */}
       {toast && (
-        <div className="fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-full bg-[#141923] text-white text-xs font-semibold shadow-2xl border border-white/10">
+        <div className="fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-full bg-[#141923] text-white text-xs font-semibold shadow-2xl border border-white/10 max-w-[92vw] text-center">
           {toast}
         </div>
       )}
     </div>
   );
 }
-

@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   MapPin,
   Upload,
@@ -7,12 +7,9 @@ import {
   Star,
   Trash2,
   Image as ImageIcon,
-  Calendar,
-  Users,
   Sliders,
   X,
   Plus,
-  Sparkles,
   ChevronRight,
   Compass,
   Crown,
@@ -22,10 +19,10 @@ import {
 import AdSenseBanner from './AdSenseBanner';
 import {
   PERU_REGION_BY_ID,
-  getDepartmentUbigeo,
   searchDepartmentDistricts,
   getFlatDistrictsForDepartment,
 } from '../data/peruCatalog';
+import { getRegionScopeKey } from '../data/worldCatalog';
 import { compressDataUrl, compressImageFile, generatePhotoId } from '../utils/storage';
 import { captureNativeCameraDataUrl, isNativeMobileApp } from '../utils/mobileBridge';
 
@@ -33,12 +30,16 @@ import { captureNativeCameraDataUrl, isNativeMobileApp } from '../utils/mobileBr
  * Unified Album & District/City Manager Panel
  * Works seamlessly for:
  *  - Any of the 25 regions of Peru (with full 1,874 INEI UBIGEO districts & provinces!)
- *  - Any country in the World Map (with custom cities/places + full photo gallery!)
+ *  - Any state/province/oblast/prefecture of ALL 175 other countries in the world!
+ *  - Any country on the World Map (with 1-click drill-down into its full states/regions map!)
  */
 export default function RegionAlbumDrawer({
-  mode = 'peru', // 'peru' | 'world'
-  regionId, // "01".."25" for Peru, or ISO numeric "724" for World
-  countryMeta = null, // { id, name, flag, continent, color, hasDetailedMap }
+  mode = 'region', // 'region' | 'world'
+  countryData = null, // Active ADM1 country bundle when mode === 'region'
+  regionId, // Region ID inside countryData (e.g. "08", "MOW", "CA") or countryId when mode === 'world'
+  regionMeta = null, // Region metadata from countryData.regionsList
+  countryMeta = null, // Country metadata when mode === 'world'
+  countryProgress = null, // { visitedRegions, totalPhotos } when mode === 'world'
   entryState, // { visited, coverPhotoId, coverCrop, visitedDistricts/cities, notes }
   photos = [],
   isPro = false,
@@ -50,7 +51,7 @@ export default function RegionAlbumDrawer({
   onUpdatePhoto,
   onDeletePhoto,
   onOpenLightbox,
-  onDrillIntoPeru,
+  onDrillIntoCountry,
   onClose,
 }) {
   const fileInputRef = useRef(null);
@@ -63,28 +64,42 @@ export default function RegionAlbumDrawer({
   const [showCropControls, setShowCropControls] = useState(false);
   const [editingPhotoId, setEditingPhotoId] = useState(null);
 
-  const isPeru = mode === 'peru';
-  const peruMeta = isPeru ? PERU_REGION_BY_ID[regionId] : null;
-  const scopeKey = isPeru ? `PE-${regionId}` : `WORLD-${regionId}`;
+  const isRegionMode = mode === 'region';
+  const isPeruRegion = isRegionMode && Boolean(countryData?.isCuratedPeru);
+  const peruMeta = isPeruRegion ? PERU_REGION_BY_ID[regionId] : null;
+  const scopeKey = isRegionMode
+    ? getRegionScopeKey(countryData?.iso2 || 'XX', regionId)
+    : `WORLD-${regionId}`;
 
-  const ubigeo = useMemo(
-    () => (isPeru ? getDepartmentUbigeo(regionId) : null),
-    [isPeru, regionId]
-  );
+  // Reset local filters when switching region or country
+  useEffect(() => {
+    setDistrictSearch('');
+    setActiveDistrictFilter('ALL');
+    setSelectedUploadDistrict('');
+    setCustomCityInput('');
+    setEditingPhotoId(null);
+    setShowCropControls(false);
+  }, [scopeKey]);
+
   const allDistricts = useMemo(
-    () => (isPeru ? getFlatDistrictsForDepartment(regionId) : []),
-    [isPeru, regionId]
+    () => (isPeruRegion ? getFlatDistrictsForDepartment(regionId) : []),
+    [isPeruRegion, regionId]
   );
   const matchingDistricts = useMemo(
-    () => (isPeru ? searchDepartmentDistricts(regionId, districtSearch, 36) : []),
-    [isPeru, regionId, districtSearch]
+    () => (isPeruRegion ? searchDepartmentDistricts(regionId, districtSearch, 36) : []),
+    [isPeruRegion, regionId, districtSearch]
   );
 
-  const visitedPlaces = isPeru
+  const visitedPlaces = isRegionMode
     ? entryState?.visitedDistricts || []
     : entryState?.cities || [];
 
-  const isVisited = Boolean(entryState?.visited || photos.length > 0 || visitedPlaces.length > 0);
+  const isVisited = Boolean(
+    entryState?.visited ||
+      photos.length > 0 ||
+      visitedPlaces.length > 0 ||
+      (!isRegionMode && (countryProgress?.visitedRegions || 0) > 0)
+  );
   const coverPhoto =
     photos.find((p) => p.id === entryState?.coverPhotoId) || photos[0] || null;
   const coverCrop = entryState?.coverCrop || { zoom: 1.05, x: 50, y: 50 };
@@ -108,10 +123,16 @@ export default function RegionAlbumDrawer({
       ? visitedPlaces.filter((d) => d !== clean)
       : [clean, ...visitedPlaces];
 
-    if (isPeru) {
-      onUpdateEntry({ visitedDistricts: next, visited: next.length > 0 ? true : entryState?.visited });
+    if (isRegionMode) {
+      onUpdateEntry({
+        visitedDistricts: next,
+        visited: next.length > 0 ? true : entryState?.visited,
+      });
     } else {
-      onUpdateEntry({ cities: next, visited: next.length > 0 ? true : entryState?.visited });
+      onUpdateEntry({
+        cities: next,
+        visited: next.length > 0 ? true : entryState?.visited,
+      });
     }
   };
 
@@ -131,7 +152,48 @@ export default function RegionAlbumDrawer({
   const regionBlockedByLimit = !isPro && photos.length === 0 && usedPhotoRegionsCount >= maxRegions;
   const photosFullInRegion = !isPro && photos.length >= maxPhotos;
   const remainingSlots = isPro ? Infinity : Math.max(0, maxPhotos - photos.length);
-  const regionDisplayName = isPeru ? peruMeta?.name || 'este departamento' : countryMeta?.name || 'este país';
+
+  const regionDisplayName = isRegionMode
+    ? regionMeta?.name || peruMeta?.name || 'esta región'
+    : countryMeta?.name || 'este país';
+
+  const buildPhotoRecord = (compressed, cleanFileName = '') => {
+    const defaultPlace =
+      selectedUploadDistrict ||
+      (activeDistrictFilter !== 'ALL' ? activeDistrictFilter : '') ||
+      (isPeruRegion ? peruMeta?.capital || '' : visitedPlaces[0] || '');
+
+    const matchedDist = isPeruRegion
+      ? allDistricts.find((d) => d.name.toLowerCase() === defaultPlace.toLowerCase())
+      : null;
+
+    return {
+      photo: {
+        id: generatePhotoId(),
+        scopeKey,
+        countryId: isRegionMode ? countryData?.countryId : regionId,
+        countryCode: isRegionMode ? countryData?.iso2 : countryMeta?.iso2 || regionId,
+        countryName: isRegionMode ? countryData?.name : countryMeta?.name || '',
+        countryFlag: isRegionMode ? countryData?.flag : countryMeta?.flag || '🌍',
+        regionId: isRegionMode ? regionId : null,
+        regionName: isRegionMode ? regionDisplayName : countryMeta?.name || '',
+        districtName: defaultPlace,
+        provinceName: matchedDist?.provinceName || '',
+        title:
+          cleanFileName ||
+          (isRegionMode
+            ? `Recuerdo en ${defaultPlace || regionDisplayName}`
+            : `Viaje a ${countryMeta?.name}`),
+        story: '',
+        date: new Date().toISOString().slice(0, 10),
+        companion: '',
+        favorite: false,
+        ...compressed,
+        createdAt: Date.now(),
+      },
+      defaultPlace,
+    };
+  };
 
   const handleUploadTrigger = () => {
     if (regionBlockedByLimit) {
@@ -160,34 +222,8 @@ export default function RegionAlbumDrawer({
         const rawDataUrl = await captureNativeCameraDataUrl();
         if (!rawDataUrl) return;
         const compressed = await compressDataUrl(rawDataUrl);
-        const defaultPlace =
-          selectedUploadDistrict ||
-          (activeDistrictFilter !== 'ALL' ? activeDistrictFilter : '') ||
-          (isPeru ? peruMeta?.capital || '' : visitedPlaces[0] || '');
-        const matchedDist = isPeru
-          ? allDistricts.find((d) => d.name.toLowerCase() === defaultPlace.toLowerCase())
-          : null;
-        await onAddPhotos(
-          [
-            {
-              id: generatePhotoId(),
-              scopeKey,
-              countryCode: isPeru ? 'PE' : regionId,
-              regionId: isPeru ? regionId : null,
-              regionName: isPeru ? peruMeta?.name || '' : countryMeta?.name || '',
-              districtName: defaultPlace,
-              provinceName: matchedDist?.provinceName || '',
-              title: isPeru ? `Foto en ${defaultPlace || peruMeta?.name}` : `Foto en ${countryMeta?.name}`,
-              story: '',
-              date: new Date().toISOString().slice(0, 10),
-              companion: '',
-              favorite: false,
-              ...compressed,
-              createdAt: Date.now(),
-            },
-          ],
-          defaultPlace
-        );
+        const { photo, defaultPlace } = buildPhotoRecord(compressed, '');
+        await onAddPhotos([photo], defaultPlace);
       } catch (err) {
         console.warn('Native camera capture cancelled or failed:', err);
       } finally {
@@ -216,38 +252,18 @@ export default function RegionAlbumDrawer({
 
     setUploading(true);
     try {
-      const defaultPlace =
-        selectedUploadDistrict ||
-        (activeDistrictFilter !== 'ALL' ? activeDistrictFilter : '') ||
-        (isPeru ? peruMeta?.capital || '' : visitedPlaces[0] || '');
-
-      const matchedDist = isPeru
-        ? allDistricts.find((d) => d.name.toLowerCase() === defaultPlace.toLowerCase())
-        : null;
-
       const created = [];
+      let taggedPlace = '';
       for (const file of files) {
         const compressed = await compressImageFile(file);
         const cleanFileName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 60);
-        created.push({
-          id: generatePhotoId(),
-          scopeKey,
-          countryCode: isPeru ? 'PE' : regionId,
-          regionId: isPeru ? regionId : null,
-          regionName: isPeru ? peruMeta?.name || '' : countryMeta?.name || '',
-          districtName: defaultPlace,
-          provinceName: matchedDist?.provinceName || '',
-          title: cleanFileName || (isPeru ? `Recuerdo en ${peruMeta?.name}` : `Viaje a ${countryMeta?.name}`),
-          story: '',
-          date: new Date().toISOString().slice(0, 10),
-          companion: '',
-          favorite: false,
-          ...compressed,
-          createdAt: Date.now() + created.length,
-        });
+        const { photo, defaultPlace } = buildPhotoRecord(compressed, cleanFileName);
+        photo.createdAt = Date.now() + created.length;
+        taggedPlace = defaultPlace;
+        created.push(photo);
       }
 
-      await onAddPhotos(created, defaultPlace);
+      await onAddPhotos(created, taggedPlace);
       if (hitOverflow) {
         onRequireUpgrade?.('photo_limit', regionDisplayName);
       }
@@ -258,11 +274,25 @@ export default function RegionAlbumDrawer({
     }
   };
 
-  const title = isPeru ? peruMeta?.name || 'Departamento' : `${countryMeta?.flag || '🌍'} ${countryMeta?.name || 'País'}`;
-  const subtitle = isPeru
+  const title = isRegionMode
+    ? regionDisplayName
+    : `${countryMeta?.flag || '🌍'} ${countryMeta?.name || 'País'}`;
+
+  const subtitle = isPeruRegion
     ? `${peruMeta?.macroRegion} · Capital: ${peruMeta?.capital} · ${allDistricts.length} distritos`
-    : countryMeta?.continent || 'Mundo';
-  const accentColor = isPeru ? peruMeta?.color || '#147D5C' : countryMeta?.color || '#B58A4A';
+    : isRegionMode
+      ? [
+          `${countryData?.flag || ''} ${countryData?.name || ''}`.trim(),
+          regionMeta?.type || '',
+          regionMeta?.localName || '',
+        ]
+          .filter(Boolean)
+          .join(' · ')
+      : `${countryMeta?.continent || 'Mundo'} · ${countryMeta?.regionCount || 1} ${countryMeta?.divisionLabel || 'regiones'}`;
+
+  const accentColor = isRegionMode
+    ? regionMeta?.color || peruMeta?.color || '#147D5C'
+    : countryMeta?.color || '#B58A4A';
 
   return (
     <div className="bg-white border border-slate-200/90 rounded-2xl shadow-sm flex flex-col overflow-hidden h-full max-h-[82vh] lg:max-h-[840px]">
@@ -276,8 +306,8 @@ export default function RegionAlbumDrawer({
             />
             <h2 className="font-serif text-xl font-semibold text-[#141923] truncate">{title}</h2>
           </div>
-          <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
-          {isPeru && peruMeta?.tagline && (
+          <p className="text-xs text-slate-500 mt-0.5 truncate">{subtitle}</p>
+          {isPeruRegion && peruMeta?.tagline && (
             <p className="text-xs text-slate-600 mt-1">{peruMeta.tagline}</p>
           )}
         </div>
@@ -308,19 +338,27 @@ export default function RegionAlbumDrawer({
         </div>
       </div>
 
-      {/* Special CTA when clicking Peru inside the World Map */}
-      {!isPeru && countryMeta?.hasDetailedMap && onDrillIntoPeru && (
+      {/* 1-Click Drill-Down Banner for EVERY Country when inspecting on the World Map (100% of countries!) */}
+      {!isRegionMode && countryMeta?.hasDetailedMap && onDrillIntoCountry && (
         <div className="px-5 py-3 bg-[#F7F6F2] border-b border-slate-200/80 flex items-center justify-between gap-3">
-          <div className="text-xs text-slate-700">
-            <strong className="text-[#141923]">Mapa detallado disponible:</strong> 25 regiones y 1,874 distritos con foto recortada.
+          <div className="text-xs text-slate-700 leading-snug">
+            <strong className="text-[#141923]">Mapa por estados listo:</strong>{' '}
+            {countryMeta.regionCount} {countryMeta.divisionLabel} de {countryMeta.name} con foto recortada
+            {countryProgress?.visitedRegions > 0 && (
+              <span className="text-emerald-700 font-semibold">
+                {' '}
+                ({countryProgress.visitedRegions}/{countryMeta.regionCount} visitados)
+              </span>
+            )}
+            .
           </div>
           <button
             type="button"
-            onClick={onDrillIntoPeru}
-            className="shrink-0 px-3 py-1.5 rounded-xl bg-[#141923] hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1 transition"
+            onClick={() => onDrillIntoCountry(countryMeta.id)}
+            className="shrink-0 px-3 py-1.5 rounded-xl bg-[#141923] hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1 transition shadow-xs"
           >
-            <span>Abrir mapa de Perú</span>
-            <ChevronRight size={14} />
+            <span>Abrir {countryMeta.name}</span>
+            <ChevronRight size={14} className="text-[#D4AF6A]" />
           </button>
         </div>
       )}
@@ -346,7 +384,9 @@ export default function RegionAlbumDrawer({
                   title="Límite del Plan Gratuito: hasta 5 regiones con máximo 3 fotos c/u"
                 >
                   <Crown size={10} className="text-[#B58A4A]" />
-                  <span>{usedPhotoRegionsCount}/{maxRegions} reg.</span>
+                  <span>
+                    {usedPhotoRegionsCount}/{maxRegions} reg.
+                  </span>
                 </button>
               ) : (
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
@@ -374,17 +414,21 @@ export default function RegionAlbumDrawer({
           <div className="flex items-center gap-2">
             <div className="relative flex-1">
               <MapPin size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-              {isPeru ? (
+              {isPeruRegion ? (
                 <select
                   value={selectedUploadDistrict}
                   onChange={(e) => setSelectedUploadDistrict(e.target.value)}
                   className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#F7F6F2] border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#B58A4A]"
                 >
-                  <option value="">Etiquetar distrito al subir (opcional — por defecto {peruMeta?.capital})</option>
+                  <option value="">
+                    Etiquetar distrito al subir (opcional — por defecto {peruMeta?.capital})
+                  </option>
                   {visitedPlaces.length > 0 && (
                     <optgroup label="Tus distritos visitados">
                       {visitedPlaces.map((d) => (
-                        <option key={`vis-${d}`} value={d}>{d}</option>
+                        <option key={`vis-${d}`} value={d}>
+                          {d}
+                        </option>
                       ))}
                     </optgroup>
                   )}
@@ -401,14 +445,18 @@ export default function RegionAlbumDrawer({
                   type="text"
                   value={selectedUploadDistrict}
                   onChange={(e) => setSelectedUploadDistrict(e.target.value)}
-                  placeholder="Ciudad o lugar de estas fotos (ej. Madrid, Tokio...)"
+                  placeholder={
+                    isRegionMode
+                      ? `Ciudad o lugar en ${regionDisplayName} (opcional)...`
+                      : `Ciudad o lugar en ${countryMeta?.name || 'este país'}...`
+                  }
                   className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#F7F6F2] border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#B58A4A]"
                 />
               )}
             </div>
           </div>
 
-          {/* Dropzone button (or clean Upgrade prompt when Free quota reached) */}
+          {/* Dropzone button (or Upgrade prompt when Free quota reached) */}
           {regionBlockedByLimit || photosFullInRegion ? (
             <button
               type="button"
@@ -459,7 +507,7 @@ export default function RegionAlbumDrawer({
               </div>
               <p className="text-[11px] text-slate-500 text-center">
                 {isPro
-                  ? 'Viajero Pro activo · Fotos ilimitadas por departamento y distrito'
+                  ? 'Viajero Pro activo · Fotos ilimitadas en todos los países y estados'
                   : `Plan Gratuito: te quedan ${remainingSlots} de ${maxPhotos} fotos en esta región`}
               </p>
             </div>
@@ -552,20 +600,19 @@ export default function RegionAlbumDrawer({
           )}
         </div>
 
-        {/* 2) Districts (Peru UBIGEO) or Cities (World) */}
+        {/* 2) Districts (Peru UBIGEO) or Cities/Places (Any other country/state) */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-[#141923] flex items-center gap-1.5">
               <Compass size={15} className="text-[#147D5C]" />
               <span>
-                {isPeru
+                {isPeruRegion
                   ? `Distritos visitados (${visitedPlaces.length}/${allDistricts.length})`
-                  : `Ciudades o destinos (${visitedPlaces.length})`}
+                  : `Ciudades o lugares visitados (${visitedPlaces.length})`}
               </span>
             </h3>
           </div>
 
-          {/* Visited chips (also act as quick gallery filters!) */}
           {visitedPlaces.length > 0 && (
             <div className="flex flex-wrap gap-1.5">
               <button
@@ -615,11 +662,13 @@ export default function RegionAlbumDrawer({
             </div>
           )}
 
-          {/* Peru: Search all real UBIGEO districts + quick popular highlights */}
-          {isPeru ? (
+          {isPeruRegion ? (
             <div className="space-y-2.5">
               <div className="relative">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search
+                  size={14}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                />
                 <input
                   type="text"
                   value={districtSearch}
@@ -701,7 +750,7 @@ export default function RegionAlbumDrawer({
                 type="text"
                 value={customCityInput}
                 onChange={(e) => setCustomCityInput(e.target.value)}
-                placeholder="Agrega una ciudad o lugar visitado..."
+                placeholder={`Agrega una ciudad o lugar en ${regionDisplayName}...`}
                 className="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#147D5C]"
               />
               <button
@@ -714,7 +763,7 @@ export default function RegionAlbumDrawer({
           )}
         </div>
 
-        {/* 3) Photo Gallery of this Region / Filtered District */}
+        {/* 3) Photo Gallery */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-[#141923]">
@@ -793,8 +842,10 @@ export default function RegionAlbumDrawer({
                           <input
                             type="text"
                             value={photo.districtName || ''}
-                            onChange={(e) => onUpdatePhoto(photo.id, { districtName: e.target.value })}
-                            placeholder={isPeru ? 'Distrito' : 'Ciudad'}
+                            onChange={(e) =>
+                              onUpdatePhoto(photo.id, { districtName: e.target.value })
+                            }
+                            placeholder={isPeruRegion ? 'Distrito' : 'Ciudad o lugar'}
                             className="w-full px-2 py-1 text-[11px] rounded-lg border border-slate-300 focus:outline-none focus:border-[#B58A4A]"
                           />
                           <input
@@ -821,7 +872,9 @@ export default function RegionAlbumDrawer({
                       ) : (
                         <>
                           <div>
-                            <p className="text-xs font-bold text-[#141923] truncate">{photo.title}</p>
+                            <p className="text-xs font-bold text-[#141923] truncate">
+                              {photo.title}
+                            </p>
                             <div className="flex items-center gap-1.5 text-[10px] text-slate-500 mt-0.5 truncate">
                               {photo.districtName && (
                                 <span className="inline-flex items-center gap-0.5 truncate">
@@ -836,13 +889,17 @@ export default function RegionAlbumDrawer({
                             {!isCover ? (
                               <button
                                 type="button"
-                                onClick={() => onUpdateEntry({ coverPhotoId: photo.id, visited: true })}
+                                onClick={() =>
+                                  onUpdateEntry({ coverPhotoId: photo.id, visited: true })
+                                }
                                 className="text-[10px] font-semibold text-[#B58A4A] hover:underline"
                               >
                                 Usar en mapa
                               </button>
                             ) : (
-                              <span className="text-[10px] font-semibold text-emerald-700">En el mapa</span>
+                              <span className="text-[10px] font-semibold text-emerald-700">
+                                En el mapa
+                              </span>
                             )}
                             <div className="flex items-center gap-1">
                               <button
@@ -872,10 +929,10 @@ export default function RegionAlbumDrawer({
           )}
         </div>
 
-        {/* 4) Travel Journal Note for this Region */}
+        {/* 4) Travel Journal Note */}
         <div className="space-y-1.5 pt-2 border-t border-slate-100">
           <label className="text-xs font-bold text-slate-700 block">
-            Bitácora del viaje en {isPeru ? peruMeta?.name : countryMeta?.name}
+            Bitácora del viaje en {regionDisplayName}
           </label>
           <textarea
             rows={2}
@@ -896,4 +953,3 @@ export default function RegionAlbumDrawer({
     </div>
   );
 }
-

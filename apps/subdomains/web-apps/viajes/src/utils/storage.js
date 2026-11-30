@@ -18,10 +18,13 @@ export const DEFAULT_ALBUM_STATE = {
     frameStyle: 'oak', // 'oak' | 'black' | 'none'
     mapSurface: 'paper', // 'paper' | 'obsidian'
   },
-  // Keyed by "PE-01" .. "PE-25" (extensible to "MX-01", "CO-01", etc.)
+  // Keyed by "{ISO2}-{regionId}" e.g. "PE-01".."PE-25", "RU-MOW", "US-CA", etc.
   regions: {},
-  // Keyed by ISO numeric code e.g. "604" (Peru), "724" (Spain), "392" (Japan)
+  // Keyed by country ID e.g. "604" (Peru), "643" (Russia), "724" (Spain), "392" (Japan)
   countries: {},
+  // Pinned country IDs in the user's dynamic Country Maps menu (auto-extended whenever a country is visited)
+  pinnedCountries: ['604'],
+  lastCountryId: '604',
 };
 
 function openDb() {
@@ -69,6 +72,11 @@ export async function loadAlbumData() {
       profile: { ...DEFAULT_ALBUM_STATE.profile, ...(state?.profile || {}) },
       regions: state?.regions || {},
       countries: state?.countries || {},
+      pinnedCountries:
+        Array.isArray(state?.pinnedCountries) && state.pinnedCountries.length > 0
+          ? state.pinnedCountries
+          : ['604'],
+      lastCountryId: state?.lastCountryId || '604',
     };
 
     // Sort newest first
