@@ -54,3 +54,4 @@ export default function AdSenseBanner({ isPro, onUpgrade, compact = false }) {
     </aside>
   );
 }
+

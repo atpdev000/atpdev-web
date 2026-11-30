@@ -1,0 +1,19 @@
+{
+  "name": "MapaVivo — Álbum de Recuerdos y Mapa de Viajes",
+  "short_name": "MapaVivo",
+  "description": "Tu mapa fotográfico del Perú (25 regiones y 1,874 distritos) y mapa mundial rasca y gana en tu teléfono.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0B0E14",
+  "theme_color": "#141923",
+  "lang": "es-PE",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

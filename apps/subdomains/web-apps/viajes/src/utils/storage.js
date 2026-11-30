@@ -139,38 +139,44 @@ export async function replaceAllAlbumData(state, photos) {
  *  - HD dataUrl (max 1400px, quality 0.85) for full lightbox & poster export
  *  - Crisp thumbnail (max 560px, quality 0.82) for instant SVG map & Story grid rendering
  */
+export function compressDataUrl(rawDataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onerror = () => reject(new Error('Formato de imagen no compatible.'));
+    img.onload = () => {
+      const makeScaled = (maxDim, quality) => {
+        const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * scale));
+        const h = Math.max(1, Math.round(img.naturalHeight * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, 0, 0, w, h);
+        return { dataUrl: canvas.toDataURL('image/jpeg', quality), width: w, height: h };
+      };
+
+      const full = makeScaled(1400, 0.86);
+      const thumb = makeScaled(560, 0.82);
+      resolve({
+        dataUrl: full.dataUrl,
+        thumbUrl: thumb.dataUrl,
+        width: full.width,
+        height: full.height,
+      });
+    };
+    img.src = rawDataUrl;
+  });
+}
+
 export function compressImageFile(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onerror = () => reject(new Error('No se pudo leer la imagen.'));
     reader.onload = () => {
-      const img = new Image();
-      img.onerror = () => reject(new Error('Formato de imagen no compatible.'));
-      img.onload = () => {
-        const makeScaled = (maxDim, quality) => {
-          const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
-          const w = Math.max(1, Math.round(img.naturalWidth * scale));
-          const h = Math.max(1, Math.round(img.naturalHeight * scale));
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.imageSmoothingEnabled = true;
-          ctx.imageSmoothingQuality = 'high';
-          ctx.drawImage(img, 0, 0, w, h);
-          return { dataUrl: canvas.toDataURL('image/jpeg', quality), width: w, height: h };
-        };
-
-        const full = makeScaled(1400, 0.86);
-        const thumb = makeScaled(560, 0.82);
-        resolve({
-          dataUrl: full.dataUrl,
-          thumbUrl: thumb.dataUrl,
-          width: full.width,
-          height: full.height,
-        });
-      };
-      img.src = reader.result;
+      compressDataUrl(reader.result).then(resolve).catch(reject);
     };
     reader.readAsDataURL(file);
   });
@@ -179,3 +185,4 @@ export function compressImageFile(file) {
 export function generatePhotoId() {
   return `mem_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
+

@@ -42,6 +42,8 @@
     "android:magic": "npm run android --workspace=apps/subdomains/web-apps/interactivo-magic",
     "sync:dni": "npm run build:mobile --workspace=apps/subdomains/web-apps/dni-scanner",
     "android:dni": "npm run android --workspace=apps/subdomains/web-apps/dni-scanner",
+    "sync:viajes": "npm run build:mobile --workspace=apps/subdomains/web-apps/viajes",
+    "android:viajes": "npm run android --workspace=apps/subdomains/web-apps/viajes",
     "test": "npm test --workspace=packages/database",
     "test:verify": "npm run test:verify --workspace=packages/database",
     "lint": "npm run lint --workspace=apps/core/portal && npm run lint --workspace=apps/core/admin && npm run lint --workspace=apps/subdomains/web-apps/chamba",

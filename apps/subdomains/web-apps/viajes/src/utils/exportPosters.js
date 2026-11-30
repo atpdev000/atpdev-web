@@ -1,6 +1,7 @@
 import { buildPeruMapGeometry, PERU_MAP_WIDTH, PERU_MAP_HEIGHT } from '../components/PeruPhotoMap';
 import { buildWorldMapGeometry, WORLD_MAP_WIDTH, WORLD_MAP_HEIGHT } from '../components/WorldScratchMap';
 import { PERU_REGIONS } from '../data/peruCatalog';
+import { saveOrShareCanvasPNG } from './mobileBridge';
 
 function loadImage(src) {
   return new Promise((resolve) => {
@@ -35,13 +36,8 @@ function drawCoverImage(ctx, img, x, y, w, h, crop = { zoom: 1, x: 50, y: 50 }) 
   ctx.drawImage(img, dx, dy, drawW, drawH);
 }
 
-function triggerDownload(canvas, filename) {
-  const link = document.createElement('a');
-  link.download = filename;
-  link.href = canvas.toDataURL('image/png', 0.96);
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
+async function triggerDownload(canvas, filename, shareTitle) {
+  return saveOrShareCanvasPNG(canvas, filename, shareTitle);
 }
 
 /**
@@ -264,7 +260,7 @@ export async function exportPeruPosterPNG({ profile, regionsState, photosById, p
   ctx.restore();
 
   const slug = (profile.travelerName || 'peru').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  triggerDownload(canvas, `Cuadro-Mapa-Peru-${slug}.png`);
+  return triggerDownload(canvas, `Cuadro-Mapa-Peru-${slug}.png`, `Mapa del Perú de ${profile.travelerName || 'Viajero'}`);
 }
 
 /**
@@ -432,7 +428,7 @@ export async function exportPeruStoryPNG({ profile, regionsState, photosById, ph
   }
 
   const slug = (profile.travelerName || 'peru').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  triggerDownload(canvas, `Mi-Peru-Recorrido-Story-${slug}.png`);
+  return triggerDownload(canvas, `Mi-Peru-Recorrido-Story-${slug}.png`, 'Mi Perú Recorrido — Story');
 }
 
 /**
@@ -525,6 +521,6 @@ export async function exportWorldMapPNG({ profile, countriesState, peruVisitedCo
   }
 
   const slug = (profile.travelerName || 'mundo').toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  triggerDownload(canvas, `Mapa-Mundial-Viajes-${slug}.png`);
+  return triggerDownload(canvas, `Mapa-Mundial-Viajes-${slug}.png`, 'Mi Mapa Mundial de Viajes');
 }
 

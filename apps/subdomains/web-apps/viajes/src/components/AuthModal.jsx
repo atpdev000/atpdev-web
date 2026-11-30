@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Mail, Lock, User, Loader2 } from 'lucide-react';
+import { apiFetch, apiUrl } from '../utils/mobileBridge';
 
 function GoogleLogo() {
   return (
@@ -35,7 +36,7 @@ export default function AuthModal({ googleOAuthEnabled, onSuccess, onClose }) {
 
   const handleGoogle = () => {
     setGoogleRedirecting(true);
-    window.location.href = '/api/auth/oauth/google';
+    window.location.href = apiUrl('/api/auth/oauth/google');
   };
 
   const handleSubmit = async (e) => {
@@ -45,7 +46,7 @@ export default function AuthModal({ googleOAuthEnabled, onSuccess, onClose }) {
     try {
       const endpoint = mode === 'register' ? '/api/auth/register' : '/api/auth/login';
       const payload = mode === 'register' ? { name, email, password } : { email, password };
-      const res = await fetch(endpoint, {
+      const res = await apiFetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -192,3 +193,4 @@ export default function AuthModal({ googleOAuthEnabled, onSuccess, onClose }) {
     </div>
   );
 }
+

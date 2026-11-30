@@ -1,0 +1,12 @@
+{
+  "appId": "com.atpdev.mapavivo",
+  "appName": "MapaVivo — Álbum de Viajes",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "viajes.atpdev.dev",
+      "accounts.google.com"
+    ]
+  }
+}

@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   ShieldCheck,
 } from 'lucide-react';
+import { apiFetch } from '../utils/mobileBridge';
 
 export default function UpgradeModal({
   reason = null, // 'region_limit' | 'photo_limit' | 'watermark' | null
@@ -56,7 +57,7 @@ export default function UpgradeModal({
     setSubmitting(true);
     setFeedback(null);
     try {
-      const res = await fetch('/api/billing/yape-order', {
+      const res = await apiFetch('/api/billing/yape-order', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -92,7 +93,7 @@ export default function UpgradeModal({
     setSubmitting(true);
     setFeedback(null);
     try {
-      const res = await fetch('/api/billing/redeem-license', {
+      const res = await apiFetch('/api/billing/redeem-license', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code: licenseCode.trim() }),
@@ -388,3 +389,4 @@ export default function UpgradeModal({
     </div>
   );
 }
+

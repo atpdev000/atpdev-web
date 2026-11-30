@@ -17,6 +17,7 @@ import {
   Compass,
   Crown,
   Lock,
+  Camera,
 } from 'lucide-react';
 import AdSenseBanner from './AdSenseBanner';
 import {
@@ -25,7 +26,8 @@ import {
   searchDepartmentDistricts,
   getFlatDistrictsForDepartment,
 } from '../data/peruCatalog';
-import { compressImageFile, generatePhotoId } from '../utils/storage';
+import { compressDataUrl, compressImageFile, generatePhotoId } from '../utils/storage';
+import { captureNativeCameraDataUrl, isNativeMobileApp } from '../utils/mobileBridge';
 
 /**
  * Unified Album & District/City Manager Panel
@@ -52,6 +54,7 @@ export default function RegionAlbumDrawer({
   onClose,
 }) {
   const fileInputRef = useRef(null);
+  const cameraInputRef = useRef(null);
   const [districtSearch, setDistrictSearch] = useState('');
   const [activeDistrictFilter, setActiveDistrictFilter] = useState('ALL');
   const [selectedUploadDistrict, setSelectedUploadDistrict] = useState('');
@@ -140,6 +143,59 @@ export default function RegionAlbumDrawer({
       return;
     }
     fileInputRef.current?.click();
+  };
+
+  const handleCameraTrigger = async () => {
+    if (regionBlockedByLimit) {
+      onRequireUpgrade?.('region_limit', regionDisplayName);
+      return;
+    }
+    if (photosFullInRegion) {
+      onRequireUpgrade?.('photo_limit', regionDisplayName);
+      return;
+    }
+    if (isNativeMobileApp()) {
+      setUploading(true);
+      try {
+        const rawDataUrl = await captureNativeCameraDataUrl();
+        if (!rawDataUrl) return;
+        const compressed = await compressDataUrl(rawDataUrl);
+        const defaultPlace =
+          selectedUploadDistrict ||
+          (activeDistrictFilter !== 'ALL' ? activeDistrictFilter : '') ||
+          (isPeru ? peruMeta?.capital || '' : visitedPlaces[0] || '');
+        const matchedDist = isPeru
+          ? allDistricts.find((d) => d.name.toLowerCase() === defaultPlace.toLowerCase())
+          : null;
+        await onAddPhotos(
+          [
+            {
+              id: generatePhotoId(),
+              scopeKey,
+              countryCode: isPeru ? 'PE' : regionId,
+              regionId: isPeru ? regionId : null,
+              regionName: isPeru ? peruMeta?.name || '' : countryMeta?.name || '',
+              districtName: defaultPlace,
+              provinceName: matchedDist?.provinceName || '',
+              title: isPeru ? `Foto en ${defaultPlace || peruMeta?.name}` : `Foto en ${countryMeta?.name}`,
+              story: '',
+              date: new Date().toISOString().slice(0, 10),
+              companion: '',
+              favorite: false,
+              ...compressed,
+              createdAt: Date.now(),
+            },
+          ],
+          defaultPlace
+        );
+      } catch (err) {
+        console.warn('Native camera capture cancelled or failed:', err);
+      } finally {
+        setUploading(false);
+      }
+      return;
+    }
+    cameraInputRef.current?.click();
   };
 
   const handleFilesSelected = async (fileList) => {
@@ -372,27 +428,41 @@ export default function RegionAlbumDrawer({
               </span>
             </button>
           ) : (
-            <button
-              type="button"
-              disabled={uploading}
-              onClick={handleUploadTrigger}
-              onDragOver={(e) => e.preventDefault()}
-              onDrop={(e) => {
-                e.preventDefault();
-                handleFilesSelected(e.dataTransfer.files);
-              }}
-              className="w-full py-4 px-4 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#B58A4A] bg-[#F7F6F2]/70 hover:bg-[#F7F6F2] transition flex flex-col items-center justify-center gap-1.5 text-center cursor-pointer"
-            >
-              <Upload size={20} className="text-[#B58A4A]" />
-              <span className="text-xs font-bold text-[#141923]">
-                {uploading ? 'Optimizando fotos en HD...' : 'Elige o arrastra tus fotos aquí'}
-              </span>
-              <span className="text-[11px] text-slate-500">
+            <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={handleUploadTrigger}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    handleFilesSelected(e.dataTransfer.files);
+                  }}
+                  className="py-3.5 px-3 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#B58A4A] bg-[#F7F6F2]/80 hover:bg-[#F7F6F2] transition flex flex-col items-center justify-center gap-1 text-center cursor-pointer"
+                >
+                  <Upload size={18} className="text-[#B58A4A]" />
+                  <span className="text-xs font-bold text-[#141923]">
+                    {uploading ? 'Guardando...' : 'Galería (varias)'}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  disabled={uploading}
+                  onClick={handleCameraTrigger}
+                  className="py-3.5 px-3 rounded-2xl border border-slate-200 hover:border-[#141923] bg-white hover:bg-slate-50 transition flex flex-col items-center justify-center gap-1 text-center cursor-pointer"
+                >
+                  <Camera size={18} className="text-[#147D5C]" />
+                  <span className="text-xs font-bold text-[#141923]">Tomar foto</span>
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-500 text-center">
                 {isPro
                   ? 'Viajero Pro activo · Fotos ilimitadas por departamento y distrito'
                   : `Plan Gratuito: te quedan ${remainingSlots} de ${maxPhotos} fotos en esta región`}
-              </span>
-            </button>
+              </p>
+            </div>
           )}
 
           <input
@@ -400,6 +470,17 @@ export default function RegionAlbumDrawer({
             type="file"
             accept="image/*"
             multiple
+            className="hidden"
+            onChange={(e) => {
+              handleFilesSelected(e.target.files);
+              e.target.value = '';
+            }}
+          />
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
             className="hidden"
             onChange={(e) => {
               handleFilesSelected(e.target.files);

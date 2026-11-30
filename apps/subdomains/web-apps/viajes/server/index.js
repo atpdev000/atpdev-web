@@ -316,11 +316,32 @@ function readJsonBody(req, maxBytes = 64 * 1024) {
   });
 }
 
-function sendJson(res, status, data, extraHeaders = {}) {
+const ALLOWED_CORS_ORIGINS = new Set([
+  SITE_URL,
+  'https://localhost',
+  'http://localhost',
+  'capacitor://localhost',
+  'http://localhost:3014',
+]);
+
+function corsHeadersFor(req) {
+  const origin = req?.headers?.origin;
+  if (!origin || !ALLOWED_CORS_ORIGINS.has(origin)) return {};
+  return {
+    'Access-Control-Allow-Origin': origin,
+    'Access-Control-Allow-Credentials': 'true',
+    'Access-Control-Allow-Headers': 'Content-Type, x-admin-secret',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    Vary: 'Origin',
+  };
+}
+
+function sendJson(res, status, data, extraHeaders = {}, req = null) {
   const body = JSON.stringify(data);
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
+    ...corsHeadersFor(req),
     ...extraHeaders,
   });
   res.end(body);
@@ -368,6 +389,16 @@ const server = http.createServer(async (req, res) => {
     const urlObj = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
     const pathname = urlObj.pathname;
     const method = (req.method || 'GET').toUpperCase();
+
+    // CORS headers for Capacitor native Android WebView origins
+    const cors = corsHeadersFor(req);
+    for (const [k, v] of Object.entries(cors)) {
+      res.setHeader(k, v);
+    }
+    if (method === 'OPTIONS') {
+      res.writeHead(204);
+      return res.end();
+    }
 
     // Health check
     if (pathname === '/api/health' && method === 'GET') {
@@ -762,3 +793,4 @@ const server = http.createServer(async (req, res) => {
 server.listen(PORT, HOST, () => {
   console.log(`MapaVivo API listening on http://${HOST}:${PORT} (site=${SITE_URL})`);
 });
+

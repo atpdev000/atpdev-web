@@ -112,3 +112,4 @@ export function getCountryMeta(numericId, fallbackName = '') {
     hasDetailedMap: false,
   };
 }
+

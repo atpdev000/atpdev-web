@@ -308,3 +308,4 @@ export const TOTAL_PERU_PROVINCES = Object.values(peruUbigeo).reduce(
   (sum, dep) => sum + dep.provinces.length,
   0
 );
+

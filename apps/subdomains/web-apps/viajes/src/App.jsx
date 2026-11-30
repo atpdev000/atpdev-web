@@ -45,6 +45,7 @@ import {
   exportPeruStoryPNG,
   exportWorldMapPNG,
 } from './utils/exportPosters';
+import { apiFetch } from './utils/mobileBridge';
 
 export default function App() {
   const [albumState, setAlbumState] = useState(DEFAULT_ALBUM_STATE);
@@ -102,7 +103,7 @@ export default function App() {
     });
 
     // Load authenticated user session & server-side plan limits
-    fetch('/api/auth/me')
+    apiFetch('/api/auth/me')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (!data) return;
@@ -124,7 +125,7 @@ export default function App() {
       })
       .catch(() => {});
 
-    fetch('/api/billing/config')
+    apiFetch('/api/billing/config')
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
         if (data?.ok) setBillingConfig(data);
@@ -183,7 +184,7 @@ export default function App() {
   );
 
   const handleLogout = async () => {
-    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    await apiFetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
     setUser(null);
     setLimits({
       plan: 'free',
@@ -418,9 +419,9 @@ export default function App() {
     : albumState.regions[`PE-${selectedPeruId}`] || {};
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7F6F2] text-[#141923]">
+    <div className="min-h-screen flex flex-col bg-[#F7F6F2] text-[#141923] pb-20 md:pb-0">
       {/* Quiet, Refined Studio Header */}
-      <header className="sticky top-0 z-40 bg-[#F7F6F2]/92 backdrop-blur-md border-b border-slate-200/80">
+      <header className="sticky top-0 z-40 bg-[#F7F6F2]/92 backdrop-blur-md border-b border-slate-200/80 pt-[env(safe-area-inset-top,0px)]">
         <div className="max-w-[1380px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
           {/* Brand */}
           <div className="flex items-center gap-3 min-w-0">
@@ -587,34 +588,6 @@ export default function App() {
             </button>
           </div>
         </div>
-
-        {/* Mobile View Tabs */}
-        <div className="md:hidden px-3 pb-2.5 flex items-center gap-1 overflow-x-auto">
-          {[
-            { id: 'peru_map', label: 'Mapa Perú', icon: Map },
-            { id: 'story_grid', label: 'Story 25', icon: Grid },
-            { id: 'world_map', label: 'Mundo', icon: Globe2 },
-            { id: 'timeline', label: `Álbum (${photos.length})`, icon: BookOpen },
-          ].map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex-1 min-w-fit px-3 py-1.5 rounded-xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 border transition ${
-                  active
-                    ? 'bg-[#141923] text-white border-[#141923]'
-                    : 'bg-white text-slate-600 border-slate-200'
-                }`}
-              >
-                <Icon size={13} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
       </header>
 
       {/* Main Workspace */}
@@ -697,18 +670,51 @@ export default function App() {
               )}
 
               {activeTab === 'peru_map' && (
-                <PeruPhotoMap
-                  profile={albumState.profile}
-                  regionsState={albumState.regions}
-                  photosById={photosById}
-                  photosByScope={photosByScope}
-                  selectedRegionId={selectedPeruId}
-                  onSelectRegion={(id) => {
-                    setSelectedPeruId(id);
-                    setMobileDrawerOpen(true);
-                  }}
-                  onEditName={openProfileEditor}
-                />
+                <>
+                  {/* Quick thumb-friendly 25-region selector for mobile phones */}
+                  <div className="lg:hidden flex items-center gap-1.5 overflow-x-auto pb-1 -mx-1 px-1 thin-scroll">
+                    {PERU_REGIONS.map((reg) => {
+                      const key = `PE-${reg.id}`;
+                      const visited = Boolean(
+                        albumState.regions[key]?.visited || (photosByScope[key] || []).length > 0
+                      );
+                      const isSel = selectedPeruId === reg.id;
+                      return (
+                        <button
+                          key={reg.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedPeruId(reg.id);
+                            setMobileDrawerOpen(true);
+                          }}
+                          className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition ${
+                            isSel
+                              ? 'bg-[#141923] text-white border-[#141923]'
+                              : visited
+                                ? 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                                : 'bg-white text-slate-700 border-slate-200'
+                          }`}
+                        >
+                          {visited ? '✓ ' : ''}
+                          {reg.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  <PeruPhotoMap
+                    profile={albumState.profile}
+                    regionsState={albumState.regions}
+                    photosById={photosById}
+                    photosByScope={photosByScope}
+                    selectedRegionId={selectedPeruId}
+                    onSelectRegion={(id) => {
+                      setSelectedPeruId(id);
+                      setMobileDrawerOpen(true);
+                    }}
+                    onEditName={openProfileEditor}
+                  />
+                </>
               )}
 
               {activeTab === 'story_grid' && (
@@ -1007,9 +1013,45 @@ export default function App() {
         </div>
       )}
 
+      {/* Native-Style Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Navegación móvil"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-lg border-t border-slate-200/90 px-2 pt-1.5 pb-[calc(env(safe-area-inset-bottom,0px)+8px)] shadow-[0_-6px_24px_rgba(20,25,35,0.08)]"
+      >
+        <div className="grid grid-cols-4 gap-1">
+          {[
+            { id: 'peru_map', label: 'Perú', icon: Map },
+            { id: 'story_grid', label: 'Story 25', icon: Grid },
+            { id: 'world_map', label: 'Mundo', icon: Globe2 },
+            { id: 'timeline', label: `Álbum`, icon: BookOpen, badge: photos.length },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const active = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative flex flex-col items-center justify-center py-1.5 rounded-xl transition ${
+                  active ? 'text-[#141923] bg-[#F7F6F2]' : 'text-slate-500'
+                }`}
+              >
+                <Icon size={19} strokeWidth={active ? 2.4 : 1.9} />
+                <span className="text-[10px] font-semibold mt-0.5">{tab.label}</span>
+                {tab.badge > 0 && (
+                  <span className="absolute top-1 right-4 px-1.5 min-w-[16px] h-4 rounded-full bg-[#B58A4A] text-white text-[9px] font-bold flex items-center justify-center">
+                    {tab.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      </nav>
+
       {/* Subtle Toast */}
       {toast && (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-full bg-[#141923] text-white text-xs font-semibold shadow-2xl border border-white/10">
+        <div className="fixed bottom-20 md:bottom-5 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-full bg-[#141923] text-white text-xs font-semibold shadow-2xl border border-white/10">
           {toast}
         </div>
       )}
