@@ -6,19 +6,21 @@ import { Crown } from 'lucide-react';
  * Never blocks user actions or forces ad clicks; vanishes completely for Pro users.
  */
 export default function AdSenseBanner({ isPro, onUpgrade, compact = false }) {
+  // Paused during primary atpdev.dev AdSense account approval (set VITE_ENABLE_ADSENSE=true after approval)
+  const adsenseEnabled = import.meta.env.VITE_ENABLE_ADSENSE === 'true';
   const pushedRef = useRef(false);
 
   useEffect(() => {
-    if (isPro || pushedRef.current) return;
+    if (isPro || !adsenseEnabled || pushedRef.current) return;
     try {
       if (typeof window !== 'undefined' && Array.isArray(window.adsbygoogle)) {
         window.adsbygoogle.push({});
         pushedRef.current = true;
       }
     } catch {}
-  }, [isPro]);
+  }, [isPro, adsenseEnabled]);
 
-  if (isPro) return null;
+  if (isPro || !adsenseEnabled) return null;
 
   return (
     <aside

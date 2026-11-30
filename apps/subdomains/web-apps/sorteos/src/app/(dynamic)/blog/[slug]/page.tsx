@@ -29,12 +29,18 @@ export async function generateMetadata({
 
   const postUrl = `${SITE_URL}/blog/${post.slug}`;
 
+  const sorteosAdsEnabled = process.env.NEXT_PUBLIC_ENABLE_SORTEOS_ADSENSE === 'true';
+
   return {
     title: `${post.title} | ${SITE_NAME}`,
     description: post.excerpt,
-    other: {
-      'google-adsense-account': ADSENSE_CLIENT_ID,
-    },
+    ...(sorteosAdsEnabled
+      ? {
+          other: {
+            'google-adsense-account': ADSENSE_CLIENT_ID,
+          },
+        }
+      : {}),
     alternates: {
       canonical: postUrl,
     },

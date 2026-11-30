@@ -20,9 +20,7 @@ const nextConfig = {
       { protocol: 'https', hostname: 'avatars.githubusercontent.com' },
       { protocol: 'https', hostname: 'raw.githubusercontent.com' },
       { protocol: 'https', hostname: 'yeeupdgjfrkkaurytyrs.supabase.co' },
-      { protocol: 'https', hostname: 'www.atpdev.dev' },
-      { protocol: 'https', hostname: '*.microlink.io' },
-      { protocol: 'https', hostname: 'microlink.io' }
+      { protocol: 'https', hostname: 'www.atpdev.dev' }
     ],
   },
   async headers() {
@@ -60,6 +58,26 @@ const nextConfig = {
         source: '/cv.html',
         destination: '/cv',
         permanent: false,
+      },
+      {
+        source: '/privacidad',
+        destination: '/privacy',
+        permanent: true,
+      },
+      {
+        source: '/terminos',
+        destination: '/terms',
+        permanent: true,
+      },
+      {
+        source: '/en/privacidad',
+        destination: '/en/privacy',
+        permanent: true,
+      },
+      {
+        source: '/en/terminos',
+        destination: '/en/terms',
+        permanent: true,
       },
     ];
   },

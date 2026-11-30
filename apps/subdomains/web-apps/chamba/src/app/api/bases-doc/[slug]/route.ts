@@ -61,11 +61,14 @@ export async function GET(
           headers: {
             'Content-Type': 'application/pdf',
             'Content-Disposition': `inline; filename="Bases_Oficiales_${slug.replace(/[^a-z0-9-_]/gi, '_').slice(0, 50)}.pdf"`,
-            'Cache-Control': 'public, max-age=3600'
+            'Cache-Control': 'public, max-age=3600',
+            'X-Robots-Tag': 'noindex, nofollow'
           }
         });
       }
-      return NextResponse.redirect(fileUrlParam);
+      const fallbackRedirect = NextResponse.redirect(fileUrlParam);
+      fallbackRedirect.headers.set('X-Robots-Tag', 'noindex, nofollow');
+      return fallbackRedirect;
     }
 
     const decodedSlug = decodeURIComponent(slug);

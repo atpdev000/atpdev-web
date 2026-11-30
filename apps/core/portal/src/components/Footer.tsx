@@ -38,12 +38,10 @@ export default function Footer({
             <li><a href="https://lectorqr.atpdev.dev" className="hover:text-[var(--accent-text)] transition-colors" style={{ color: 'var(--text-muted)' }}>{isEn ? "QR Code Scanner & Generator" : "Lector y Generador QR Pro"}</a></li>
             <li><a href="https://masteratpdf.atpdev.dev" className="hover:text-[var(--accent-text)] transition-colors" style={{ color: 'var(--text-muted)' }}>{isEn ? "MasterAtPDF — 23 PDF Tools" : "MasterAtPDF — Unir y Convertir PDF"}</a></li>
             <li><a href="https://colorear.atpdev.dev" className="hover:text-[var(--accent-text)] transition-colors" style={{ color: 'var(--text-muted)' }}>{isEn ? "Colorear Pro — Free 300 DPI PDF & KDP Studio" : "Colorear Pro — Láminas PDF y Estudio KDP"}</a></li>
-            <li><a href="https://chamba.atpdev.dev" className="hover:text-[var(--accent-text)] transition-colors" style={{ color: 'var(--text-muted)' }}>{isEn ? "Chamba Pro — Peru Jobs" : "Chamba Pro — Convocatorias Perú"}</a></li>
-            <li><a href="https://sorteos.atpdev.dev" className="hover:text-[var(--accent-text)] transition-colors" style={{ color: 'var(--text-muted)' }}>{isEn ? "Sorteos Pro — Giveaways" : "Sorteos Pro — Ruleta y Sorteos"}</a></li>
             <li><a href="https://perusabor.atpdev.dev" className="hover:text-[var(--accent-text)] transition-colors" style={{ color: 'var(--text-muted)' }}>{isEn ? "Perú Sabor — Recipes & Costing" : "Perú Sabor — Recetas Peruanas"}</a></li>
-            <li><a href="https://magic.atpdev.dev" className="hover:text-[var(--accent-text)] transition-colors" style={{ color: 'var(--text-muted)' }}>{isEn ? "InteractivoMagic — 3D Cards" : "InteractivoMagic — Tarjetas 3D"}</a></li>
             <li><a href="https://almaniq.atpdev.dev" className="hover:text-[var(--accent-text)] transition-colors" style={{ color: 'var(--text-muted)' }}>Almaniq — Historia Universal</a></li>
             <li><a href="https://codehistory.atpdev.dev" className="hover:text-[var(--accent-text)] transition-colors" style={{ color: 'var(--text-muted)' }}>CodeHistory — Efemérides Dev</a></li>
+            <li><a href="https://viajes.atpdev.dev" className="hover:text-[var(--accent-text)] transition-colors" style={{ color: 'var(--text-muted)' }}>MapaVivo — Atlas Fotográfico Mundial</a></li>
           </ul>
         </div>
         <div>

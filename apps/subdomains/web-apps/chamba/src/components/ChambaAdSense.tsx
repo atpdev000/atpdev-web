@@ -10,6 +10,7 @@ const EXCLUDED_ROUTES =
  * Excluye páginas legales, utilitarias y filtros regionales con pocas convocatorias.
  */
 export function ChambaAdSense({ clientId }: { clientId: string }) {
+  if (process.env.NEXT_PUBLIC_ENABLE_CHAMBA_ADSENSE !== 'true') return null;
   const pathname = usePathname() || "";
   if (!clientId || EXCLUDED_ROUTES.test(pathname)) {
     return null;

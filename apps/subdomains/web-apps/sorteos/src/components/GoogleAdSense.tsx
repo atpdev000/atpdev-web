@@ -11,6 +11,7 @@ const EXCLUDED_ROUTES =
  * Carga adsbygoogle.js exclusivamente en páginas editoriales y herramientas con >= 350 palabras.
  */
 export function GoogleAdSense({ clientId }: { clientId?: string } = {}) {
+  if (process.env.NEXT_PUBLIC_ENABLE_SORTEOS_ADSENSE !== 'true') return null;
   const pathname = usePathname() || '';
   const rawId = clientId || ADSENSE_CLIENT_ID;
   if (!rawId || EXCLUDED_ROUTES.test(pathname)) {

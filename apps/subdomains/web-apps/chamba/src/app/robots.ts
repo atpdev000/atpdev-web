@@ -7,6 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: ['Mediapartners-Google', 'Google-Display-Ads-Bot'],
         allow: '/',
+        disallow: ['/api/', '/admin/'],
       },
       {
         userAgent: [
@@ -17,8 +18,8 @@ export default function robots(): MetadataRoute.Robots {
           'AdsBot-Google-Mobile',
           'Screaming Frog SEO Spider',
         ],
-        allow: ['/', '/api/bases-doc/'],
-        disallow: ['/api/ai/', '/api/admin/', '/admin/'],
+        allow: '/',
+        disallow: ['/api/', '/admin/'],
       },
       {
         userAgent: [
@@ -28,14 +29,14 @@ export default function robots(): MetadataRoute.Robots {
           'DotBot',
           'PetalBot',
           'Bytespider',
-          'Amazonbot'
+          'Amazonbot',
         ],
         disallow: '/',
       },
       {
         userAgent: '*',
-        allow: ['/', '/api/bases-doc/'],
-        disallow: ['/api/ai/', '/api/admin/', '/admin/'],
+        allow: '/',
+        disallow: ['/api/', '/admin/'],
       },
     ],
     sitemap: `${SITE_URL}/sitemap.xml`,

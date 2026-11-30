@@ -163,6 +163,7 @@ export default function RootLayout({
   const config = getSubdomainConfig("chamba");
   const theme = config.theme || ({} as Record<string, string | undefined>);
   const adsenseEnabled =
+    process.env.NEXT_PUBLIC_ENABLE_CHAMBA_ADSENSE === "true" &&
     config.modules?.adsense_enabled !== false &&
     config.monetization?.adsense_enabled !== false;
   const rawDbAdsense = config.monetization?.adsense_client_id?.trim();

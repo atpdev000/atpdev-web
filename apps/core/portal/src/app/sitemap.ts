@@ -9,7 +9,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     let projects: Awaited<ReturnType<typeof getProjects>> = [];
     try {
         const allProjects = await getProjects();
-        projects = allProjects.filter((p) => p.status !== 'Privado' && Boolean(p.slug));
+        projects = allProjects.filter(
+            (p) =>
+                p.status !== 'Privado' &&
+                Boolean(p.slug) &&
+                p.slug !== 'sorteos-pro' &&
+                p.slug !== 'descargador-pro'
+        );
     } catch (e) {
         console.error('Sitemap: Error fetching projects', e);
     }

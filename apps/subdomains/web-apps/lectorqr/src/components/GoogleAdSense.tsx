@@ -11,6 +11,7 @@ const EXCLUDED_ROUTES =
  * Renderiza <script> nativo exclusivamente en rutas pilares de contenido (>= 350 palabras).
  */
 export function GoogleAdSense({ clientId }: { clientId?: string } = {}) {
+  if (process.env.NEXT_PUBLIC_ENABLE_LECTORQR_ADSENSE !== 'true') return null;
   const pathname = usePathname() || '';
   const rawId = clientId || ADSENSE_CLIENT_ID;
   const resolvedId = rawId.startsWith('ca-') ? rawId : `ca-${rawId}`;

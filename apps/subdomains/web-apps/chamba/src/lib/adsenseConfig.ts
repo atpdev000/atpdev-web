@@ -1,6 +1,10 @@
 import { getSubdomainConfig } from '@atpdev/database';
 
 export function getChambaAdsenseSettings() {
+  // Paused during primary atpdev.dev AdSense account approval (set NEXT_PUBLIC_ENABLE_CHAMBA_ADSENSE=true to re-enable after approval)
+  if (process.env.NEXT_PUBLIC_ENABLE_CHAMBA_ADSENSE !== 'true') {
+    return { enabled: false, clientId: '' };
+  }
   const config = getSubdomainConfig('chamba');
   const enabled =
     config.modules?.adsense_enabled !== false &&
