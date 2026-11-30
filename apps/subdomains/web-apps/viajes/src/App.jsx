@@ -18,12 +18,18 @@ import {
   Pencil,
   Check,
   HardDriveDownload,
+  Crown,
+  LogIn,
+  LogOut,
 } from 'lucide-react';
 import PeruPhotoMap from './components/PeruPhotoMap';
 import PeruStoryGrid from './components/PeruStoryGrid';
 import WorldScratchMap from './components/WorldScratchMap';
 import RegionAlbumDrawer from './components/RegionAlbumDrawer';
 import MemoryTimeline from './components/MemoryTimeline';
+import AuthModal from './components/AuthModal';
+import UpgradeModal from './components/UpgradeModal';
+import AdSenseBanner from './components/AdSenseBanner';
 import { PERU_REGIONS, TOTAL_PERU_DISTRICTS } from './data/peruCatalog';
 import { getCountryMeta } from './data/worldCatalog';
 import {
@@ -61,15 +67,31 @@ export default function App() {
   const [nameDraft, setNameDraft] = useState('');
   const [prefixDraft, setPrefixDraft] = useState('');
 
+  // Auth, Plan & Billing state
+  const [user, setUser] = useState(null);
+  const [limits, setLimits] = useState({
+    plan: 'free',
+    maxRegionsWithPhotos: 5,
+    maxPhotosPerRegion: 3,
+    adsEnabled: true,
+    watermarkOnExport: true,
+  });
+  const [googleOAuthEnabled, setGoogleOAuthEnabled] = useState(true);
+  const [billingConfig, setBillingConfig] = useState(null);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [upgradeModalState, setUpgradeModalState] = useState({ open: false, reason: null, regionName: '' });
+
   // Lightbox & export state
   const [lightboxPhotoId, setLightboxPhotoId] = useState(null);
   const [exporting, setExporting] = useState(false);
   const [toast, setToast] = useState(null);
   const backupInputRef = useRef(null);
 
+  const isPro = user?.plan === 'pro';
+
   const showToast = (msg) => {
     setToast(msg);
-    setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 3200);
+    setTimeout(() => setToast((cur) => (cur === msg ? null : cur)), 3600);
   };
 
   useEffect(() => {
@@ -78,6 +100,58 @@ export default function App() {
       setPhotos(savedPhotos);
       setLoaded(true);
     });
+
+    // Load authenticated user session & server-side plan limits
+    fetch('/api/auth/me')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setUser(data.user || null);
+        if (data.limits) setLimits(data.limits);
+        setGoogleOAuthEnabled(Boolean(data.googleOAuthEnabled));
+        // If user just signed in with Google and travelerName is still default, adopt their first name
+        if (data.user?.name) {
+          setAlbumState((prev) => {
+            if (prev.profile.travelerName === 'Percy' || prev.profile.travelerName === 'Viajero') {
+              const firstName = data.user.name.split(' ')[0];
+              const next = { ...prev, profile: { ...prev.profile, travelerName: firstName } };
+              saveAlbumState(next);
+              return next;
+            }
+            return prev;
+          });
+        }
+      })
+      .catch(() => {});
+
+    fetch('/api/billing/config')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.ok) setBillingConfig(data);
+      })
+      .catch(() => {});
+
+    // Handle Google OAuth return notices
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const oauth = params.get('oauth');
+      const oauthErr = params.get('oauth_error');
+      if (oauth === 'google') {
+        showToast(
+          params.get('welcome') === '1'
+            ? '¡Bienvenido con Google! Tu cuenta MapaVivo está lista.'
+            : 'Sesión iniciada con Google correctamente.'
+        );
+        window.history.replaceState({}, '', window.location.pathname);
+      } else if (oauthErr) {
+        showToast(
+          oauthErr === 'access_denied'
+            ? 'Cancelaste el inicio de sesión con Google.'
+            : `No se pudo completar el acceso con Google (${oauthErr}).`
+        );
+        window.history.replaceState({}, '', window.location.pathname);
+      }
+    }
   }, []);
 
   // Persist album state changes automatically to IndexedDB
@@ -102,6 +176,24 @@ export default function App() {
     }
     return map;
   }, [photos]);
+
+  const usedPhotoRegionsCount = useMemo(
+    () => Object.values(photosByScope).filter((arr) => arr.length > 0).length,
+    [photosByScope]
+  );
+
+  const handleLogout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST' }).catch(() => {});
+    setUser(null);
+    setLimits({
+      plan: 'free',
+      maxRegionsWithPhotos: 5,
+      maxPhotosPerRegion: 3,
+      adsEnabled: true,
+      watermarkOnExport: true,
+    });
+    showToast('Sesión cerrada');
+  };
 
   const peruVisitedCount = useMemo(
     () =>
@@ -241,14 +333,16 @@ export default function App() {
   const handlePrimaryExport = async () => {
     setExporting(true);
     try {
+      const watermark = !isPro;
       if (activeTab === 'story_grid') {
         await exportPeruStoryPNG({
           profile: albumState.profile,
           regionsState: albumState.regions,
           photosById,
           photosByScope,
+          watermark,
         });
-        showToast('Historia 1080×1920 descargada');
+        showToast(isPro ? 'Story Ultra HD sin marca descargada' : 'Story 1080×1920 descargada (Gratis)');
       } else if (activeTab === 'world_map') {
         await exportWorldMapPNG({
           profile: albumState.profile,
@@ -256,16 +350,18 @@ export default function App() {
           peruVisitedCount,
           photosById,
           photosByScope,
+          watermark,
         });
-        showToast('Mapa Mundial HD descargado');
+        showToast(isPro ? 'Mapa Mundial HD sin marca descargado' : 'Mapa Mundial descargado (Gratis)');
       } else {
         await exportPeruPosterPNG({
           profile: albumState.profile,
           regionsState: albumState.regions,
           photosById,
           photosByScope,
+          watermark,
         });
-        showToast('Cuadro Mapa de Perú HD descargado');
+        showToast(isPro ? 'Cuadro Perú 2400×3120 sin marca descargado' : 'Cuadro Perú HD descargado (Gratis)');
       }
     } catch (err) {
       console.error('Export failed:', err);
@@ -372,16 +468,73 @@ export default function App() {
             })}
           </nav>
 
-          {/* Actions: Traveler Name + Backup + Export HD */}
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Actions: Google Login / Account + Viajero Pro + Backup + Export HD */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {!isPro && (
+              <button
+                type="button"
+                onClick={() => setUpgradeModalState({ open: true, reason: null, regionName: '' })}
+                className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#B58A4A] to-[#986F33] hover:opacity-95 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition active:scale-95"
+              >
+                <Crown size={13} />
+                <span className="hidden sm:inline">Viajero Pro</span>
+                <span className="sm:hidden">Pro</span>
+              </button>
+            )}
+
+            {user ? (
+              <div className="inline-flex items-center gap-1.5 pl-1.5 pr-2 py-1 rounded-xl bg-white border border-slate-200">
+                {user.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.name}
+                    className="w-6 h-6 rounded-full object-cover"
+                    referrerPolicy="no-referrer"
+                  />
+                ) : (
+                  <div className="w-6 h-6 rounded-full bg-[#141923] text-white text-[11px] font-bold flex items-center justify-center">
+                    {(user.name || 'U').charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <span className="hidden xl:inline text-xs font-semibold text-[#141923] max-w-[96px] truncate">
+                  {user.name}
+                </span>
+                <span
+                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
+                    isPro ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'
+                  }`}
+                >
+                  {isPro ? 'Pro' : 'Gratis'}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  title="Cerrar sesión"
+                  aria-label="Cerrar sesión"
+                  className="p-1 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition"
+                >
+                  <LogOut size={13} />
+                </button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setShowAuthModal(true)}
+                className="px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:border-slate-500 text-xs font-semibold text-[#141923] inline-flex items-center gap-1.5 transition"
+              >
+                <LogIn size={13} />
+                <span>Entrar</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={openProfileEditor}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-slate-400 text-xs font-semibold text-[#141923] transition"
+              className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 hover:border-slate-400 text-xs font-semibold text-[#141923] transition"
               title="Cambiar nombre grabado en tu mapa"
             >
               <Pencil size={12} className="text-[#B58A4A]" />
-              <span className="max-w-[120px] truncate">{albumState.profile.travelerName}</span>
+              <span className="max-w-[90px] truncate">{albumState.profile.travelerName}</span>
             </button>
 
             <button
@@ -589,6 +742,12 @@ export default function App() {
                   onOpenPeruDetailed={() => setActiveTab('peru_map')}
                 />
               )}
+
+              {/* Non-intrusive AdSense Banner below canvas for Free plan users (0 ads for Pro) */}
+              <AdSenseBanner
+                isPro={isPro}
+                onUpgrade={() => setUpgradeModalState({ open: true, reason: null, regionName: '' })}
+              />
             </section>
 
             {/* RIGHT PANEL (Desktop Sticky Album Drawer) */}
@@ -599,6 +758,12 @@ export default function App() {
                 countryMeta={isWorldTab ? selectedWorldCountry : null}
                 entryState={activeEntryState}
                 photos={photosByScope[activeScopeKey] || []}
+                isPro={isPro}
+                limits={limits}
+                usedPhotoRegionsCount={usedPhotoRegionsCount}
+                onRequireUpgrade={(reason, regionName) =>
+                  setUpgradeModalState({ open: true, reason, regionName })
+                }
                 onUpdateEntry={(patch) =>
                   isWorldTab
                     ? handleUpdateWorldCountry(selectedWorldCountry.id, patch)
@@ -630,6 +795,13 @@ export default function App() {
               countryMeta={isWorldTab ? selectedWorldCountry : null}
               entryState={activeEntryState}
               photos={photosByScope[activeScopeKey] || []}
+              isPro={isPro}
+              limits={limits}
+              usedPhotoRegionsCount={usedPhotoRegionsCount}
+              onRequireUpgrade={(reason, regionName) => {
+                setMobileDrawerOpen(false);
+                setUpgradeModalState({ open: true, reason, regionName });
+              }}
               onUpdateEntry={(patch) =>
                 isWorldTab
                   ? handleUpdateWorldCountry(selectedWorldCountry.id, patch)
@@ -649,6 +821,41 @@ export default function App() {
             />
           </div>
         </div>
+      )}
+
+      {/* Auth Modal (Google OAuth + Email) */}
+      {showAuthModal && (
+        <AuthModal
+          googleOAuthEnabled={googleOAuthEnabled}
+          onSuccess={(loggedUser, nextLimits) => {
+            setUser(loggedUser);
+            if (nextLimits) setLimits(nextLimits);
+            setShowAuthModal(false);
+            showToast(`¡Bienvenido, ${loggedUser.name}!`);
+          }}
+          onClose={() => setShowAuthModal(false)}
+        />
+      )}
+
+      {/* Upgrade to Viajero Pro Modal (Yape/Plin QR + License) */}
+      {upgradeModalState.open && (
+        <UpgradeModal
+          reason={upgradeModalState.reason}
+          regionName={upgradeModalState.regionName}
+          user={user}
+          billingConfig={billingConfig}
+          onRequireLogin={() => {
+            setUpgradeModalState((s) => ({ ...s, open: false }));
+            setShowAuthModal(true);
+          }}
+          onLicenseActivated={(updatedUser, nextLimits) => {
+            setUser(updatedUser);
+            if (nextLimits) setLimits(nextLimits);
+            setUpgradeModalState({ open: false, reason: null, regionName: '' });
+            showToast('¡Plan Viajero Pro activado! Disfruta fotos y regiones ilimitadas.');
+          }}
+          onClose={() => setUpgradeModalState({ open: false, reason: null, regionName: '' })}
+        />
       )}
 
       {/* Traveler Name / Frame Inscription Modal */}
@@ -809,3 +1016,4 @@ export default function App() {
     </div>
   );
 }
+

@@ -47,9 +47,9 @@ function triggerDownload(canvas, filename) {
 /**
  * Exports a high-resolution (1800×2340) print-ready Framed Peru Photo Map PNG
  */
-export async function exportPeruPosterPNG({ profile, regionsState, photosById, photosByScope }) {
-  const W = 1800;
-  const H = 2340;
+export async function exportPeruPosterPNG({ profile, regionsState, photosById, photosByScope, watermark = true }) {
+  const W = watermark ? 1800 : 2400;
+  const H = watermark ? 2340 : 3120;
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
@@ -255,6 +255,12 @@ export async function exportPeruPosterPNG({ profile, regionsState, photosById, p
   ctx.font = '500 9.5px "Plus Jakarta Sans", sans-serif';
   ctx.fillText(`${totalDistricts} distritos · ${totalPhotos} recuerdos`, 595, 933);
 
+  if (watermark) {
+    ctx.fillStyle = isObsidian ? 'rgba(148,163,184,0.65)' : 'rgba(100,116,139,0.65)';
+    ctx.font = '600 9px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('viajes.atpdev.dev', 380, 964);
+  }
+
   ctx.restore();
 
   const slug = (profile.travelerName || 'peru').toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -264,7 +270,7 @@ export async function exportPeruPosterPNG({ profile, regionsState, photosById, p
 /**
  * Exports a vertical 1080×1920 Instagram / TikTok Story PNG ("MI PERÚ recorrido" 5×5 circles)
  */
-export async function exportPeruStoryPNG({ profile, regionsState, photosById, photosByScope }) {
+export async function exportPeruStoryPNG({ profile, regionsState, photosById, photosByScope, watermark = true }) {
   const W = 1080;
   const H = 1920;
   const canvas = document.createElement('canvas');
@@ -418,10 +424,12 @@ export async function exportPeruStoryPNG({ profile, regionsState, photosById, ph
   ctx.font = '700 32px "Plus Jakarta Sans", sans-serif';
   ctx.fillText(`${visitedCount}/25 regiones · ${pct}%`, W - 88, H - 94);
 
-  ctx.textAlign = 'center';
-  ctx.fillStyle = 'rgba(148,163,184,0.6)';
-  ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText('viajes.atpdev.dev', W / 2, H - 38);
+  if (watermark) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(148,163,184,0.65)';
+    ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Creado gratis en viajes.atpdev.dev', W / 2, H - 38);
+  }
 
   const slug = (profile.travelerName || 'peru').toLowerCase().replace(/[^a-z0-9]+/g, '-');
   triggerDownload(canvas, `Mi-Peru-Recorrido-Story-${slug}.png`);
@@ -430,7 +438,7 @@ export async function exportPeruStoryPNG({ profile, regionsState, photosById, ph
 /**
  * Exports a high-resolution (2400×1350) Framed Scratch-Off World Map PNG
  */
-export async function exportWorldMapPNG({ profile, countriesState, peruVisitedCount, photosById, photosByScope }) {
+export async function exportWorldMapPNG({ profile, countriesState, peruVisitedCount, photosById, photosByScope, watermark = true }) {
   const W = 2400;
   const H = 1350;
   const canvas = document.createElement('canvas');
@@ -509,6 +517,14 @@ export async function exportWorldMapPNG({ profile, countriesState, peruVisitedCo
   const pct = ((visitedCount / countries.length) * 100).toFixed(1);
   ctx.fillText(`${visitedCount} / ${countries.length} países · ${pct}% del mundo`, W - pad - 44, pad + 56);
 
+  if (watermark) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(148,163,184,0.6)';
+    ctx.font = '500 22px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Creado gratis en viajes.atpdev.dev', W / 2, H - pad - 24);
+  }
+
   const slug = (profile.travelerName || 'mundo').toLowerCase().replace(/[^a-z0-9]+/g, '-');
   triggerDownload(canvas, `Mapa-Mundial-Viajes-${slug}.png`);
 }
+

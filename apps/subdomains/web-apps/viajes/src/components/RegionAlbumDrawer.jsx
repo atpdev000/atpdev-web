@@ -15,7 +15,10 @@ import {
   Sparkles,
   ChevronRight,
   Compass,
+  Crown,
+  Lock,
 } from 'lucide-react';
+import AdSenseBanner from './AdSenseBanner';
 import {
   PERU_REGION_BY_ID,
   getDepartmentUbigeo,
@@ -36,6 +39,10 @@ export default function RegionAlbumDrawer({
   countryMeta = null, // { id, name, flag, continent, color, hasDetailedMap }
   entryState, // { visited, coverPhotoId, coverCrop, visitedDistricts/cities, notes }
   photos = [],
+  isPro = false,
+  limits = { maxRegionsWithPhotos: 5, maxPhotosPerRegion: 3 },
+  usedPhotoRegionsCount = 0,
+  onRequireUpgrade,
   onUpdateEntry,
   onAddPhotos,
   onUpdatePhoto,
@@ -116,9 +123,40 @@ export default function RegionAlbumDrawer({
     setCustomCityInput('');
   };
 
+  const maxPhotos = isPro ? null : (limits?.maxPhotosPerRegion ?? 3);
+  const maxRegions = isPro ? null : (limits?.maxRegionsWithPhotos ?? 5);
+  const regionBlockedByLimit = !isPro && photos.length === 0 && usedPhotoRegionsCount >= maxRegions;
+  const photosFullInRegion = !isPro && photos.length >= maxPhotos;
+  const remainingSlots = isPro ? Infinity : Math.max(0, maxPhotos - photos.length);
+  const regionDisplayName = isPeru ? peruMeta?.name || 'este departamento' : countryMeta?.name || 'este país';
+
+  const handleUploadTrigger = () => {
+    if (regionBlockedByLimit) {
+      onRequireUpgrade?.('region_limit', regionDisplayName);
+      return;
+    }
+    if (photosFullInRegion) {
+      onRequireUpgrade?.('photo_limit', regionDisplayName);
+      return;
+    }
+    fileInputRef.current?.click();
+  };
+
   const handleFilesSelected = async (fileList) => {
-    const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
-    if (files.length === 0) return;
+    const allFiles = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
+    if (allFiles.length === 0) return;
+
+    if (regionBlockedByLimit) {
+      onRequireUpgrade?.('region_limit', regionDisplayName);
+      return;
+    }
+    if (photosFullInRegion) {
+      onRequireUpgrade?.('photo_limit', regionDisplayName);
+      return;
+    }
+
+    const hitOverflow = !isPro && allFiles.length > remainingSlots;
+    const files = isPro ? allFiles : allFiles.slice(0, remainingSlots);
 
     setUploading(true);
     try {
@@ -154,6 +192,9 @@ export default function RegionAlbumDrawer({
       }
 
       await onAddPhotos(created, defaultPlace);
+      if (hitOverflow) {
+        onRequireUpgrade?.('photo_limit', regionDisplayName);
+      }
     } catch (err) {
       console.error('Upload error:', err);
     } finally {
@@ -232,25 +273,45 @@ export default function RegionAlbumDrawer({
       <div className="flex-1 overflow-y-auto thin-scroll p-5 space-y-6">
         {/* 1) Upload Memories Dropzone */}
         <div className="space-y-2.5">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <h3 className="text-sm font-bold text-[#141923] flex items-center gap-1.5">
               <ImageIcon size={15} className="text-[#B58A4A]" />
-              <span>Subir recuerdos ({photos.length})</span>
+              <span>
+                Recuerdos ({photos.length}
+                {!isPro ? `/${maxPhotos}` : ''})
+              </span>
             </h3>
-            {coverPhoto && (
-              <button
-                type="button"
-                onClick={() => setShowCropControls((v) => !v)}
-                className={`text-xs font-semibold px-2.5 py-1 rounded-lg border transition flex items-center gap-1 ${
-                  showCropControls
-                    ? 'bg-[#141923] text-white border-[#141923]'
-                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-                }`}
-              >
-                <Sliders size={12} />
-                <span>Encuadrar foto en mapa</span>
-              </button>
-            )}
+            <div className="flex items-center gap-1.5">
+              {!isPro ? (
+                <button
+                  type="button"
+                  onClick={() => onRequireUpgrade?.(null, regionDisplayName)}
+                  className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 transition inline-flex items-center gap-1"
+                  title="Límite del Plan Gratuito: hasta 5 regiones con máximo 3 fotos c/u"
+                >
+                  <Crown size={10} className="text-[#B58A4A]" />
+                  <span>{usedPhotoRegionsCount}/{maxRegions} reg.</span>
+                </button>
+              ) : (
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
+                  <Crown size={10} /> Pro Ilimitado
+                </span>
+              )}
+              {coverPhoto && (
+                <button
+                  type="button"
+                  onClick={() => setShowCropControls((v) => !v)}
+                  className={`text-xs font-semibold px-2.5 py-1 rounded-lg border transition flex items-center gap-1 ${
+                    showCropControls
+                      ? 'bg-[#141923] text-white border-[#141923]'
+                      : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  <Sliders size={12} />
+                  <span>Encuadrar</span>
+                </button>
+              )}
+            </div>
           </div>
 
           {/* District/City quick tag selector before uploading */}
@@ -291,26 +352,48 @@ export default function RegionAlbumDrawer({
             </div>
           </div>
 
-          {/* Dropzone button */}
-          <button
-            type="button"
-            disabled={uploading}
-            onClick={() => fileInputRef.current?.click()}
-            onDragOver={(e) => e.preventDefault()}
-            onDrop={(e) => {
-              e.preventDefault();
-              handleFilesSelected(e.dataTransfer.files);
-            }}
-            className="w-full py-4 px-4 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#B58A4A] bg-[#F7F6F2]/70 hover:bg-[#F7F6F2] transition flex flex-col items-center justify-center gap-1.5 text-center cursor-pointer"
-          >
-            <Upload size={20} className="text-[#B58A4A]" />
-            <span className="text-xs font-bold text-[#141923]">
-              {uploading ? 'Optimizando fotos en HD...' : 'Elige o arrastra tus fotos aquí'}
-            </span>
-            <span className="text-[11px] text-slate-500">
-              La primera foto rellena automáticamente el contorno en el mapa · Puedes subir varias
-            </span>
-          </button>
+          {/* Dropzone button (or clean Upgrade prompt when Free quota reached) */}
+          {regionBlockedByLimit || photosFullInRegion ? (
+            <button
+              type="button"
+              onClick={handleUploadTrigger}
+              className="w-full py-4 px-4 rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50/70 hover:bg-amber-50 transition flex flex-col items-center justify-center gap-1.5 text-center cursor-pointer"
+            >
+              <div className="w-8 h-8 rounded-full bg-[#141923] text-[#F6E2B3] flex items-center justify-center">
+                <Lock size={15} />
+              </div>
+              <span className="text-xs font-bold text-[#141923]">
+                {regionBlockedByLimit
+                  ? `Límite gratuito alcanzado (${usedPhotoRegionsCount}/${maxRegions} regiones con fotos)`
+                  : `Límite gratuito en ${regionDisplayName} (${photos.length}/${maxPhotos} fotos)`}
+              </span>
+              <span className="text-[11px] text-amber-900 font-semibold inline-flex items-center gap-1">
+                <Crown size={12} className="text-[#B58A4A]" /> Desbloquear fotos y regiones ilimitadas con Viajero Pro
+              </span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={handleUploadTrigger}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                handleFilesSelected(e.dataTransfer.files);
+              }}
+              className="w-full py-4 px-4 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#B58A4A] bg-[#F7F6F2]/70 hover:bg-[#F7F6F2] transition flex flex-col items-center justify-center gap-1.5 text-center cursor-pointer"
+            >
+              <Upload size={20} className="text-[#B58A4A]" />
+              <span className="text-xs font-bold text-[#141923]">
+                {uploading ? 'Optimizando fotos en HD...' : 'Elige o arrastra tus fotos aquí'}
+              </span>
+              <span className="text-[11px] text-slate-500">
+                {isPro
+                  ? 'Viajero Pro activo · Fotos ilimitadas por departamento y distrito'
+                  : `Plan Gratuito: te quedan ${remainingSlots} de ${maxPhotos} fotos en esta región`}
+              </span>
+            </button>
+          )}
 
           <input
             ref={fileInputRef}
@@ -721,7 +804,15 @@ export default function RegionAlbumDrawer({
             className="w-full px-3 py-2 rounded-xl bg-[#F7F6F2] border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#B58A4A] resize-none"
           />
         </div>
+
+        {/* Policy-compliant AdSense slot (Free plan only — hidden for Pro) */}
+        <AdSenseBanner
+          isPro={isPro}
+          compact
+          onUpgrade={() => onRequireUpgrade?.(null, regionDisplayName)}
+        />
       </div>
     </div>
   );
 }
+
