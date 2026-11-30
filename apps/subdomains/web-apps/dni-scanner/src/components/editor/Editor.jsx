@@ -8,6 +8,7 @@ import {
     processDNIImage,
     detectDNICorners,
     getCenteredDNICorners,
+    getRoundedQuadPath,
     rotateImage90,
     orderCorners,
     DNI_ASPECT_RATIO
@@ -15,8 +16,8 @@ import {
 import { removeBackgroundRunOnWeb, extractDniTextRunOnWeb } from '../../utils/runOnWebHelper';
 
 const FILTERS = [
-    { id: 'magic', label: 'Realce Mágico', icon: Sparkles, desc: 'Elimina sombras y blanquea fondo' },
-    { id: 'original', label: 'Original HD', icon: ImageIcon, desc: 'Colores directos de la cámara' },
+    { id: 'original', label: 'Recorte Natural HD', icon: ImageIcon, desc: 'Colores reales sin fondo (estilo ClippingMagic)' },
+    { id: 'magic', label: 'Realce Mágico', icon: Sparkles, desc: 'Equilibra sombras y nitidez del texto' },
     { id: 'grayscale', label: 'Documento B/N', icon: FileText, desc: 'Escala de grises contrastada' },
     { id: 'bw', label: 'Alto Contraste', icon: Sliders, desc: 'Binarizado nítido tipo fotocopia' }
 ];
@@ -135,7 +136,7 @@ const Editor = ({
             0, 0, size, size
         );
 
-        ctx.strokeStyle = '#38bdf8';
+        ctx.strokeStyle = '#facc15';
         ctx.lineWidth = 1.5;
 
         ctx.beginPath();
@@ -143,12 +144,9 @@ const Editor = ({
         ctx.lineTo(size / 2 - 8, size / 2);
         ctx.moveTo(size / 2 + 8, size / 2);
         ctx.lineTo(size, size / 2);
-        ctx.stroke();
-
-        ctx.beginPath();
         ctx.moveTo(size / 2, 0);
-        ctx.lineTo(size / 2 - 8, size / 2);
-        ctx.moveTo(size / 2 + 8, size / 2);
+        ctx.lineTo(size / 2, size / 2 - 8);
+        ctx.moveTo(size / 2, size / 2 + 8);
         ctx.lineTo(size / 2, size);
         ctx.stroke();
 
@@ -233,19 +231,20 @@ const Editor = ({
         })));
     };
 
-    // Rotate Image 90° Clockwise
+    // Rotate Image 90° Clockwise & re-detect corners automatically
     const handleRotate = async () => {
         setIsProcessing(true);
         try {
             const rotated = await rotateImage90(currentImage);
             setCurrentImage(rotated);
-            setNaturalCorners(null);
+            const det = await detectDNICorners(rotated);
+            setNaturalCorners(det?.points || null);
         } finally {
             setIsProcessing(false);
         }
     };
 
-    // runonweb: BEN2 AI Background Removal
+    // runonweb: BEN2 AI Background Removal + auto-snap corners to card silhouette
     const handleRunOnWebRemoveBg = async () => {
         setAiLoading(true);
         setAiStatus('Inicializando red neuronal BEN2...');
@@ -262,7 +261,11 @@ const Editor = ({
             });
 
             setCurrentImage(resultPng);
-            setNotification('¡Fondo eliminado con IA (runonweb BEN2)!');
+            const snapped = await detectDNICorners(resultPng);
+            if (snapped && snapped.points) {
+                setNaturalCorners(snapped.points);
+            }
+            setNotification('¡Fondo eliminado con IA y bordes ajustados automáticamente!');
             setTimeout(() => setNotification(null), 4000);
         } catch (err) {
             console.error("runonweb error:", err);
@@ -460,42 +463,35 @@ const Editor = ({
                             </button>
                         </div>
 
-                        {/* SVG Dimming Mask & Polygon Lines */}
+                        {/* SVG Dimming Mask & ClippingMagic Rounded Marching-Ants Contour */}
                         <svg className="absolute inset-0 w-full h-full pointer-events-none overflow-hidden">
                             <defs>
                                 <mask id="editor-dni-mask">
                                     <rect width="100%" height="100%" fill="white" />
                                     {corners.length === 4 && (
-                                        <polygon
-                                            points={`${corners[0].x},${corners[0].y} ${corners[1].x},${corners[1].y} ${corners[2].x},${corners[2].y} ${corners[3].x},${corners[3].y}`}
-                                            fill="black"
-                                        />
+                                        <path d={getRoundedQuadPath(corners, 0.068)} fill="black" />
                                     )}
                                 </mask>
                             </defs>
 
-                            <rect width="100%" height="100%" fill="rgba(0,0,0,0.72)" mask="url(#editor-dni-mask)" />
+                            <rect width="100%" height="100%" fill="rgba(0,0,0,0.58)" mask="url(#editor-dni-mask)" />
 
                             {corners.length === 4 && (
                                 <>
-                                    <polygon
-                                        points={`${corners[0].x},${corners[0].y} ${corners[1].x},${corners[1].y} ${corners[2].x},${corners[2].y} ${corners[3].x},${corners[3].y}`}
-                                        stroke="#38bdf8"
-                                        strokeWidth="2.5"
-                                        strokeDasharray="6,6"
-                                        fill="rgba(56, 189, 248, 0.12)"
+                                    <path
+                                        d={getRoundedQuadPath(corners, 0.068)}
+                                        stroke="#000000"
+                                        strokeWidth="3.5"
+                                        fill="none"
                                     />
-                                    {corners.map((c, i) => (
-                                        <line
-                                            key={i}
-                                            x1={c.x}
-                                            y1={c.y}
-                                            x2={corners[(i + 1) % 4].x}
-                                            y2={corners[(i + 1) % 4].y}
-                                            stroke="#0284c7"
-                                            strokeWidth="2"
-                                        />
-                                    ))}
+                                    <path
+                                        d={getRoundedQuadPath(corners, 0.068)}
+                                        stroke="#facc15"
+                                        strokeWidth="2.4"
+                                        strokeDasharray="6,6"
+                                        fill="none"
+                                        className="marching-ants"
+                                    />
                                 </>
                             )}
                         </svg>
@@ -547,11 +543,11 @@ const Editor = ({
                             <motion.div
                                 initial={{ opacity: 0, scale: 0.95 }}
                                 animate={{ opacity: 1, scale: 1 }}
-                                className="max-w-md w-full aspect-[1.586/1] rounded-3xl overflow-hidden shadow-2xl border-2 border-white/10 bg-slate-800 flex items-center justify-center relative group"
+                                className="max-w-md w-full aspect-[1.586/1] rounded-3xl overflow-hidden shadow-2xl border-2 border-white/15 checkerboard-bg p-3 flex items-center justify-center relative group"
                             >
                                 <img
                                     src={previewUrl}
-                                    className="w-full h-full object-contain"
+                                    className="w-full h-full object-contain drop-shadow-[0_8px_18px_rgba(0,0,0,0.28)]"
                                     alt="Preview"
                                 />
                                 <div className="absolute bottom-3 right-3 px-3 py-1 bg-black/60 backdrop-blur-md rounded-full text-[11px] font-bold text-emerald-400 border border-emerald-500/30 flex items-center gap-1.5">

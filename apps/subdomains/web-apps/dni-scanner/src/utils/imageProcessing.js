@@ -5,30 +5,52 @@
  * 100% client-side, zero server dependencies, fully offline-ready.
  */
 
+import { detectCardQuadFromRGBA, orderQuadCorners } from './cardDetector';
+
 export const DNI_ASPECT_RATIO = 1.5858; // Standard ISO/IEC 7810 ID-1 (85.60mm x 53.98mm)
 export const DNI_OUTPUT_WIDTH = 1028;
 export const DNI_OUTPUT_HEIGHT = Math.round(DNI_OUTPUT_WIDTH / DNI_ASPECT_RATIO); // 648px
-export const DNI_CORNER_RADIUS = 28; // Realistic rounded corners for ID-1 card
+export const DNI_CORNER_RADIUS = 30; // Realistic rounded corners for ISO ID-1 card (3.18mm / 53.98mm * 648)
 
 /**
- * Sorts 4 points into standard order: [Top-Left, Top-Right, Bottom-Right, Bottom-Left]
+ * Generates an SVG path string with smooth rounded corners for a 4-point quadrilateral
+ * (ClippingMagic-style contour hugging the physical rounded corners of the DNI)
+ */
+export function getRoundedQuadPath(points, cornerFraction = 0.068) {
+    if (!points || points.length !== 4) return '';
+    const pts = points;
+    const segments = [];
+
+    for (let i = 0; i < 4; i++) {
+        const prev = pts[(i + 3) % 4];
+        const curr = pts[i];
+        const next = pts[(i + 1) % 4];
+
+        const dPrev = Math.hypot(curr.x - prev.x, curr.y - prev.y) || 1;
+        const dNext = Math.hypot(next.x - curr.x, next.y - curr.y) || 1;
+        const r = Math.min(dPrev, dNext) * cornerFraction;
+
+        const startX = curr.x + ((prev.x - curr.x) / dPrev) * r;
+        const startY = curr.y + ((prev.y - curr.y) / dPrev) * r;
+        const endX = curr.x + ((next.x - curr.x) / dNext) * r;
+        const endY = curr.y + ((next.y - curr.y) / dNext) * r;
+
+        if (i === 0) {
+            segments.push(`M ${startX.toFixed(1)} ${startY.toFixed(1)}`);
+        } else {
+            segments.push(`L ${startX.toFixed(1)} ${startY.toFixed(1)}`);
+        }
+        segments.push(`Q ${curr.x.toFixed(1)} ${curr.y.toFixed(1)} ${endX.toFixed(1)} ${endY.toFixed(1)}`);
+    }
+    segments.push('Z');
+    return segments.join(' ');
+}
+
+/**
+ * Sorts 4 points into standard clockwise order: [Top-Left, Top-Right, Bottom-Right, Bottom-Left]
  */
 export function orderCorners(points) {
-    if (!points || points.length !== 4) return points;
-
-    // Sum: TL has min(x+y), BR has max(x+y)
-    // Diff: TR has min(y-x), BL has max(y-x)
-    const pts = points.map(p => ({ x: Number(p.x), y: Number(p.y) }));
-
-    const sum = pts.map(p => p.x + p.y);
-    const diff = pts.map(p => p.y - p.x);
-
-    const tl = pts[sum.indexOf(Math.min(...sum))];
-    const br = pts[sum.indexOf(Math.max(...sum))];
-    const tr = pts[diff.indexOf(Math.min(...diff))];
-    const bl = pts[diff.indexOf(Math.max(...diff))];
-
-    return [tl, tr, br, bl];
+    return orderQuadCorners(points);
 }
 
 /**
@@ -239,44 +261,49 @@ export function applyCardFilter(canvas, filterType = 'magic') {
     const len = width * height;
 
     if (filterType === 'magic') {
-        // 1. Calculate luminance and histogram percentiles
-        let minL = 255, maxL = 0;
+        // Gentle percentile-based contrast + shadow balance (preserves face photo & DNIe hologram)
+        const hist = new Uint32Array(256);
         const lums = new Uint8Array(len);
         for (let i = 0; i < len; i++) {
             const idx = i * 4;
             const l = Math.round(0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2]);
             lums[i] = l;
-            if (l < minL) minL = l;
-            if (l > maxL) maxL = l;
+            hist[l]++;
         }
 
-        const range = Math.max(40, maxL - minL);
+        // 2nd and 98th percentile so stray specks don't compress or clip the dynamic range
+        let acc = 0, pLow = 0, pHigh = 255;
+        const lowTarget = len * 0.02;
+        const highTarget = len * 0.98;
+        for (let i = 0; i < 256; i++) {
+            acc += hist[i];
+            if (pLow === 0 && acc >= lowTarget) pLow = i;
+            if (acc >= highTarget) { pHigh = i; break; }
+        }
+        const range = Math.max(60, pHigh - pLow);
 
-        // 2. Enhance contrast, whiten light backgrounds and deepen text
         for (let i = 0; i < len; i++) {
             const idx = i * 4;
-            let r = data[idx];
-            let g = data[idx + 1];
-            let b = data[idx + 2];
+            let r = ((data[idx] - pLow) / range) * 255;
+            let g = ((data[idx + 1] - pLow) / range) * 255;
+            let b = ((data[idx + 2] - pLow) / range) * 255;
 
-            // Normalize levels
-            r = Math.min(255, Math.max(0, ((r - minL) / range) * 255));
-            g = Math.min(255, Math.max(0, ((g - minL) / range) * 255));
-            b = Math.min(255, Math.max(0, ((b - minL) / range) * 255));
+            r = Math.min(255, Math.max(0, r));
+            g = Math.min(255, Math.max(0, g));
+            b = Math.min(255, Math.max(0, b));
 
-            // Shadow removal & background bleaching
+            // Soft highlight clean-up + subtle text crispness (never washes out DNIe tones)
             const lum = lums[i];
-            if (lum > 165) {
-                const boost = (lum - 165) / 90; // 0 to 1
-                r = r + (255 - r) * boost * 0.75;
-                g = g + (255 - g) * boost * 0.75;
-                b = b + (255 - b) * boost * 0.75;
-            } else if (lum < 90) {
-                // Deepen text and lines
-                const darken = (90 - lum) / 90;
-                r = r * (1 - darken * 0.25);
-                g = g * (1 - darken * 0.25);
-                b = b * (1 - darken * 0.25);
+            if (lum > 185) {
+                const boost = (lum - 185) / 70;
+                r = r + (255 - r) * boost * 0.35;
+                g = g + (255 - g) * boost * 0.35;
+                b = b + (255 - b) * boost * 0.35;
+            } else if (lum < 85) {
+                const darken = (85 - lum) / 85;
+                r = r * (1 - darken * 0.16);
+                g = g * (1 - darken * 0.16);
+                b = b * (1 - darken * 0.16);
             }
 
             data[idx] = Math.round(r);
@@ -285,9 +312,7 @@ export function applyCardFilter(canvas, filterType = 'magic') {
         }
 
         ctx.putImageData(imgData, 0, 0);
-
-        // 3. Subtle Unsharp Mask for razor-sharp text
-        applyUnsharpMask(canvas, 0.25);
+        applyUnsharpMask(canvas, 0.22);
         return canvas;
     }
 
@@ -430,9 +455,10 @@ export const processDNIImage = async (
                 const filter = options.filter || 'magic';
                 warpedCanvas = applyCardFilter(warpedCanvas, filter);
 
-                // 3. Realistic Rounded Corners
+                // 3. Realistic Rounded Corners (scaled proportionally to output width)
                 if (options.rounded !== false) {
-                    warpedCanvas = applyRoundedCardCorners(warpedCanvas, DNI_CORNER_RADIUS);
+                    const scaledRadius = Math.round((DNI_CORNER_RADIUS / DNI_OUTPUT_WIDTH) * targetW);
+                    warpedCanvas = applyRoundedCardCorners(warpedCanvas, scaledRadius);
                 }
 
                 resolve(warpedCanvas.toDataURL('image/png', 0.95));
@@ -447,9 +473,9 @@ export const processDNIImage = async (
 };
 
 /**
- * Intelligent DNI Corner Detector
- * Detects the document card rectangle using OpenCV if available,
- * or returns a smart centered guide frame if low contrast or offline.
+ * Intelligent DNI Corner Detector (Pure-JS, 100% offline, zero external dependencies)
+ * Automatically locates the exact 4 geometric corners of any DNI / ID card / carné
+ * (even with rounded CR80 corners, desk tilt, wooden/textured backgrounds, or BEN2 alpha mask).
  */
 export const detectDNICorners = async (imageSrc) => {
     return new Promise((resolve) => {
@@ -459,83 +485,45 @@ export const detectDNICorners = async (imageSrc) => {
             const natW = img.naturalWidth || img.width;
             const natH = img.naturalHeight || img.height;
 
-            // If OpenCV is loaded, attempt Canny + Contour detection
-            if (window.cv && window.cv.Mat) {
-                try {
-                    const cv = window.cv;
-                    const src = cv.imread(img);
-                    const scale = 500 / Math.max(natW, natH);
-                    const smallW = Math.round(natW * scale);
-                    const smallH = Math.round(natH * scale);
+            try {
+                const maxDim = 340;
+                const scale = Math.min(1, maxDim / Math.max(natW, natH));
+                const sw = Math.max(64, Math.round(natW * scale));
+                const sh = Math.max(64, Math.round(natH * scale));
 
-                    const small = new cv.Mat();
-                    cv.resize(src, small, new cv.Size(smallW, smallH), 0, 0, cv.INTER_AREA);
+                const canvas = document.createElement('canvas');
+                canvas.width = sw;
+                canvas.height = sh;
+                const ctx = canvas.getContext('2d', { willReadFrequently: true });
+                ctx.drawImage(img, 0, 0, sw, sh);
+                const rgba = ctx.getImageData(0, 0, sw, sh).data;
 
-                    const gray = new cv.Mat();
-                    cv.cvtColor(small, gray, cv.COLOR_RGBA2GRAY);
+                const det = detectCardQuadFromRGBA(rgba, sw, sh, { fastMode: false });
 
-                    const blurred = new cv.Mat();
-                    cv.GaussianBlur(gray, blurred, new cv.Size(5, 5), 0);
-
-                    const edges = new cv.Mat();
-                    cv.Canny(blurred, edges, 50, 150);
-
-                    const kernel = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(3, 3));
-                    cv.dilate(edges, edges, kernel);
-
-                    const contours = new cv.MatVector();
-                    const hierarchy = new cv.Mat();
-                    cv.findContours(edges, contours, hierarchy, cv.RETR_EXTERNAL, cv.CHAIN_APPROX_SIMPLE);
-
-                    let bestContour = null;
-                    let maxArea = smallW * smallH * 0.1; // minimum 10% of image
-
-                    for (let i = 0; i < contours.size(); i++) {
-                        const cnt = contours.get(i);
-                        const area = cv.contourArea(cnt);
-                        if (area > maxArea && area < smallW * smallH * 0.95) {
-                            const peri = cv.arcLength(cnt, true);
-                            const approx = new cv.Mat();
-                            cv.approxPolyDP(cnt, approx, 0.03 * peri, true);
-
-                            if (approx.rows === 4) {
-                                bestContour = approx;
-                                maxArea = area;
-                            } else {
-                                approx.delete();
-                            }
-                        }
-                    }
-
-                    if (bestContour) {
-                        const rawPts = [];
-                        for (let i = 0; i < 4; i++) {
-                            rawPts.push({
-                                x: bestContour.data32S[i * 2] / scale,
-                                y: bestContour.data32S[i * 2 + 1] / scale
-                            });
-                        }
-                        bestContour.delete();
-                        src.delete(); small.delete(); gray.delete(); blurred.delete(); edges.delete();
-                        kernel.delete(); contours.delete(); hierarchy.delete();
-
-                        const ordered = orderCorners(rawPts);
-                        resolve({ points: ordered, success: true });
-                        return;
-                    }
-
-                    src.delete(); small.delete(); gray.delete(); blurred.delete(); edges.delete();
-                    kernel.delete(); contours.delete(); hierarchy.delete();
-                } catch (e) {
-                    console.warn("OpenCV corner detection encountered error:", e);
+                if (det.success && det.points && det.points.length === 4) {
+                    const fullPts = det.points.map((p) => ({
+                        x: Math.max(0, Math.min(natW, Math.round(p.x / scale))),
+                        y: Math.max(0, Math.min(natH, Math.round(p.y / scale))),
+                    }));
+                    resolve({
+                        points: orderCorners(fullPts),
+                        success: true,
+                        confidence: det.confidence,
+                        method: det.method,
+                        aspectRatio: det.aspectRatio,
+                        isPortraitCard: det.isPortraitCard,
+                    });
+                    return;
                 }
+            } catch (e) {
+                console.warn("Pure-JS card detection failed:", e);
             }
 
             // Fallback: Smart Centered DNI Guide
             const fallbackCorners = getCenteredDNICorners(natW, natH);
-            resolve({ points: fallbackCorners, success: false });
+            resolve({ points: fallbackCorners, success: false, confidence: 0, method: 'fallback' });
         };
-        img.onerror = () => resolve({ points: null, success: false });
+        img.onerror = () => resolve({ points: null, success: false, confidence: 0, method: 'error' });
         img.src = imageSrc;
     });
 };

@@ -25,8 +25,8 @@ function App() {
   // Saved natural corners
   const [cornersData, setCornersData] = useState({ front: null, back: null });
 
-  // Applied filter per side
-  const [filtersData, setFiltersData] = useState({ front: 'magic', back: 'magic' });
+  // Applied filter per side (original = natural ClippingMagic-style transparent cutout)
+  const [filtersData, setFiltersData] = useState({ front: 'original', back: 'original' });
 
   const [status, setStatus] = useState('idle'); // 'idle' | 'captured' | 'exporting'
 
@@ -72,8 +72,8 @@ function App() {
       back: captureResult.cornersBack || null
     });
     setFiltersData({
-      front: captureResult.filterFront || 'magic',
-      back: captureResult.filterBack || 'magic'
+      front: captureResult.filterFront || 'original',
+      back: captureResult.filterBack || 'original'
     });
     setStatus('captured');
   };
@@ -204,15 +204,15 @@ function App() {
               <div className="flex gap-4 items-center">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 ${isDark ? 'bg-blue-500/20 text-blue-400' : 'bg-blue-100 text-blue-700'}`}>1</div>
                 <div>
-                  <p className={`text-sm font-bold ${isDark ? 'text-slate-200' : 'text-slate-900'}`}>Foto del anverso (frontal)</p>
-                  <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Detección automática de las 4 esquinas del DNI</p>
+                  <p className={`text-sm font-bold ${isDark ? 'text-slate-200' : 'text-slate-900'}`}>Autocaptura inteligente (Anverso y Reverso)</p>
+                  <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Guía visual en cámara para celular y PC con disparo automático</p>
                 </div>
               </div>
               <div className="flex gap-4 items-center">
                 <div className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 ${isDark ? 'bg-sky-500/20 text-sky-400' : 'bg-sky-100 text-sky-700'}`}>2</div>
                 <div>
-                  <p className={`text-sm font-bold ${isDark ? 'text-slate-200' : 'text-slate-900'}`}>Foto del reverso (posterior)</p>
-                  <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Ajusta con la lupa de precisión si lo deseas</p>
+                  <p className={`text-sm font-bold ${isDark ? 'text-slate-200' : 'text-slate-900'}`}>Recorte inteligente sin fondo</p>
+                  <p className={`text-xs ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Detecta los bordes redondeados del DNI y elimina la mesa al instante</p>
                 </div>
               </div>
               <div className="flex gap-4 items-center">
@@ -289,8 +289,8 @@ function App() {
                 </div>
 
                 <div
-                  className={`aspect-[1.586/1] rounded-2xl overflow-hidden border-2 p-2 flex items-center justify-center ${
-                    isDark ? 'border-white/10 shadow-2xl bg-slate-900/60' : 'border-slate-200 shadow-md bg-white'
+                  className={`aspect-[1.586/1] rounded-2xl overflow-hidden border-2 p-3 flex items-center justify-center ${
+                    isDark ? 'border-white/15 shadow-2xl checkerboard-bg-dark' : 'border-slate-200 shadow-md checkerboard-bg'
                   }`}
                 >
                   <img
@@ -329,8 +329,8 @@ function App() {
                 </div>
 
                 <div
-                  className={`aspect-[1.586/1] rounded-2xl overflow-hidden border-2 p-2 flex items-center justify-center ${
-                    isDark ? 'border-white/10 shadow-2xl bg-slate-900/60' : 'border-slate-200 shadow-md bg-white'
+                  className={`aspect-[1.586/1] rounded-2xl overflow-hidden border-2 p-3 flex items-center justify-center ${
+                    isDark ? 'border-white/15 shadow-2xl checkerboard-bg-dark' : 'border-slate-200 shadow-md checkerboard-bg'
                   }`}
                 >
                   <img

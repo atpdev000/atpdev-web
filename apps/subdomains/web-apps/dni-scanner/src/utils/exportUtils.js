@@ -25,10 +25,17 @@ const prepareImageForDocument = async (base64Img) => {
             // Draw image on top
             ctx.drawImage(img, 0, 0);
 
-            // Subtle 1px anti-aliased border around card
+            // Subtle rounded anti-aliased border matching ISO ID-1 card radius
+            const r = Math.round((30 / 1028) * canvas.width);
             ctx.strokeStyle = "#e2e8f0";
             ctx.lineWidth = 2;
-            ctx.strokeRect(0, 0, canvas.width, canvas.height);
+            ctx.beginPath();
+            if (typeof ctx.roundRect === "function") {
+                ctx.roundRect(1, 1, canvas.width - 2, canvas.height - 2, r);
+            } else {
+                ctx.rect(1, 1, canvas.width - 2, canvas.height - 2);
+            }
+            ctx.stroke();
 
             resolve(canvas.toDataURL("image/jpeg", 0.98));
         };
