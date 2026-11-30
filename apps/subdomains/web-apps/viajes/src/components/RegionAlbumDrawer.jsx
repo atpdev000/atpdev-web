@@ -1,0 +1,727 @@
+import React, { useMemo, useRef, useState } from 'react';
+import {
+  MapPin,
+  Upload,
+  Check,
+  Search,
+  Star,
+  Trash2,
+  Image as ImageIcon,
+  Calendar,
+  Users,
+  Sliders,
+  X,
+  Plus,
+  Sparkles,
+  ChevronRight,
+  Compass,
+} from 'lucide-react';
+import {
+  PERU_REGION_BY_ID,
+  getDepartmentUbigeo,
+  searchDepartmentDistricts,
+  getFlatDistrictsForDepartment,
+} from '../data/peruCatalog';
+import { compressImageFile, generatePhotoId } from '../utils/storage';
+
+/**
+ * Unified Album & District/City Manager Panel
+ * Works seamlessly for:
+ *  - Any of the 25 regions of Peru (with full 1,874 INEI UBIGEO districts & provinces!)
+ *  - Any country in the World Map (with custom cities/places + full photo gallery!)
+ */
+export default function RegionAlbumDrawer({
+  mode = 'peru', // 'peru' | 'world'
+  regionId, // "01".."25" for Peru, or ISO numeric "724" for World
+  countryMeta = null, // { id, name, flag, continent, color, hasDetailedMap }
+  entryState, // { visited, coverPhotoId, coverCrop, visitedDistricts/cities, notes }
+  photos = [],
+  onUpdateEntry,
+  onAddPhotos,
+  onUpdatePhoto,
+  onDeletePhoto,
+  onOpenLightbox,
+  onDrillIntoPeru,
+  onClose,
+}) {
+  const fileInputRef = useRef(null);
+  const [districtSearch, setDistrictSearch] = useState('');
+  const [activeDistrictFilter, setActiveDistrictFilter] = useState('ALL');
+  const [selectedUploadDistrict, setSelectedUploadDistrict] = useState('');
+  const [customCityInput, setCustomCityInput] = useState('');
+  const [uploading, setUploading] = useState(false);
+  const [showCropControls, setShowCropControls] = useState(false);
+  const [editingPhotoId, setEditingPhotoId] = useState(null);
+
+  const isPeru = mode === 'peru';
+  const peruMeta = isPeru ? PERU_REGION_BY_ID[regionId] : null;
+  const scopeKey = isPeru ? `PE-${regionId}` : `WORLD-${regionId}`;
+
+  const ubigeo = useMemo(
+    () => (isPeru ? getDepartmentUbigeo(regionId) : null),
+    [isPeru, regionId]
+  );
+  const allDistricts = useMemo(
+    () => (isPeru ? getFlatDistrictsForDepartment(regionId) : []),
+    [isPeru, regionId]
+  );
+  const matchingDistricts = useMemo(
+    () => (isPeru ? searchDepartmentDistricts(regionId, districtSearch, 36) : []),
+    [isPeru, regionId, districtSearch]
+  );
+
+  const visitedPlaces = isPeru
+    ? entryState?.visitedDistricts || []
+    : entryState?.cities || [];
+
+  const isVisited = Boolean(entryState?.visited || photos.length > 0 || visitedPlaces.length > 0);
+  const coverPhoto =
+    photos.find((p) => p.id === entryState?.coverPhotoId) || photos[0] || null;
+  const coverCrop = entryState?.coverCrop || { zoom: 1.05, x: 50, y: 50 };
+
+  const filteredPhotos = useMemo(() => {
+    if (activeDistrictFilter === 'ALL') return photos;
+    return photos.filter(
+      (p) => (p.districtName || '').toLowerCase() === activeDistrictFilter.toLowerCase()
+    );
+  }, [photos, activeDistrictFilter]);
+
+  const toggleVisited = () => {
+    onUpdateEntry({ visited: !isVisited });
+  };
+
+  const togglePlace = (placeName) => {
+    const clean = String(placeName || '').trim();
+    if (!clean) return;
+    const exists = visitedPlaces.includes(clean);
+    const next = exists
+      ? visitedPlaces.filter((d) => d !== clean)
+      : [clean, ...visitedPlaces];
+
+    if (isPeru) {
+      onUpdateEntry({ visitedDistricts: next, visited: next.length > 0 ? true : entryState?.visited });
+    } else {
+      onUpdateEntry({ cities: next, visited: next.length > 0 ? true : entryState?.visited });
+    }
+  };
+
+  const handleAddCustomCity = (e) => {
+    e.preventDefault();
+    const clean = customCityInput.trim();
+    if (!clean) return;
+    if (!visitedPlaces.includes(clean)) {
+      togglePlace(clean);
+    }
+    setSelectedUploadDistrict(clean);
+    setCustomCityInput('');
+  };
+
+  const handleFilesSelected = async (fileList) => {
+    const files = Array.from(fileList || []).filter((f) => f.type.startsWith('image/'));
+    if (files.length === 0) return;
+
+    setUploading(true);
+    try {
+      const defaultPlace =
+        selectedUploadDistrict ||
+        (activeDistrictFilter !== 'ALL' ? activeDistrictFilter : '') ||
+        (isPeru ? peruMeta?.capital || '' : visitedPlaces[0] || '');
+
+      const matchedDist = isPeru
+        ? allDistricts.find((d) => d.name.toLowerCase() === defaultPlace.toLowerCase())
+        : null;
+
+      const created = [];
+      for (const file of files) {
+        const compressed = await compressImageFile(file);
+        const cleanFileName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').slice(0, 60);
+        created.push({
+          id: generatePhotoId(),
+          scopeKey,
+          countryCode: isPeru ? 'PE' : regionId,
+          regionId: isPeru ? regionId : null,
+          regionName: isPeru ? peruMeta?.name || '' : countryMeta?.name || '',
+          districtName: defaultPlace,
+          provinceName: matchedDist?.provinceName || '',
+          title: cleanFileName || (isPeru ? `Recuerdo en ${peruMeta?.name}` : `Viaje a ${countryMeta?.name}`),
+          story: '',
+          date: new Date().toISOString().slice(0, 10),
+          companion: '',
+          favorite: false,
+          ...compressed,
+          createdAt: Date.now() + created.length,
+        });
+      }
+
+      await onAddPhotos(created, defaultPlace);
+    } catch (err) {
+      console.error('Upload error:', err);
+    } finally {
+      setUploading(false);
+    }
+  };
+
+  const title = isPeru ? peruMeta?.name || 'Departamento' : `${countryMeta?.flag || '🌍'} ${countryMeta?.name || 'País'}`;
+  const subtitle = isPeru
+    ? `${peruMeta?.macroRegion} · Capital: ${peruMeta?.capital} · ${allDistricts.length} distritos`
+    : countryMeta?.continent || 'Mundo';
+  const accentColor = isPeru ? peruMeta?.color || '#147D5C' : countryMeta?.color || '#B58A4A';
+
+  return (
+    <div className="bg-white border border-slate-200/90 rounded-2xl shadow-sm flex flex-col overflow-hidden h-full max-h-[82vh] lg:max-h-[840px]">
+      {/* Header */}
+      <div className="px-5 py-4 border-b border-slate-100 flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <span
+              className="w-3 h-3 rounded-full shrink-0"
+              style={{ backgroundColor: accentColor }}
+            />
+            <h2 className="font-serif text-xl font-semibold text-[#141923] truncate">{title}</h2>
+          </div>
+          <p className="text-xs text-slate-500 mt-0.5">{subtitle}</p>
+          {isPeru && peruMeta?.tagline && (
+            <p className="text-xs text-slate-600 mt-1">{peruMeta.tagline}</p>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            onClick={toggleVisited}
+            className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 ${
+              isVisited
+                ? 'bg-[#147D5C] text-white border-[#147D5C]'
+                : 'bg-white text-slate-700 border-slate-300 hover:border-slate-500'
+            }`}
+          >
+            {isVisited ? <Check size={13} /> : <Plus size={13} />}
+            <span>{isVisited ? 'Visitado' : 'Marcar visita'}</span>
+          </button>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Cerrar panel"
+              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 lg:hidden"
+            >
+              <X size={18} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Special CTA when clicking Peru inside the World Map */}
+      {!isPeru && countryMeta?.hasDetailedMap && onDrillIntoPeru && (
+        <div className="px-5 py-3 bg-[#F7F6F2] border-b border-slate-200/80 flex items-center justify-between gap-3">
+          <div className="text-xs text-slate-700">
+            <strong className="text-[#141923]">Mapa detallado disponible:</strong> 25 regiones y 1,874 distritos con foto recortada.
+          </div>
+          <button
+            type="button"
+            onClick={onDrillIntoPeru}
+            className="shrink-0 px-3 py-1.5 rounded-xl bg-[#141923] hover:bg-slate-800 text-white text-xs font-semibold inline-flex items-center gap-1 transition"
+          >
+            <span>Abrir mapa de Perú</span>
+            <ChevronRight size={14} />
+          </button>
+        </div>
+      )}
+
+      {/* Scrollable Body */}
+      <div className="flex-1 overflow-y-auto thin-scroll p-5 space-y-6">
+        {/* 1) Upload Memories Dropzone */}
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-[#141923] flex items-center gap-1.5">
+              <ImageIcon size={15} className="text-[#B58A4A]" />
+              <span>Subir recuerdos ({photos.length})</span>
+            </h3>
+            {coverPhoto && (
+              <button
+                type="button"
+                onClick={() => setShowCropControls((v) => !v)}
+                className={`text-xs font-semibold px-2.5 py-1 rounded-lg border transition flex items-center gap-1 ${
+                  showCropControls
+                    ? 'bg-[#141923] text-white border-[#141923]'
+                    : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
+                }`}
+              >
+                <Sliders size={12} />
+                <span>Encuadrar foto en mapa</span>
+              </button>
+            )}
+          </div>
+
+          {/* District/City quick tag selector before uploading */}
+          <div className="flex items-center gap-2">
+            <div className="relative flex-1">
+              <MapPin size={13} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              {isPeru ? (
+                <select
+                  value={selectedUploadDistrict}
+                  onChange={(e) => setSelectedUploadDistrict(e.target.value)}
+                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#F7F6F2] border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#B58A4A]"
+                >
+                  <option value="">Etiquetar distrito al subir (opcional — por defecto {peruMeta?.capital})</option>
+                  {visitedPlaces.length > 0 && (
+                    <optgroup label="Tus distritos visitados">
+                      {visitedPlaces.map((d) => (
+                        <option key={`vis-${d}`} value={d}>{d}</option>
+                      ))}
+                    </optgroup>
+                  )}
+                  <optgroup label={`Todos los distritos de ${peruMeta?.name}`}>
+                    {allDistricts.map((d) => (
+                      <option key={d.id} value={d.name}>
+                        {d.name} ({d.provinceName})
+                      </option>
+                    ))}
+                  </optgroup>
+                </select>
+              ) : (
+                <input
+                  type="text"
+                  value={selectedUploadDistrict}
+                  onChange={(e) => setSelectedUploadDistrict(e.target.value)}
+                  placeholder="Ciudad o lugar de estas fotos (ej. Madrid, Tokio...)"
+                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#F7F6F2] border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#B58A4A]"
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Dropzone button */}
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => fileInputRef.current?.click()}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              handleFilesSelected(e.dataTransfer.files);
+            }}
+            className="w-full py-4 px-4 rounded-2xl border-2 border-dashed border-slate-300 hover:border-[#B58A4A] bg-[#F7F6F2]/70 hover:bg-[#F7F6F2] transition flex flex-col items-center justify-center gap-1.5 text-center cursor-pointer"
+          >
+            <Upload size={20} className="text-[#B58A4A]" />
+            <span className="text-xs font-bold text-[#141923]">
+              {uploading ? 'Optimizando fotos en HD...' : 'Elige o arrastra tus fotos aquí'}
+            </span>
+            <span className="text-[11px] text-slate-500">
+              La primera foto rellena automáticamente el contorno en el mapa · Puedes subir varias
+            </span>
+          </button>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              handleFilesSelected(e.target.files);
+              e.target.value = '';
+            }}
+          />
+
+          {/* Live Map Cover Photo Crop / Zoom Controls */}
+          {showCropControls && coverPhoto && (
+            <div className="p-3.5 rounded-xl bg-[#F7F6F2] border border-slate-200 space-y-2.5">
+              <div className="flex items-center justify-between text-xs font-semibold text-[#141923]">
+                <span>Ajustar portada dentro del contorno</span>
+                <button
+                  type="button"
+                  onClick={() => onUpdateEntry({ coverCrop: { zoom: 1.05, x: 50, y: 50 } })}
+                  className="text-[11px] text-[#B58A4A] hover:underline"
+                >
+                  Restablecer
+                </button>
+              </div>
+              <div className="grid grid-cols-1 gap-2 text-[11px] text-slate-600">
+                <label className="flex items-center gap-3">
+                  <span className="w-16">Zoom</span>
+                  <input
+                    type="range"
+                    min="1"
+                    max="2.4"
+                    step="0.05"
+                    value={coverCrop.zoom ?? 1.05}
+                    onChange={(e) =>
+                      onUpdateEntry({ coverCrop: { ...coverCrop, zoom: Number(e.target.value) } })
+                    }
+                    className="flex-1 accent-[#B58A4A]"
+                  />
+                  <span className="w-9 text-right font-mono">{(coverCrop.zoom ?? 1.05).toFixed(2)}×</span>
+                </label>
+                <label className="flex items-center gap-3">
+                  <span className="w-16">Izq / Der</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value={coverCrop.x ?? 50}
+                    onChange={(e) =>
+                      onUpdateEntry({ coverCrop: { ...coverCrop, x: Number(e.target.value) } })
+                    }
+                    className="flex-1 accent-[#B58A4A]"
+                  />
+                  <span className="w-9 text-right font-mono">{coverCrop.x ?? 50}%</span>
+                </label>
+                <label className="flex items-center gap-3">
+                  <span className="w-16">Arr / Aba</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    step="1"
+                    value={coverCrop.y ?? 50}
+                    onChange={(e) =>
+                      onUpdateEntry({ coverCrop: { ...coverCrop, y: Number(e.target.value) } })
+                    }
+                    className="flex-1 accent-[#B58A4A]"
+                  />
+                  <span className="w-9 text-right font-mono">{coverCrop.y ?? 50}%</span>
+                </label>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* 2) Districts (Peru UBIGEO) or Cities (World) */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-[#141923] flex items-center gap-1.5">
+              <Compass size={15} className="text-[#147D5C]" />
+              <span>
+                {isPeru
+                  ? `Distritos visitados (${visitedPlaces.length}/${allDistricts.length})`
+                  : `Ciudades o destinos (${visitedPlaces.length})`}
+              </span>
+            </h3>
+          </div>
+
+          {/* Visited chips (also act as quick gallery filters!) */}
+          {visitedPlaces.length > 0 && (
+            <div className="flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                onClick={() => setActiveDistrictFilter('ALL')}
+                className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition ${
+                  activeDistrictFilter === 'ALL'
+                    ? 'bg-[#141923] text-white border-[#141923]'
+                    : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                }`}
+              >
+                Todos ({photos.length})
+              </button>
+              {visitedPlaces.map((place) => {
+                const count = photos.filter(
+                  (p) => (p.districtName || '').toLowerCase() === place.toLowerCase()
+                ).length;
+                const isFiltered = activeDistrictFilter.toLowerCase() === place.toLowerCase();
+                return (
+                  <div
+                    key={place}
+                    className={`inline-flex items-center gap-1 pl-2.5 pr-1 py-0.5 rounded-full text-[11px] font-semibold border transition ${
+                      isFiltered
+                        ? 'bg-[#147D5C] text-white border-[#147D5C]'
+                        : 'bg-emerald-50 text-emerald-900 border-emerald-200'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setActiveDistrictFilter(isFiltered ? 'ALL' : place)}
+                      className="inline-flex items-center gap-1"
+                    >
+                      <span>{place}</span>
+                      {count > 0 && <span className="opacity-75">({count})</span>}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => togglePlace(place)}
+                      aria-label={`Quitar ${place}`}
+                      className="p-0.5 rounded-full hover:bg-black/10"
+                    >
+                      <X size={11} />
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Peru: Search all real UBIGEO districts + quick popular highlights */}
+          {isPeru ? (
+            <div className="space-y-2.5">
+              <div className="relative">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <input
+                  type="text"
+                  value={districtSearch}
+                  onChange={(e) => setDistrictSearch(e.target.value)}
+                  placeholder={`Buscar entre los ${allDistricts.length} distritos o provincias de ${peruMeta?.name}...`}
+                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#147D5C]"
+                />
+              </div>
+
+              {districtSearch.trim() ? (
+                <div className="max-h-40 overflow-y-auto thin-scroll border border-slate-200 rounded-xl divide-y divide-slate-100">
+                  {matchingDistricts.length === 0 ? (
+                    <div className="p-3 text-xs text-slate-500 text-center">
+                      No se encontró ningún distrito con "{districtSearch}".
+                    </div>
+                  ) : (
+                    matchingDistricts.map((dist) => {
+                      const active = visitedPlaces.includes(dist.name);
+                      return (
+                        <button
+                          key={dist.id}
+                          type="button"
+                          onClick={() => {
+                            togglePlace(dist.name);
+                            setSelectedUploadDistrict(dist.name);
+                          }}
+                          className="w-full px-3 py-2 text-left text-xs hover:bg-[#F7F6F2] flex items-center justify-between gap-2 transition"
+                        >
+                          <div>
+                            <span className="font-semibold text-[#141923]">{dist.name}</span>
+                            <span className="text-slate-400 ml-1.5">· Prov. {dist.provinceName}</span>
+                          </div>
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              active ? 'bg-[#147D5C] text-white' : 'bg-slate-100 text-slate-600'
+                            }`}
+                          >
+                            {active ? 'Visitado ✓' : '+ Marcar'}
+                          </span>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+              ) : (
+                <div>
+                  <p className="text-[11px] text-slate-500 mb-1.5">
+                    Destinos populares en {peruMeta?.name} (o usa el buscador para los {allDistricts.length} distritos):
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {(peruMeta?.highlights || []).map((spot) => {
+                      const active = visitedPlaces.includes(spot);
+                      return (
+                        <button
+                          key={spot}
+                          type="button"
+                          onClick={() => {
+                            togglePlace(spot);
+                            setSelectedUploadDistrict(spot);
+                          }}
+                          className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
+                            active
+                              ? 'bg-[#147D5C] text-white border-[#147D5C]'
+                              : 'bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-400'
+                          }`}
+                        >
+                          {active ? '✓ ' : '+ '}
+                          {spot}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : (
+            <form onSubmit={handleAddCustomCity} className="flex gap-2">
+              <input
+                type="text"
+                value={customCityInput}
+                onChange={(e) => setCustomCityInput(e.target.value)}
+                placeholder="Agrega una ciudad o lugar visitado..."
+                className="flex-1 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 focus:outline-none focus:border-[#147D5C]"
+              />
+              <button
+                type="submit"
+                className="px-3.5 py-2 rounded-xl bg-[#141923] text-white text-xs font-semibold hover:bg-slate-800 transition"
+              >
+                Agregar
+              </button>
+            </form>
+          )}
+        </div>
+
+        {/* 3) Photo Gallery of this Region / Filtered District */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-[#141923]">
+              {activeDistrictFilter === 'ALL'
+                ? 'Galería de recuerdos'
+                : `Recuerdos en ${activeDistrictFilter}`}
+            </h3>
+            {activeDistrictFilter !== 'ALL' && (
+              <button
+                type="button"
+                onClick={() => setActiveDistrictFilter('ALL')}
+                className="text-xs text-[#B58A4A] font-semibold hover:underline"
+              >
+                Ver todos
+              </button>
+            )}
+          </div>
+
+          {filteredPhotos.length === 0 ? (
+            <div className="p-6 rounded-2xl bg-[#F7F6F2] border border-slate-200/70 text-center space-y-1.5">
+              <p className="text-xs font-semibold text-slate-700">
+                Aún no hay fotos guardadas aquí
+              </p>
+              <p className="text-[11px] text-slate-500">
+                Sube una foto arriba y aparecerá recortada exactamente dentro del mapa.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3">
+              {filteredPhotos.map((photo) => {
+                const isCover = coverPhoto?.id === photo.id;
+                const isEditing = editingPhotoId === photo.id;
+                return (
+                  <div
+                    key={photo.id}
+                    className={`rounded-xl overflow-hidden border bg-white transition flex flex-col ${
+                      isCover ? 'border-[#B58A4A] ring-2 ring-[#B58A4A]/20' : 'border-slate-200'
+                    }`}
+                  >
+                    <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden group">
+                      <img
+                        src={photo.thumbUrl || photo.dataUrl}
+                        alt={photo.title || 'Recuerdo'}
+                        onClick={() => onOpenLightbox(photo)}
+                        className="w-full h-full object-cover cursor-pointer group-hover:scale-105 transition-transform duration-300"
+                      />
+                      {isCover && (
+                        <span className="absolute top-1.5 left-1.5 px-2 py-0.5 rounded-full bg-[#141923]/85 text-[#F6E2B3] text-[10px] font-bold backdrop-blur-sm">
+                          Portada mapa
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => onUpdatePhoto(photo.id, { favorite: !photo.favorite })}
+                        aria-label="Marcar favorito"
+                        className={`absolute top-1.5 right-1.5 p-1.5 rounded-full backdrop-blur-sm transition ${
+                          photo.favorite
+                            ? 'bg-amber-400 text-slate-950'
+                            : 'bg-black/45 text-white hover:bg-black/70'
+                        }`}
+                      >
+                        <Star size={12} fill={photo.favorite ? 'currentColor' : 'none'} />
+                      </button>
+                    </div>
+
+                    <div className="p-2.5 space-y-1.5 flex-1 flex flex-col justify-between">
+                      {isEditing ? (
+                        <div className="space-y-1.5">
+                          <input
+                            type="text"
+                            value={photo.title || ''}
+                            onChange={(e) => onUpdatePhoto(photo.id, { title: e.target.value })}
+                            placeholder="Título del recuerdo"
+                            className="w-full px-2 py-1 text-[11px] rounded-lg border border-slate-300 focus:outline-none focus:border-[#B58A4A]"
+                          />
+                          <input
+                            type="text"
+                            value={photo.districtName || ''}
+                            onChange={(e) => onUpdatePhoto(photo.id, { districtName: e.target.value })}
+                            placeholder={isPeru ? 'Distrito' : 'Ciudad'}
+                            className="w-full px-2 py-1 text-[11px] rounded-lg border border-slate-300 focus:outline-none focus:border-[#B58A4A]"
+                          />
+                          <input
+                            type="date"
+                            value={photo.date || ''}
+                            onChange={(e) => onUpdatePhoto(photo.id, { date: e.target.value })}
+                            className="w-full px-2 py-1 text-[11px] rounded-lg border border-slate-300 focus:outline-none focus:border-[#B58A4A]"
+                          />
+                          <textarea
+                            rows={2}
+                            value={photo.story || ''}
+                            onChange={(e) => onUpdatePhoto(photo.id, { story: e.target.value })}
+                            placeholder="Anécdota o detalle del momento..."
+                            className="w-full px-2 py-1 text-[11px] rounded-lg border border-slate-300 focus:outline-none focus:border-[#B58A4A] resize-none"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setEditingPhotoId(null)}
+                            className="w-full py-1 rounded-lg bg-[#141923] text-white text-[11px] font-semibold"
+                          >
+                            Listo
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <div>
+                            <p className="text-xs font-bold text-[#141923] truncate">{photo.title}</p>
+                            <div className="flex items-center gap-1.5 text-[10px] text-slate-500 mt-0.5 truncate">
+                              {photo.districtName && (
+                                <span className="inline-flex items-center gap-0.5 truncate">
+                                  <MapPin size={10} /> {photo.districtName}
+                                </span>
+                              )}
+                              {photo.date && <span>· {photo.date}</span>}
+                            </div>
+                          </div>
+
+                          <div className="flex items-center justify-between pt-1 border-t border-slate-100 gap-1">
+                            {!isCover ? (
+                              <button
+                                type="button"
+                                onClick={() => onUpdateEntry({ coverPhotoId: photo.id, visited: true })}
+                                className="text-[10px] font-semibold text-[#B58A4A] hover:underline"
+                              >
+                                Usar en mapa
+                              </button>
+                            ) : (
+                              <span className="text-[10px] font-semibold text-emerald-700">En el mapa</span>
+                            )}
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => setEditingPhotoId(photo.id)}
+                                className="text-[10px] font-medium text-slate-500 hover:text-[#141923] px-1"
+                              >
+                                Editar
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => onDeletePhoto(photo.id)}
+                                aria-label="Eliminar foto"
+                                className="p-1 text-slate-400 hover:text-rose-600 rounded"
+                              >
+                                <Trash2 size={12} />
+                              </button>
+                            </div>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* 4) Travel Journal Note for this Region */}
+        <div className="space-y-1.5 pt-2 border-t border-slate-100">
+          <label className="text-xs font-bold text-slate-700 block">
+            Bitácora del viaje en {isPeru ? peruMeta?.name : countryMeta?.name}
+          </label>
+          <textarea
+            rows={2}
+            value={entryState?.notes || ''}
+            onChange={(e) => onUpdateEntry({ notes: e.target.value })}
+            placeholder="Qué comida probaste, con quién viajaste, qué lugar te marcó más..."
+            className="w-full px-3 py-2 rounded-xl bg-[#F7F6F2] border border-slate-200 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:border-[#B58A4A] resize-none"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
