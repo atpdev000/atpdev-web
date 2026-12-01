@@ -27,7 +27,8 @@ import {
   QrCode,
   ScanLine,
   Server,
-  Palette
+  Palette,
+  Store
 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 
@@ -166,6 +167,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           icon: <Palette size={17} />,
           href: "/dashboard/colorear",
           badge: "KDP"
+        },
+        {
+          label: "RestoCaja Pro",
+          icon: <Store size={17} />,
+          href: "/dashboard/restocaja",
+          badge: "3014"
         },
       ]
     },
