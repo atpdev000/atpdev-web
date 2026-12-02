@@ -273,7 +273,7 @@ export function MobileNavMenu() {
           <Link
             href="/crear-cv-cas"
             onClick={() => setIsOpen(false)}
-            className="w-full py-2.5 rounded-xl btn-brand-gradient text-white text-xs font-bold font-display flex items-center justify-center gap-2 shadow-lg transition-all"
+            className="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold font-display flex items-center justify-center gap-2 shadow-xs transition-colors"
           >
             <FileSpreadsheet size={16} className="text-white drop-shadow-sm" />
             <span className="text-white drop-shadow-sm">Generar CV Profesional (PDF/Word)</span>

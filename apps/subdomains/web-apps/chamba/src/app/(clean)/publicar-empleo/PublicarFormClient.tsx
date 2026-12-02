@@ -802,7 +802,7 @@ export default function PublicarFormClient() {
         <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
           <Link
             href="/empleos"
-            className="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black font-display transition-all shadow-[0_0_20px_rgba(16,185,129,0.3)] flex items-center gap-2"
+            className="px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold font-display transition-colors shadow-xs flex items-center gap-2"
           >
             <span>Explorar Convocatorias Vigentes</span>
             <ExternalLink size={14} />
@@ -1457,7 +1457,7 @@ export default function PublicarFormClient() {
                     }}
                     className={`px-2 py-0.5 rounded text-[10px] font-mono transition-all cursor-pointer ${
                       formData.vacancies_count === cnt 
-                        ? 'bg-emerald-500 text-slate-950 font-bold' 
+                        ? 'bg-emerald-700 text-white font-semibold' 
                         : 'bg-slate-50 dark:bg-slate-950 text-slate-400 hover:text-white border border-slate-200/80 dark:border-white/5'
                     }`}
                   >
@@ -2067,7 +2067,7 @@ export default function PublicarFormClient() {
         <button
           type="submit"
           disabled={loading}
-          className="btn-brand-gradient w-full sm:w-auto px-8 py-4 rounded-2xl text-white font-black font-display text-sm transition-all flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50 shrink-0 shadow-xl"
+          className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold font-display text-sm transition-colors flex items-center justify-center gap-2.5 cursor-pointer disabled:opacity-50 shrink-0 shadow-xs"
         >
           {loading ? (
             <>

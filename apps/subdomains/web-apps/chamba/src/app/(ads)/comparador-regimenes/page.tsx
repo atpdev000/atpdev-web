@@ -90,7 +90,7 @@ export default function ComparadorPage() {
 
       {/* Main Header (Centered & Professional) */}
       <div className="space-y-3 text-center max-w-3xl mx-auto pt-2 pb-2">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-mono font-bold shadow-sm">
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-mono font-bold shadow-2xs">
           <Scale size={14} />
           <span>Matriz Oficial de Derechos Laborales en el Sector Público & Privado</span>
         </div>

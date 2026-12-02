@@ -4,23 +4,53 @@ import { SITE_URL } from '@/lib/siteConfig';
 import { getAllGuias } from '@/data/guias';
 import { isEnrichedJobPosting } from '@/lib/jobQuality';
 
-export const dynamic = 'force-dynamic';
+// Cache ISR de 15 minutos: acelera Googlebot de ~1.8s a <30ms manteniendo el catálogo fresco
+export const revalidate = 900;
 
 const REGION_MATCH_MAP: Record<string, string> = {
-  lima: 'lima',
+  amazonas: 'amazonas',
+  ancash: 'ancash',
+  apurimac: 'apurimac',
   arequipa: 'arequipa',
+  ayacucho: 'ayacucho',
+  cajamarca: 'cajamarca',
+  callao: 'callao',
+  cusco: 'cusco',
+  huancavelica: 'huancavelica',
+  huanuco: 'huanuco',
+  ica: 'ica',
+  junin: 'junin',
   'la-libertad': 'la libertad',
+  lambayeque: 'lambayeque',
+  lima: 'lima',
+  loreto: 'loreto',
+  'madre-de-dios': 'madre de dios',
+  moquegua: 'moquegua',
+  pasco: 'pasco',
   piura: 'piura',
+  puno: 'puno',
+  'san-martin': 'san martin',
+  tacna: 'tacna',
+  tumbes: 'tumbes',
+  ucayali: 'ucayali',
   remoto: 'remoto',
 };
 
 const CATEGORIA_MATCH_MAP: Record<string, string> = {
   cas: 'cas',
   '728': '728',
+  '276': '276',
   privado: 'privado',
-  practicas: 'prácticas',
-  locacion: 'locación',
+  practicas: 'practicas',
+  locacion: 'locacion',
 };
+
+function normalizeText(value: string): string {
+  return (value || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const jobs = await getJobPostings();
@@ -51,7 +81,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.95,
   }));
 
-  // Only high-depth editorial & Pillar tool routes (>= 350 words)
+  // High-depth editorial & Pillar tool routes
   const toolUrls = [
     '/empleos',
     '/guias',
@@ -71,11 +101,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.95,
   }));
 
-  // Only index regions with >= 5 enriched active jobs so regional landing pages are always content-rich
+  // Indexar todas las regiones del Perú que cuenten con >= 5 convocatorias vigentes enriquecidas
   const regionUrls = Object.entries(REGION_MATCH_MAP)
     .filter(([regionKey, regionName]) => {
       const count = enrichedJobs.filter((job) => {
-        const jobRegion = (job.region || '').toLowerCase();
+        const jobRegion = normalizeText(job.region || '');
         if (regionKey === 'remoto') {
           return jobRegion.includes('remoto') || jobRegion.includes('nacional') || jobRegion.includes('teletrabajo');
         }
@@ -95,7 +125,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const categoriaUrls = Object.entries(CATEGORIA_MATCH_MAP)
     .filter(([, sectorMatch]) =>
-      enrichedJobs.filter((job) => (job.sector_type || '').toLowerCase().includes(sectorMatch)).length >= 3
+      enrichedJobs.filter((job) => normalizeText(job.sector_type || '').includes(sectorMatch)).length >= 3
     )
     .map(([cat]) => ({
       url: `${baseUrl}/convocatorias/${cat}`,

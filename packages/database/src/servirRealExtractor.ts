@@ -101,9 +101,6 @@ let diskCacheLoaded = false;
 function getNodeDeps(): { https: any; http: any; fs: any; path: any; child_process?: any } | null {
   if (typeof (globalThis as any).window !== 'undefined') return null;
   try {
-    if (typeof process !== 'undefined' && process.env) {
-      process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
-    }
     const proc: any = typeof process !== 'undefined' ? process : null;
     if (proc && typeof proc.getBuiltinModule === 'function') {
       return {

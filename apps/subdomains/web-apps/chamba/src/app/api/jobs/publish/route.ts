@@ -101,6 +101,26 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Notificación inmediata por Telegram al administrador si está configurado (no bloqueante)
+    const tgToken = process.env.TELEGRAM_BOT_TOKEN;
+    const tgChatId = process.env.TELEGRAM_CHAT_ID;
+    if (tgToken && tgChatId) {
+      const msg = [
+        `🆕 <b>Nueva Convocatoria Gratuita en Moderación</b>`,
+        `🏛️ <b>${result.job.entity_name}</b>`,
+        `📌 ${result.job.title}`,
+        `📍 ${result.job.region} · ${result.job.sector_type} · ${result.job.vacancies_count} vacante(s)`,
+        `📅 Cierre: ${result.job.end_date}`,
+        `✅ Revisar y aprobar: https://admin.atpdev.dev/dashboard/chamba`
+      ].join('\n');
+      fetch(`https://api.telegram.org/bot${tgToken}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chat_id: tgChatId, text: msg, parse_mode: 'HTML', disable_web_page_preview: true }),
+        signal: AbortSignal.timeout(4000),
+      }).catch(() => null);
+    }
+
     return NextResponse.json({
       success: true,
       message: 'Solicitud recibida gratuitamente para revisión editorial (< 2h)',

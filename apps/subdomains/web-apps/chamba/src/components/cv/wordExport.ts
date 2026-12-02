@@ -5,7 +5,13 @@ import { CvData, CvTemplateId } from './types';
  * compatible con Microsoft Word, LibreOffice y Google Docs.
  */
 export function generateWordHtml(data: CvData, templateId: CvTemplateId): string {
-  const { personal, profileSummary, education, courses, experiences, skills, languages } = data;
+  const { profileSummary, education, courses, experiences, skills, languages } = data;
+  const personal = {
+    ...data.personal,
+    photoUrl: data.personal.photoUrl?.startsWith('/')
+      ? `https://chamba.atpdev.dev${data.personal.photoUrl}`
+      : data.personal.photoUrl,
+  };
 
   const expEspecifica = experiences.filter((e) => e.type === 'Específica');
   const expGeneral = experiences.filter((e) => e.type === 'General');

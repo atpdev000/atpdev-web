@@ -121,7 +121,7 @@ export default function OrganizationsClient({ initialOrganizations }: Props) {
                 }}
                 className={`px-3.5 py-2 rounded-xl text-xs font-bold font-display whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer ${
                   isSelected
-                    ? 'bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 shadow-sm'
+                    ? 'bg-emerald-700 text-white shadow-xs'
                     : 'bg-white hover:bg-slate-50 dark:bg-slate-900/60 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
                 }`}
               >
@@ -157,7 +157,7 @@ export default function OrganizationsClient({ initialOrganizations }: Props) {
               setSearchTerm('');
               setSelectedCategory('Todos');
             }}
-            className="px-4 py-2 rounded-xl bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 font-bold text-xs shadow-sm"
+            className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
           >
             Ver todas las entidades
           </button>
@@ -250,7 +250,7 @@ export default function OrganizationsClient({ initialOrganizations }: Props) {
 
                   <Link
                     href={searchUrl}
-                    className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white dark:bg-slate-800 dark:hover:bg-emerald-500 dark:hover:text-slate-950 text-slate-700 dark:text-slate-300 text-xs font-bold font-display transition-all flex items-center gap-1.5 border border-slate-200 dark:border-slate-700 shadow-sm"
+                    className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-700 hover:text-white dark:bg-slate-800 dark:hover:bg-emerald-700 dark:hover:text-white text-slate-700 dark:text-slate-300 text-xs font-semibold font-display transition-colors flex items-center gap-1.5 border border-slate-200 dark:border-slate-700"
                   >
                     <span>Ver</span>
                     <ArrowRight size={12} />

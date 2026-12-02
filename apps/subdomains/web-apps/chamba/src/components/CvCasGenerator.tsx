@@ -535,7 +535,7 @@ export function CvCasGenerator() {
           <button
             type="button"
             onClick={handleLoadFilledExample}
-            className="px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition-all flex items-center gap-2 cursor-pointer shrink-0 shadow-lg shadow-emerald-500/25 hover:scale-105"
+            className="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs transition-colors flex items-center gap-2 cursor-pointer shrink-0 shadow-xs"
           >
             <Eye size={15} />
             <span>Ver Ejemplo Llenado</span>

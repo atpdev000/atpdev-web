@@ -267,7 +267,7 @@ export function JobFilterClient({
           </span>
           <span className="flex items-center gap-1.5 font-mono text-[10px]">
             {hasAdvancedFilters && (
-              <span className="px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-bold">
+              <span className="px-2 py-0.5 rounded-full bg-emerald-700 text-white font-semibold">
                 Activos
               </span>
             )}

@@ -120,7 +120,7 @@ export function CookieConsentBanner() {
           </button>
           <button
             onClick={() => handleAccept('all')}
-            className="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white dark:text-slate-950 text-[11px] font-bold transition-all shadow-sm flex items-center gap-1"
+            className="px-4 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-semibold transition-colors shadow-xs flex items-center gap-1 cursor-pointer"
           >
             <Check size={12} />
             <span>Aceptar todas</span>
