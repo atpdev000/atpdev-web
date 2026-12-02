@@ -72,6 +72,11 @@ export type JobPosting = {
   start_date: string;
   end_date: string;
   featured: boolean;
+  plan_tier?: 'free' | 'destacado' | 'vip';
+  plan_price_pen?: number;
+  payment_method?: 'none' | 'yape' | 'plin';
+  payment_reference?: string;
+  payment_status?: 'none' | 'pendiente_pago' | 'verificado';
   views_count: number;
   clicks_count: number;
   status: 'Vigente' | 'Finalizado' | 'Pendiente';
@@ -3682,6 +3687,11 @@ export async function saveJobPosting(
       start_date: jobData.start_date || new Date().toISOString().split('T')[0],
       end_date: jobData.end_date || new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
       featured: jobData.featured ?? false,
+      plan_tier: jobData.plan_tier || 'free',
+      plan_price_pen: jobData.plan_price_pen ?? 0,
+      payment_method: jobData.payment_method || 'none',
+      payment_reference: jobData.payment_reference,
+      payment_status: jobData.payment_status || 'none',
       views_count: jobData.views_count || 0,
       clicks_count: jobData.clicks_count || 0,
       status: jobData.status || 'Pendiente',
@@ -3763,7 +3773,12 @@ export async function toggleJobFeatured(id: string, featured: boolean): Promise<
 export async function updateJobStatus(
   id: string, 
   status: 'Vigente' | 'Finalizado' | 'Pendiente',
-  options?: { entity_verified?: boolean; entity_logo?: string }
+  options?: {
+    entity_verified?: boolean;
+    entity_logo?: string;
+    featured?: boolean;
+    payment_status?: 'none' | 'pendiente_pago' | 'verificado';
+  }
 ): Promise<boolean> {
   let localJob = LOCAL_DYNAMIC_JOBS.get(id);
   if (!localJob) {
@@ -3780,6 +3795,12 @@ export async function updateJobStatus(
     if (options?.entity_logo !== undefined) {
       localJob.entity_logo = options.entity_logo;
     }
+    if (options?.featured !== undefined) {
+      localJob.featured = options.featured;
+    }
+    if (options?.payment_status !== undefined) {
+      localJob.payment_status = options.payment_status;
+    }
     LOCAL_DYNAMIC_JOBS.set(localJob.id, localJob);
   }
 
@@ -3793,6 +3814,12 @@ export async function updateJobStatus(
     }
     if (options?.entity_logo !== undefined) {
       currentSubmissions[subIdx].entity_logo = options.entity_logo;
+    }
+    if (options?.featured !== undefined) {
+      currentSubmissions[subIdx].featured = options.featured;
+    }
+    if (options?.payment_status !== undefined) {
+      currentSubmissions[subIdx].payment_status = options.payment_status;
     }
     persistSubmissions(currentSubmissions);
   }

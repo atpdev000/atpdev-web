@@ -25,7 +25,12 @@ import {
   Upload,
   Image as ImageIcon,
   Trash2,
-  Link2
+  Link2,
+  Sparkles,
+  Copy,
+  MessageSquare,
+  Crown,
+  Star
 } from 'lucide-react';
 
 const REGIONES_PERU = [
@@ -195,7 +200,66 @@ const FIELD_LABELS: Record<keyof FormErrors, string> = {
   contact_phone: 'Teléfono / Central Telefónica'
 };
 
-export default function PublicarFormClient() {
+interface PublicarFormClientProps {
+  paymentConfig?: {
+    yapeHolder: string;
+    yapeNumber: string;
+    whatsappNumber: string;
+  };
+}
+
+const PLAN_OPTIONS = [
+  {
+    id: 'free' as const,
+    name: 'Plan Estándar',
+    pricePen: 0,
+    priceLabel: 'Gratis',
+    badge: 'Estado / Regular',
+    duration: 'Hasta fecha límite',
+    features: [
+      'Publicación en el buscador general',
+      'Derivación 100% directa a tu portal oficial',
+      'Revisión editorial en menos de 2 horas',
+    ],
+  },
+  {
+    id: 'destacado' as const,
+    name: 'Aviso Destacado',
+    pricePen: 29,
+    priceLabel: 'S/ 29',
+    badge: 'Más Popular',
+    duration: '15 días en el tope',
+    features: [
+      'Fijado en las primeras posiciones de Portada',
+      'Sello "Destacado + RUC Verificado"',
+      'Indexación prioritaria en Google Empleos',
+    ],
+  },
+  {
+    id: 'vip' as const,
+    name: 'Empresa VIP + Telegram',
+    pricePen: 69,
+    priceLabel: 'S/ 69',
+    badge: 'Máximo Alcance',
+    duration: '30 días + Difusión',
+    features: [
+      'Todo lo del Aviso Destacado por 30 días',
+      'Difusión dedicada en el Canal de Telegram',
+      'Activación express (< 15 min) por WhatsApp',
+    ],
+  },
+];
+
+export default function PublicarFormClient({ paymentConfig }: PublicarFormClientProps = {}) {
+  const yapeHolder = paymentConfig?.yapeHolder || 'Percy Acha Taipe (ATP Dev Perú)';
+  const yapeNumber = paymentConfig?.yapeNumber || '987006572';
+  const whatsappNumber = (paymentConfig?.whatsappNumber || '+51987006572').replace(/\D/g, '');
+  const formattedYapeNumber = yapeNumber.length === 9
+    ? `${yapeNumber.slice(0, 3)} ${yapeNumber.slice(3, 6)} ${yapeNumber.slice(6)}`
+    : yapeNumber;
+
+  const [copiedYape, setCopiedYape] = useState(false);
+
   const [formData, setFormData] = useState(() => ({
     entity_name: '',
     entity_ruc: '',
@@ -215,12 +279,20 @@ export default function PublicarFormClient() {
     requirements: '',
     description: '',
     contact_email: '',
-    contact_phone: ''
+    contact_phone: '',
+    plan_tier: 'free' as 'free' | 'destacado' | 'vip',
+    payment_method: 'yape' as 'none' | 'yape' | 'plin',
+    payment_reference: ''
   }));
 
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [successData, setSuccessData] = useState<{ jobId: string; slug: string } | null>(null);
+  const [successData, setSuccessData] = useState<{
+    jobId: string;
+    slug: string;
+    plan_tier?: 'free' | 'destacado' | 'vip';
+    plan_price_pen?: number;
+  } | null>(null);
 
   // Estados de Logo y Afiche de Convocatoria
   const [logoSourceMode, setLogoSourceMode] = useState<'upload' | 'web' | 'url'>('upload');
@@ -646,7 +718,9 @@ export default function PublicarFormClient() {
 
       setSuccessData({
         jobId: data.jobId,
-        slug: data.slug
+        slug: data.slug,
+        plan_tier: data.plan_tier || formData.plan_tier,
+        plan_price_pen: data.plan_price_pen ?? (formData.plan_tier === 'vip' ? 69 : formData.plan_tier === 'destacado' ? 29 : 0)
       });
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : 'Ocurrió un error inesperado al enviar la solicitud.');
@@ -676,7 +750,10 @@ export default function PublicarFormClient() {
       requirements: '',
       description: '',
       contact_email: '',
-      contact_phone: ''
+      contact_phone: '',
+      plan_tier: 'free',
+      payment_method: 'yape',
+      payment_reference: ''
     });
     setFieldErrors({});
     setTouchedFields({});
@@ -759,11 +836,62 @@ export default function PublicarFormClient() {
               <span className="text-white">{formData.contact_phone}</span>
             </div>
           )}
+          <div className="flex justify-between text-slate-400">
+            <span>Plan Seleccionado:</span>
+            <span className="text-amber-400 font-bold">
+              {successData.plan_tier === 'vip'
+                ? 'Empresa VIP + Telegram (S/ 69)'
+                : successData.plan_tier === 'destacado'
+                ? 'Aviso Destacado (S/ 29)'
+                : 'Plan Estándar (Gratis)'}
+            </span>
+          </div>
+          {formData.payment_reference && successData.plan_tier !== 'free' && (
+            <div className="flex justify-between text-slate-400">
+              <span>N° Operación {formData.payment_method.toUpperCase()}:</span>
+              <span className="text-emerald-400 font-bold">{formData.payment_reference}</span>
+            </div>
+          )}
           <div className="flex justify-between text-slate-400 pt-2 border-t border-white/5">
             <span>Tiempo Máximo de Activación:</span>
-            <span className="text-emerald-400 font-bold">Menos de 2 horas hábiles</span>
+            <span className="text-emerald-400 font-bold">
+              {successData.plan_tier && successData.plan_tier !== 'free'
+                ? 'Activación Express (< 15 min tras validar pago)'
+                : 'Menos de 2 horas hábiles'}
+            </span>
           </div>
         </div>
+
+        {successData.plan_tier && successData.plan_tier !== 'free' && (
+          <div className="max-w-lg mx-auto p-5 rounded-2xl bg-emerald-950/50 border border-emerald-500/40 text-left space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-bold text-emerald-300 uppercase tracking-wider">
+                Paso Final: Validar Pago por {formData.payment_method === 'plin' ? 'Plin' : 'Yape'} (S/ {successData.plan_price_pen})
+              </span>
+              <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono text-[11px] font-bold">
+                {formattedYapeNumber}
+              </span>
+            </div>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Si aún no enviaste tu captura de Yape/Plin a <strong>{yapeHolder}</strong>, pulsa el botón para enviarla por WhatsApp y activar tu aviso <strong>Destacado</strong> al instante.
+            </p>
+            <a
+              href={`https://wa.me/${whatsappNumber}?text=${encodeURIComponent(
+                `Hola Chamba Pro 👋 Acabo de registrar una convocatoria con plan ${
+                  successData.plan_tier === 'vip' ? 'EMPRESA VIP (S/ 69)' : 'AVISO DESTACADO (S/ 29)'
+                }.\n\n🎫 Ticket: ${successData.jobId}\n🏢 Entidad: ${formData.entity_name}\n💼 Puesto: ${formData.title}\n💳 Medio: ${formData.payment_method.toUpperCase()}${
+                  formData.payment_reference ? `\n🧾 N° Operación: ${formData.payment_reference}` : ''
+                }\n\nAdjunto mi comprobante para activación rápida.`
+              )}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-all shadow-lg"
+            >
+              <MessageSquare size={16} />
+              <span>Enviar Comprobante por WhatsApp (Activación Rápida)</span>
+            </a>
+          </div>
+        )}
 
         {/* Ecosistema ATPDev Solutions Card */}
         <div className="max-w-lg mx-auto p-4 rounded-2xl bg-gradient-to-r from-emerald-950/40 to-slate-900 border border-emerald-500/20 text-left flex items-start gap-3.5">
@@ -1944,6 +2072,188 @@ export default function PublicarFormClient() {
         </div>
       </div>
 
+      {/* SECCIÓN 5: PLAN DE PUBLICACIÓN Y VISIBILIDAD (GRATIS / YAPE / PLIN) */}
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 space-y-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-white/10 pb-4">
+          <div className="flex items-center gap-2.5 text-slate-900 dark:text-white font-bold font-display text-base">
+            <div className="p-2 rounded-xl border bg-amber-500/10 border-amber-500/30 text-amber-500 dark:text-amber-400">
+              <Sparkles size={18} />
+            </div>
+            <span>5. Plan de Publicación y Visibilidad</span>
+          </div>
+          <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
+            Gratis para el Estado · Destacados opcionales con Yape/Plin
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {PLAN_OPTIONS.map((plan) => {
+            const selected = formData.plan_tier === plan.id;
+            return (
+              <button
+                key={plan.id}
+                type="button"
+                onClick={() =>
+                  setFormData((prev) => ({
+                    ...prev,
+                    plan_tier: plan.id,
+                    payment_method: plan.id === 'free' ? 'none' : prev.payment_method === 'none' ? 'yape' : prev.payment_method,
+                  }))
+                }
+                className={`text-left p-5 rounded-2xl border-2 transition-all cursor-pointer flex flex-col justify-between gap-4 relative ${
+                  selected
+                    ? plan.id === 'vip'
+                      ? 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-500 shadow-md'
+                      : plan.id === 'destacado'
+                      ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-500 shadow-md'
+                      : 'bg-slate-50 dark:bg-slate-800/80 border-emerald-500 shadow-sm'
+                    : 'bg-slate-50/60 dark:bg-slate-950/50 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+                }`}
+              >
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase border ${
+                        plan.id === 'vip'
+                          ? 'bg-amber-100 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-500/40'
+                          : plan.id === 'destacado'
+                          ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 border-emerald-300 dark:border-emerald-500/40'
+                          : 'bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-300 dark:border-slate-700'
+                      }`}
+                    >
+                      {plan.badge}
+                    </span>
+                    {plan.id === 'vip' ? (
+                      <Crown size={16} className="text-amber-500" />
+                    ) : plan.id === 'destacado' ? (
+                      <Star size={16} className="text-emerald-500" />
+                    ) : (
+                      <ShieldCheck size={16} className="text-slate-400" />
+                    )}
+                  </div>
+
+                  <div>
+                    <h3 className="font-display font-bold text-sm text-slate-900 dark:text-white">
+                      {plan.name}
+                    </h3>
+                    <div className="flex items-baseline gap-1.5 mt-1">
+                      <span className="text-2xl font-black font-mono text-slate-900 dark:text-white">
+                        {plan.priceLabel}
+                      </span>
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        · {plan.duration}
+                      </span>
+                    </div>
+                  </div>
+
+                  <ul className="space-y-1.5 pt-1 text-[11px] text-slate-600 dark:text-slate-300">
+                    {plan.features.map((feat) => (
+                      <li key={feat} className="flex items-start gap-1.5">
+                        <Check size={13} className="text-emerald-500 shrink-0 mt-0.5" />
+                        <span>{feat}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div
+                  className={`w-full py-2 rounded-xl text-center text-xs font-bold transition-colors ${
+                    selected
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-200/70 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                  }`}
+                >
+                  {selected ? 'Plan Seleccionado ✓' : 'Elegir Plan'}
+                </div>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Panel de Pago Yape / Plin solo cuando selecciona Destacado o VIP */}
+        {formData.plan_tier !== 'free' && (
+          <div className="p-5 rounded-2xl bg-slate-950 border border-emerald-500/40 text-white space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-3.5">
+              <div>
+                <span className="text-[11px] font-mono uppercase text-emerald-400 font-bold">
+                  Pago Único Rápido · Yape o Plin Perú
+                </span>
+                <h4 className="text-sm sm:text-base font-bold text-white">
+                  Monto a transferir:{' '}
+                  <span className="text-emerald-400 font-mono">
+                    S/ {formData.plan_tier === 'vip' ? '69.00' : '29.00'}
+                  </span>
+                </h4>
+              </div>
+              <div className="flex items-center gap-2">
+                {(['yape', 'plin'] as const).map((method) => (
+                  <button
+                    key={method}
+                    type="button"
+                    onClick={() => setFormData((prev) => ({ ...prev, payment_method: method }))}
+                    className={`px-3.5 py-1.5 rounded-xl text-xs font-bold uppercase cursor-pointer border transition-all ${
+                      formData.payment_method === method
+                        ? method === 'yape'
+                          ? 'bg-purple-600 border-purple-400 text-white'
+                          : 'bg-cyan-600 border-cyan-400 text-white'
+                        : 'bg-slate-900 border-white/10 text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {method}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+              <div className="p-4 rounded-xl bg-slate-900 border border-white/10 space-y-2 text-xs font-mono">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-400">Número Yape / Plin:</span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard?.writeText(yapeNumber).catch(() => {});
+                      setCopiedYape(true);
+                      setTimeout(() => setCopiedYape(false), 2000);
+                    }}
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-bold cursor-pointer"
+                  >
+                    <span>{formattedYapeNumber}</span>
+                    <Copy size={12} />
+                    <span>{copiedYape ? '¡Copiado!' : 'Copiar'}</span>
+                  </button>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-slate-400">Titular:</span>
+                  <span className="text-white font-semibold text-right">{yapeHolder}</span>
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="field-payment_reference"
+                  className="block text-xs font-mono text-slate-300"
+                >
+                  N° de Operación / Código de Comprobante (opcional)
+                </label>
+                <input
+                  id="field-payment_reference"
+                  type="text"
+                  name="payment_reference"
+                  value={formData.payment_reference}
+                  onChange={handleChange}
+                  placeholder="Ej: 48291034 (o envíalo luego por WhatsApp)"
+                  className="w-full px-3.5 py-2.5 bg-slate-900 border border-white/15 focus:border-emerald-500 rounded-xl text-xs text-white placeholder-slate-400 font-mono focus:outline-none"
+                />
+                <p className="text-[11px] text-slate-400">
+                  Al enviar el formulario te daremos un botón directo de WhatsApp para adjuntar la captura y activar tu aviso en menos de 15 minutos.
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
       {/* ACEPTACIÓN DE TÉRMINOS Y CONDICIONES (COMPLIANCE ADSENSE & LEY 29733) */}
       <div 
         id="field-accept-terms"
@@ -2017,7 +2327,13 @@ export default function PublicarFormClient() {
           ) : (
             <>
               <Send size={18} className="text-white drop-shadow-sm" />
-              <span className="text-white drop-shadow-sm">Publicar Convocatoria Oficial</span>
+              <span className="text-white drop-shadow-sm">
+                {formData.plan_tier === 'vip'
+                  ? 'Registrar Aviso VIP (S/ 69)'
+                  : formData.plan_tier === 'destacado'
+                  ? 'Registrar Aviso Destacado (S/ 29)'
+                  : 'Publicar Convocatoria Oficial'}
+              </span>
             </>
           )}
         </button>

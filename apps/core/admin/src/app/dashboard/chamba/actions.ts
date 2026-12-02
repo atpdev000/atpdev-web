@@ -302,11 +302,17 @@ export async function updateJobStatusAction(id: string, status: 'Vigente' | 'Fin
   }
 }
 
-export async function approveJobRequestAction(id: string, logoUrl?: string): Promise<boolean> {
+export async function approveJobRequestAction(
+  id: string,
+  logoUrl?: string,
+  options?: { featured?: boolean; paymentStatus?: 'verificado' | 'none' }
+): Promise<boolean> {
   try {
     const ok = await updateJobStatus(id, 'Vigente', { 
       entity_verified: true,
-      ...(logoUrl ? { entity_logo: logoUrl } : {})
+      ...(logoUrl ? { entity_logo: logoUrl } : {}),
+      ...(options?.featured !== undefined ? { featured: options.featured } : {}),
+      ...(options?.paymentStatus ? { payment_status: options.paymentStatus } : {})
     });
     if (ok) {
       const jobs = await getJobPostings().catch(() => []);

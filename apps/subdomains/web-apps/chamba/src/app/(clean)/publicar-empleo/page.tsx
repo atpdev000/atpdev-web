@@ -16,6 +16,7 @@ import {
 import PublicarFormClient from './PublicarFormClient';
 import { AdBannerSlot } from '@/components/AdBannerSlot';
 import { SITE_URL } from '@/lib/siteConfig';
+import { getSubdomainConfig } from '@atpdev/database';
 
 export const metadata: Metadata = {
   title: 'Publicar Convocatoria u Oferta de Trabajo Oficial',
@@ -34,6 +35,10 @@ export const metadata: Metadata = {
 };
 
 export default function PublicarEmpleoPage() {
+  const chambaCfg = getSubdomainConfig('chamba');
+  const yapeHolder = chambaCfg?.payments?.yape_holder || 'Percy Acha Taipe (ATP Dev Perú)';
+  const whatsappNumber = chambaCfg?.payments?.whatsapp_number || '+51987006572';
+  const yapeNumber = whatsappNumber.replace(/^\+?51/, '').replace(/\D/g, '') || '987006572';
   const breadcrumbJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -125,7 +130,13 @@ export default function PublicarEmpleoPage() {
         <AdBannerSlot type="leaderboard" className="my-6" />
 
         {/* Formulario Principal */}
-        <PublicarFormClient />
+        <PublicarFormClient
+          paymentConfig={{
+            yapeHolder,
+            yapeNumber,
+            whatsappNumber,
+          }}
+        />
 
         {/* Mid Billboard AdSlot */}
         <AdBannerSlot type="billboard" className="my-8" />
