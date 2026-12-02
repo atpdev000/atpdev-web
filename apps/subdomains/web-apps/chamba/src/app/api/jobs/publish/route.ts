@@ -62,25 +62,7 @@ export async function POST(req: NextRequest) {
       ? requirements
       : (typeof requirements === 'string' ? requirements.split('\n').map((r: string) => r.trim()).filter(Boolean) : []);
 
-    // 4b. Normalizar plan y precio en el servidor (nunca confiar en precio del cliente)
-    const normalizedPlan: 'free' | 'destacado' | 'vip' =
-      plan_tier === 'vip' ? 'vip' : plan_tier === 'destacado' ? 'destacado' : 'free';
-    const planPricePen =
-      normalizedPlan === 'vip' ? 69 : normalizedPlan === 'destacado' ? 29 : 0;
-    const normalizedPaymentMethod: 'none' | 'yape' | 'plin' =
-      normalizedPlan === 'free'
-        ? 'none'
-        : payment_method === 'plin'
-        ? 'plin'
-        : 'yape';
-    const cleanPaymentRef =
-      normalizedPlan === 'free'
-        ? undefined
-        : String(payment_reference || '').trim().slice(0, 80) || undefined;
-    const paymentStatus: 'none' | 'pendiente_pago' =
-      normalizedPlan === 'free' ? 'none' : 'pendiente_pago';
-
-    // 5. Guardar la convocatoria en estado 'Pendiente' para moderación previa
+    // 4b. Publicación 100% gratuita para entidades públicas y empresas (sostenida por publicidad)
     const result = await saveJobPosting({
       title: title.trim(),
       entity_name: entity_name.trim(),
@@ -102,11 +84,10 @@ export async function POST(req: NextRequest) {
       start_date: start_date || new Date().toISOString().split('T')[0],
       end_date: end_date || new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
       featured: false,
-      plan_tier: normalizedPlan,
-      plan_price_pen: planPricePen,
-      payment_method: normalizedPaymentMethod,
-      payment_reference: cleanPaymentRef,
-      payment_status: paymentStatus,
+      plan_tier: 'free',
+      plan_price_pen: 0,
+      payment_method: 'none',
+      payment_status: 'none',
       status: 'Pendiente',
       entity_logo: body.entity_logo?.trim() || undefined,
       contact_email: contact_email?.trim() || undefined,
@@ -122,16 +103,13 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      message:
-        normalizedPlan === 'free'
-          ? 'Solicitud recibida para revisión editorial (< 2h)'
-          : `Solicitud ${normalizedPlan.toUpperCase()} (S/ ${planPricePen}) registrada. Envía tu comprobante Yape/Plin por WhatsApp para activación prioritaria.`,
+      message: 'Solicitud recibida gratuitamente para revisión editorial (< 2h)',
       jobId: result.job.id,
       slug: result.job.slug,
       status: 'Pendiente',
-      plan_tier: normalizedPlan,
-      plan_price_pen: planPricePen,
-      payment_status: paymentStatus
+      plan_tier: 'free',
+      plan_price_pen: 0,
+      payment_status: 'none'
     });
 
   } catch (err: any) {

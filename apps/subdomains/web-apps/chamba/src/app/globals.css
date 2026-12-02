@@ -860,37 +860,56 @@ html.light [class*="text-slate-500"] {
 }
 
 /* ============================================================
-   GUARANTEED PURE WHITE HIGH-CONTRAST TEXT ON ALL BRAND ACTION BUTTONS
-   (Overrides html.light .text-white for all primary buttons)
+   GUARANTEED PURE WHITE HIGH-CONTRAST TEXT ON ALL SOLID BUTTONS & DARK SURFACES
+   (Overrides legacy html.light .text-white so buttons & dark cards keep crisp white text)
    ============================================================ */
 html.light .btn-brand-gradient,
 html.light .btn-brand-gradient *,
-html.light .btn-brand-gradient .text-white,
 html.light .btn-brand-accent,
 html.light .btn-brand-accent *,
-html.light .btn-brand-accent .text-white,
-html.light .btn-brand-gradient [class*="text-white"],
-html.light .btn-brand-accent [class*="text-white"],
-html.light button.btn-brand-gradient,
-html.light button.btn-brand-gradient *,
-html.light a.btn-brand-gradient,
-html.light a.btn-brand-gradient *,
-html.light button.btn-brand-accent,
-html.light button.btn-brand-accent *,
-html.light a.btn-brand-accent,
-html.light a.btn-brand-accent *,
-html.light button.bg-emerald-500,
-html.light button.bg-emerald-500 *,
-html.light a.bg-emerald-500,
-html.light a.bg-emerald-500 * {
+html.light .bg-emerald-500,
+html.light .bg-emerald-500 *,
+html.light .bg-emerald-600,
+html.light .bg-emerald-600 *,
+html.light .bg-emerald-700,
+html.light .bg-emerald-700 *,
+html.light .bg-emerald-800,
+html.light .bg-emerald-800 *,
+html.light .bg-sky-700,
+html.light .bg-sky-700 *,
+html.light .bg-amber-600,
+html.light .bg-amber-600 *,
+html.light .bg-slate-900.text-white,
+html.light .bg-slate-900.text-white .text-white,
+html.light .announcement-bar,
+html.light .announcement-bar * {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
 
+html.light .bg-slate-900.text-white .text-slate-300,
+html.light .bg-slate-900.text-white .text-slate-200 {
+  color: #cbd5e1 !important;
+  -webkit-text-fill-color: #cbd5e1 !important;
+}
+
+html.light .bg-slate-900.text-white .text-emerald-400 {
+  color: #34d399 !important;
+  -webkit-text-fill-color: #34d399 !important;
+}
+
+html.light .bg-slate-900.text-white .text-amber-400 {
+  color: #fbbf24 !important;
+  -webkit-text-fill-color: #fbbf24 !important;
+}
+
 html.light .btn-brand-gradient svg,
 html.light .btn-brand-accent svg,
-html.light button.bg-emerald-500 svg,
-html.light a.bg-emerald-500 svg {
+html.light .bg-emerald-500 svg,
+html.light .bg-emerald-600 svg,
+html.light .bg-emerald-700 svg,
+html.light .bg-emerald-800 svg,
+html.light .bg-sky-700 svg {
   color: #ffffff !important;
   stroke: #ffffff !important;
 }

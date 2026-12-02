@@ -604,11 +604,10 @@ export default function ChambaAdminClient({ initialJobs, initialConfig }: Chamba
     setProcessingId(id);
     setModerationMessage(null);
     const target = jobs.find(j => j.id === id);
-    const isPaidPlan = target?.plan_tier === 'destacado' || target?.plan_tier === 'vip';
     try {
       const ok = await approveJobRequestAction(id, target?.entity_logo, {
-        featured: isPaidPlan ? true : target?.featured,
-        paymentStatus: isPaidPlan ? 'verificado' : 'none',
+        featured: Boolean(target?.featured),
+        paymentStatus: 'none',
       });
       if (ok) {
         const approvedItem: JobPosting = {
@@ -616,8 +615,6 @@ export default function ChambaAdminClient({ initialJobs, initialConfig }: Chamba
           id,
           status: 'Vigente',
           entity_verified: true,
-          featured: isPaidPlan ? true : Boolean(target?.featured),
-          payment_status: isPaidPlan ? 'verificado' : target?.payment_status,
           entity_logo: target?.entity_logo
         };
         // Colocar la recién aprobada en la posición #1 absoluta y cambiar a la pestaña 'list'
@@ -625,11 +622,7 @@ export default function ChambaAdminClient({ initialJobs, initialConfig }: Chamba
         if (target) {
           setLastApprovedJob({ id: target.id, title: target.title, slug: target.slug });
         }
-        setModerationMessage(
-          isPaidPlan
-            ? `¡Pago Yape/Plin confirmado (S/ ${target?.plan_price_pen || (target?.plan_tier === 'vip' ? 69 : 29)})! "${target?.title || id}" publicada como DESTACADA en posición #1.`
-            : `¡Convocatoria "${target?.title || id}" aprobada y publicada en la posición #1 de Convocatorias!`
-        );
+        setModerationMessage(`¡Convocatoria "${target?.title || id}" aprobada y publicada en la posición #1 de Convocatorias!`);
         setActiveTab('list');
         setCurrentPage(1);
         setTimeout(() => setModerationMessage(null), 10000);
@@ -1406,22 +1399,6 @@ export default function ChambaAdminClient({ initialJobs, initialConfig }: Chamba
                             <Clock size={11} />
                             <span>Pendiente de Aprobación</span>
                           </span>
-                          {(job.plan_tier === 'destacado' || job.plan_tier === 'vip') && (
-                            <span className={`px-2.5 py-0.5 rounded-md text-[10px] font-mono font-extrabold uppercase tracking-wider border flex items-center gap-1 ${
-                              job.plan_tier === 'vip'
-                                ? 'bg-amber-500/25 text-amber-200 border-amber-400/60'
-                                : 'bg-emerald-500/25 text-emerald-200 border-emerald-400/60'
-                            }`}>
-                              <span>
-                                {job.plan_tier === 'vip' ? '👑 PLAN VIP' : '⭐ DESTACADO'} · S/ {job.plan_price_pen || (job.plan_tier === 'vip' ? 69 : 29)} ({(job.payment_method || 'yape').toUpperCase()})
-                              </span>
-                            </span>
-                          )}
-                          {job.payment_reference && (
-                            <span className="px-2 py-0.5 rounded-md bg-purple-500/20 text-purple-200 border border-purple-400/40 text-[10px] font-mono font-bold">
-                              Op: {job.payment_reference}
-                            </span>
-                          )}
                           {job.entity_logo ? (
                             <span className="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono font-semibold flex items-center gap-1">
                               <Check size={10} />
@@ -1634,20 +1611,10 @@ export default function ChambaAdminClient({ initialJobs, initialConfig }: Chamba
                       <button
                         disabled={processingId === job.id}
                         onClick={() => handleApproveJob(job.id)}
-                        className={`px-4 py-1.5 rounded-xl text-xs font-black font-display transition-all flex items-center gap-1.5 disabled:opacity-50 cursor-pointer ${
-                          job.plan_tier === 'destacado' || job.plan_tier === 'vip'
-                            ? 'bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-[0_0_18px_rgba(251,191,36,0.35)]'
-                            : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-[0_0_15px_rgba(16,185,129,0.3)]'
-                        }`}
+                        className="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black font-display transition-all flex items-center gap-1.5 shadow-[0_0_15px_rgba(16,185,129,0.3)] disabled:opacity-50 cursor-pointer"
                       >
                         <CheckCircle2 size={14} />
-                        <span>
-                          {processingId === job.id
-                            ? 'Aprobando...'
-                            : job.plan_tier === 'destacado' || job.plan_tier === 'vip'
-                            ? `Confirmar Pago S/ ${job.plan_price_pen || (job.plan_tier === 'vip' ? 69 : 29)} y Publicar Destacada`
-                            : 'Aprobar y Publicar en Vivo'}
-                        </span>
+                        <span>{processingId === job.id ? 'Aprobando...' : 'Aprobar y Publicar en Vivo'}</span>
                       </button>
                     </div>
                   </div>
