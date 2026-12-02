@@ -28,7 +28,11 @@ import {
   ScanLine,
   Server,
   Palette,
-  Store
+  Store,
+  FileText,
+  BookOpen,
+  History,
+  Compass
 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 
@@ -121,58 +125,82 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       title: "PLATAFORMAS & SUBDOMINIOS",
       items: [
         { 
+          label: "Descargador Pro", 
+          icon: <Download size={17} />, 
+          href: "/dashboard/descargador",
+          badge: "3002"
+        },
+        { 
           label: "Chamba Pro", 
           icon: <Briefcase size={17} />, 
           href: "/dashboard/chamba",
-          badge: "3005"
+          badge: "3003"
         },
         { 
           label: "Sorteos Pro", 
           icon: <Gift size={17} />, 
           href: "/dashboard/sorteos",
-          badge: "3006"
-        },
-        { 
-          label: "Descargador Pro", 
-          icon: <Download size={17} />, 
-          href: "/dashboard/descargador",
-          badge: "3007"
-        },
-        { 
-          label: "Interactivo Magic", 
-          icon: <Sparkles size={17} />, 
-          href: "/dashboard/magic",
-          badge: "3008"
+          badge: "3004"
         },
         { 
           label: "Perú Sabor Pro", 
           icon: <UtensilsCrossed size={17} />, 
           href: "/dashboard/perusabor",
-          badge: "3009"
+          badge: "3005"
         },
         { 
           label: "Lector QR Pro", 
           icon: <QrCode size={17} />, 
           href: "/dashboard/lectorqr",
-          badge: "3010"
+          badge: "3006"
         },
-        { 
-          label: "DNI Scanner Pro", 
-          icon: <ScanLine size={17} />, 
-          href: "/dashboard/dni",
-          badge: "3012"
+        {
+          label: "MasterATPDF",
+          icon: <FileText size={17} />,
+          href: "/dashboard/masteratpdf",
+          badge: "3007"
+        },
+        {
+          label: "Almaniq",
+          icon: <BookOpen size={17} />,
+          href: "/dashboard/almaniq",
+          badge: "3008"
+        },
+        {
+          label: "CodeHistory",
+          icon: <History size={17} />,
+          href: "/dashboard/codehistory",
+          badge: "3009"
         },
         {
           label: "Colorear Pro",
           icon: <Palette size={17} />,
           href: "/dashboard/colorear",
-          badge: "KDP"
+          badge: "3010"
+        },
+        {
+          label: "Viajes Pro",
+          icon: <Compass size={17} />,
+          href: "/dashboard/viajes",
+          badge: "3013"
         },
         {
           label: "RestoCaja Pro",
           icon: <Store size={17} />,
           href: "/dashboard/restocaja",
           badge: "3014"
+        },
+        { 
+          label: "Interactivo Magic", 
+          icon: <Sparkles size={17} />, 
+          href: "/dashboard/magic",
+          badge: "Web"
+        },
+        { 
+          label: "DNI Scanner Pro", 
+          icon: <ScanLine size={17} />, 
+          href: "/dashboard/dni",
+          badge: "Web"
         },
       ]
     },

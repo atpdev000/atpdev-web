@@ -512,7 +512,12 @@ function getDefaultConfig(id: string): SubdomainConfig {
   if (id === 'sorteos') return { ...DEFAULT_SORTEOS_CONFIG };
   if (id === 'descargador') return { ...DEFAULT_DESCARGADOR_CONFIG };
   if (id === 'magic') return { ...DEFAULT_MAGIC_CONFIG };
+  if (id === 'dni') return { ...DEFAULT_DNI_CONFIG };
   if (id === 'colorear') return { ...DEFAULT_COLOREAR_CONFIG };
+  if (id === 'viajes') return { ...DEFAULT_VIAJES_CONFIG };
+  if (id === 'masteratpdf') return { ...DEFAULT_MASTERATPDF_CONFIG };
+  if (id === 'almaniq') return { ...DEFAULT_ALMANIQ_CONFIG };
+  if (id === 'codehistory') return { ...DEFAULT_CODEHISTORY_CONFIG };
   return { ...DEFAULT_CHAMBA_CONFIG };
 }
 
@@ -743,13 +748,242 @@ export const DEFAULT_DNI_CONFIG: SubdomainConfig = {
   updated_at: new Date().toISOString()
 };
 
+export const DEFAULT_VIAJES_CONFIG: SubdomainConfig = {
+  id: 'viajes',
+  name: 'Viajes Pro (MapaVivo)',
+  slug: 'viajes',
+  subdomain: 'viajes',
+  full_domain: 'viajes.atpdev.dev',
+  devPort: 3013,
+  category: 'Mapa Interactivo de Viajes & Diario Fotográfico',
+  status: 'active',
+  theme: {
+    accent_color: '#0ea5e9',
+    accent_name: 'cyan',
+    theme_mode: 'dark',
+    radius_style: 'rounded-2xl',
+    radius_scale: 'medium',
+    seed_color: '#0ea5e9',
+    color_theme: 'vibrant',
+    primary_color: '#0ea5e9',
+    secondary_color: '#0f172a',
+    tertiary_color: '#10b981',
+    neutral_color: '#64748b',
+  },
+  branding: {
+    site_title: 'MapaVivo — Viajes Pro',
+    site_tagline: 'Mapa Interactivo de tus Viajes por Perú y el Mundo',
+    hero_badge: 'Mapa 3D & Diario de Viajes • Freemium + Viajero Pro',
+    hero_title_prefix: 'Pinta tus recuerdos en',
+    hero_title_highlight: 'MapaVivo',
+    hero_description: 'Registra países, departamentos y fotos en un mapa interactivo exportable en alta calidad.',
+    logo_url: '/favicon.ico',
+    favicon_url: '/favicon.ico',
+    announcement_text: 'Pase Viajero De Por Vida activo con Yape/Plin.',
+    announcement_enabled: false,
+  },
+  seo: {
+    meta_title: 'MapaVivo — Crea tu Mapa Interactivo de Viajes por Perú y el Mundo',
+    meta_description: 'Marca los lugares que visitaste, sube tus fotos por región y comparte tu mapa interactivo de viajes.',
+    keywords: ['mapa de viajes', 'mapa peru viajes', 'diario de viajes interactivo', 'mapavivo'],
+    canonical_url: 'https://viajes.atpdev.dev',
+  },
+  monetization: {
+    adsense_enabled: true,
+    adsense_client_id: 'ca-pub-5414009811868137',
+  },
+  modules: {
+    google_oauth_enabled: true,
+    yape_plin_enabled: true,
+    adsense_enabled: true,
+    export_hd_enabled: true,
+  },
+  contact: {
+    email: 'contacto@atpdev.dev',
+    whatsapp: '+51987006572',
+    support_url: 'https://atpdev.dev/contacto',
+  },
+  updated_at: new Date().toISOString(),
+};
+
+export const DEFAULT_MASTERATPDF_CONFIG: SubdomainConfig = {
+  id: 'masteratpdf',
+  name: 'MasterATPDF',
+  slug: 'masteratpdf',
+  subdomain: 'masteratpdf',
+  full_domain: 'masteratpdf.atpdev.dev',
+  devPort: 3007,
+  category: 'Suite PDF Profesional & Conversor Documentos',
+  status: 'active',
+  theme: {
+    accent_color: '#ef4444',
+    accent_name: 'custom',
+    theme_mode: 'dark',
+    radius_style: 'rounded-2xl',
+    radius_scale: 'medium',
+    seed_color: '#ef4444',
+    color_theme: 'vibrant',
+    primary_color: '#ef4444',
+    secondary_color: '#0f172a',
+    tertiary_color: '#3b82f6',
+    neutral_color: '#64748b',
+  },
+  branding: {
+    site_title: 'MasterATPDF',
+    site_tagline: 'Une, Comprime, Convierte y Firma tus PDFs en Segundos',
+    hero_badge: 'Frontend :3007 • Motor Python FastAPI :8001',
+    hero_title_prefix: 'Domina tus documentos con',
+    hero_title_highlight: 'MasterATPDF',
+    hero_description: 'Herramientas PDF rápidas y seguras: unir, dividir, comprimir, convertir a Word/JPG, OCR y firma.',
+    logo_url: '/favicon.ico',
+    favicon_url: '/favicon.ico',
+  },
+  seo: {
+    meta_title: 'MasterATPDF — Herramientas PDF Gratis Online (Unir, Comprimir, Word)',
+    meta_description: 'Convierte, comprime, une y divide archivos PDF gratis y sin marcas de agua con MasterATPDF.',
+    keywords: ['unir pdf', 'comprimir pdf', 'pdf a word', 'herramientas pdf gratis', 'masteratpdf'],
+    canonical_url: 'https://masteratpdf.atpdev.dev',
+  },
+  monetization: {
+    adsense_enabled: true,
+    adsense_client_id: 'ca-pub-5414009811868137',
+  },
+  modules: {
+    merge_split_enabled: true,
+    compress_enabled: true,
+    word_convert_enabled: true,
+    ocr_enabled: true,
+    adsense_enabled: true,
+  },
+  contact: {
+    email: 'contacto@atpdev.dev',
+    whatsapp: '+51987006572',
+    support_url: 'https://atpdev.dev/contacto',
+  },
+  updated_at: new Date().toISOString(),
+};
+
+export const DEFAULT_ALMANIQ_CONFIG: SubdomainConfig = {
+  id: 'almaniq',
+  name: 'Almaniq',
+  slug: 'almaniq',
+  subdomain: 'almaniq',
+  full_domain: 'almaniq.atpdev.dev',
+  devPort: 3008,
+  category: 'Almanaque Interactivo, Efemérides & Conocimiento Global',
+  status: 'active',
+  theme: {
+    accent_color: '#f59e0b',
+    accent_name: 'amber',
+    theme_mode: 'dark',
+    radius_style: 'rounded-2xl',
+    radius_scale: 'medium',
+    seed_color: '#f59e0b',
+    color_theme: 'vibrant',
+    primary_color: '#f59e0b',
+    secondary_color: '#0f172a',
+    tertiary_color: '#8b5cf6',
+    neutral_color: '#64748b',
+  },
+  branding: {
+    site_title: 'Almaniq',
+    site_tagline: 'Almanaque Inteligente, Datos Históricos y Cultura Global',
+    hero_badge: 'Contenido Editorial Internacional • Puerto 3008',
+    hero_title_prefix: 'Explora el mundo cada día en',
+    hero_title_highlight: 'Almaniq',
+    hero_description: 'Plataforma editorial de efemérides, curiosidades, ciencia y conocimiento diario bilingüe.',
+    logo_url: '/favicon.ico',
+    favicon_url: '/favicon.ico',
+  },
+  seo: {
+    meta_title: 'Almaniq — Almanaque Interactivo, Historia y Cultura Diaria',
+    meta_description: 'Descubre efemérides, datos científicos e historia del día en Almaniq.',
+    keywords: ['almanaque', 'efemerides hoy', 'historia diaria', 'almaniq'],
+    canonical_url: 'https://almaniq.atpdev.dev',
+  },
+  monetization: {
+    adsense_enabled: true,
+    adsense_client_id: 'ca-pub-5414009811868137',
+  },
+  modules: {
+    daily_articles_enabled: true,
+    bilingual_enabled: true,
+    adsense_enabled: true,
+  },
+  contact: {
+    email: 'contacto@atpdev.dev',
+    whatsapp: '+51987006572',
+    support_url: 'https://atpdev.dev/contacto',
+  },
+  updated_at: new Date().toISOString(),
+};
+
+export const DEFAULT_CODEHISTORY_CONFIG: SubdomainConfig = {
+  id: 'codehistory',
+  name: 'CodeHistory',
+  slug: 'codehistory',
+  subdomain: 'codehistory',
+  full_domain: 'codehistory.atpdev.dev',
+  devPort: 3009,
+  category: 'Historia de la Programación, Lenguajes & Tech Editorial',
+  status: 'active',
+  theme: {
+    accent_color: '#6366f1',
+    accent_name: 'indigo',
+    theme_mode: 'dark',
+    radius_style: 'rounded-2xl',
+    radius_scale: 'medium',
+    seed_color: '#6366f1',
+    color_theme: 'vibrant',
+    primary_color: '#6366f1',
+    secondary_color: '#0f172a',
+    tertiary_color: '#10b981',
+    neutral_color: '#64748b',
+  },
+  branding: {
+    site_title: 'CodeHistory',
+    site_tagline: 'La Historia del Código, Lenguajes y Hitos de la Computación',
+    hero_badge: 'Editorial Tech Internacional • Puerto 3009',
+    hero_title_prefix: 'Revive la evolución del software en',
+    hero_title_highlight: 'CodeHistory',
+    hero_description: 'Líneas de tiempo interactivas, artículos técnicos y la historia de cada lenguaje de programación.',
+    logo_url: '/favicon.ico',
+    favicon_url: '/favicon.ico',
+  },
+  seo: {
+    meta_title: 'CodeHistory — Historia de la Programación y Lenguajes de Código',
+    meta_description: 'Explora la historia de los lenguajes de programación, inventores y hitos del software en CodeHistory.',
+    keywords: ['historia programacion', 'code history', 'programming languages timeline', 'codehistory'],
+    canonical_url: 'https://codehistory.atpdev.dev',
+  },
+  monetization: {
+    adsense_enabled: true,
+    adsense_client_id: 'ca-pub-5414009811868137',
+  },
+  modules: {
+    timeline_enabled: true,
+    bilingual_enabled: true,
+    adsense_enabled: true,
+  },
+  contact: {
+    email: 'contacto@atpdev.dev',
+    whatsapp: '+51987006572',
+    support_url: 'https://atpdev.dev/contacto',
+  },
+  updated_at: new Date().toISOString(),
+};
+
 let inMemoryConfigs: Record<string, SubdomainConfig> = {
   chamba: { ...DEFAULT_CHAMBA_CONFIG },
   sorteos: { ...DEFAULT_SORTEOS_CONFIG },
   descargador: { ...DEFAULT_DESCARGADOR_CONFIG },
   magic: { ...DEFAULT_MAGIC_CONFIG },
   dni: { ...DEFAULT_DNI_CONFIG },
-  colorear: { ...DEFAULT_COLOREAR_CONFIG }
+  colorear: { ...DEFAULT_COLOREAR_CONFIG },
+  viajes: { ...DEFAULT_VIAJES_CONFIG },
+  masteratpdf: { ...DEFAULT_MASTERATPDF_CONFIG },
+  almaniq: { ...DEFAULT_ALMANIQ_CONFIG },
+  codehistory: { ...DEFAULT_CODEHISTORY_CONFIG },
 };
 
 export function listSubdomains(): SubdomainConfig[] {
