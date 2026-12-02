@@ -6,6 +6,7 @@ if (typeof process !== 'undefined' && process.versions?.node) {
   } catch {}
 }
 
+import { createClient } from '@supabase/supabase-js';
 import { 
   JobPosting, 
   JobPlaza, 
@@ -24,6 +25,8 @@ export type ScrapedJobResult = {
   count: number;
   activeCount?: number;
   prunedCount?: number;
+  submissionsPruned?: number;
+  supabasePruned?: number;
   cdCount?: number;
   servirCount?: number;
   servirStatus?: 'ok' | 'waf-blocked' | 'cached';
@@ -885,6 +888,112 @@ async function flushCdJobsAsync(jobsToPersist: JobPosting[]): Promise<void> {
   } catch (err) {
     console.warn('Error saving scraped_cd_jobs.json:', err);
   }
+}
+
+export async function purgeExpiredSubmissionsAndSupabase(
+  retentionDays = DEFAULT_EXPIRED_RETENTION_DAYS
+): Promise<{ submissionsPruned: number; supabasePruned: number; prunedSlugs: string[] }> {
+  const cutoffIso = getIsoDateOffset(-Math.max(0, retentionDays));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(cutoffIso)) {
+    return { submissionsPruned: 0, supabasePruned: 0, prunedSlugs: [] };
+  }
+
+  let submissionsPruned = 0;
+  let supabasePruned = 0;
+  const prunedSlugs: string[] = [];
+
+  // 1. Limpiar user_submissions.json (nunca borra solicitudes 'Pendiente' en moderación)
+  try {
+    const fsMod = getNodeModule<typeof import('fs')>('fs');
+    const pathMod = getNodeModule<typeof import('path')>('path');
+    if (fsMod?.promises && pathMod) {
+      const cwd = typeof process !== 'undefined' && process.cwd ? process.cwd() : '.';
+      const candidates = [
+        pathMod.resolve(cwd, 'packages/database/src/user_submissions.json'),
+        pathMod.resolve(cwd, '../packages/database/src/user_submissions.json'),
+        pathMod.resolve(cwd, '../../packages/database/src/user_submissions.json'),
+        pathMod.resolve(cwd, '../../../packages/database/src/user_submissions.json'),
+        pathMod.resolve(cwd, '../../../../packages/database/src/user_submissions.json'),
+      ];
+      const subPath = candidates.find((c) => fsMod.existsSync(c));
+      if (subPath) {
+        const raw = await fsMod.promises.readFile(subPath, 'utf-8');
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          const kept: JobPosting[] = [];
+          for (const j of parsed as JobPosting[]) {
+            const end = (j?.end_date || '').trim().slice(0, 10);
+            const isOldExpired =
+              j?.status !== 'Pendiente' && /^\d{4}-\d{2}-\d{2}$/.test(end) && end < cutoffIso;
+            if (isOldExpired) {
+              submissionsPruned++;
+              if (j.slug) prunedSlugs.push(j.slug);
+            } else {
+              kept.push(j);
+            }
+          }
+          if (submissionsPruned > 0) {
+            const tmp = `${subPath}.prune.${process.pid}.${Date.now()}.tmp`;
+            await fsMod.promises.writeFile(tmp, JSON.stringify(kept, null, 2), 'utf-8');
+            await fsMod.promises.rename(tmp, subPath);
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('Error pruning user_submissions.json:', err);
+  }
+
+  // 2. Limpiar filas vencidas (> retentionDays) en Supabase job_postings (conserva Pendiente y Vigentes)
+  try {
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (supabaseUrl && serviceKey && !supabaseUrl.includes('placeholder')) {
+      const supabase = createClient(supabaseUrl, serviceKey);
+      const { data: expiredRows, error: selectErr } = await supabase
+        .from('job_postings')
+        .select('id, slug, end_date, status')
+        .lt('end_date', cutoffIso)
+        .neq('status', 'Pendiente')
+        .limit(500);
+
+      if (!selectErr && Array.isArray(expiredRows) && expiredRows.length > 0) {
+        const idsToDelete = expiredRows.map((r: any) => r.id).filter(Boolean);
+        expiredRows.forEach((r: any) => {
+          if (r?.slug) prunedSlugs.push(r.slug);
+        });
+        if (idsToDelete.length > 0) {
+          const { error: delErr } = await supabase
+            .from('job_postings')
+            .delete()
+            .in('id', idsToDelete);
+          if (!delErr) {
+            supabasePruned = idsToDelete.length;
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.warn('Error pruning expired Supabase job_postings:', err);
+  }
+
+  // 3. Notificar a IndexNow las URLs eliminadas para agilizar desindexación (no bloqueante)
+  if (prunedSlugs.length > 0) {
+    const indexNowKey = process.env.INDEXNOW_API_KEY || 'atpdevchambaindexnow2026key';
+    const uniqueSlugs = Array.from(new Set(prunedSlugs)).slice(0, 50);
+    fetch('https://api.indexnow.org/indexnow', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json; charset=utf-8' },
+      body: JSON.stringify({
+        host: 'chamba.atpdev.dev',
+        key: indexNowKey,
+        urlList: uniqueSlugs.map((s) => `https://chamba.atpdev.dev/empleos/${s}`),
+      }),
+      signal: AbortSignal.timeout(5000),
+    }).catch(() => null);
+  }
+
+  return { submissionsPruned, supabasePruned, prunedSlugs };
 }
 
 export async function purgeAndCompactCdJobsOnDisk(
@@ -2128,9 +2237,12 @@ export async function runFullJobScraper(options?: { forceRefresh?: boolean }): P
         : Promise.resolve({ count: cachedServirJobs.data.length, status: 'cached' as const })
     ]);
 
-    // Esperar a que termine cualquier flush pendiente y compactar disco purgando vencidas (>7d)
+    // Esperar a que termine cualquier flush pendiente y compactar disco + Supabase + submissions (>7d)
     await cdFlushQueue.catch(() => {});
-    const compactStats = await purgeAndCompactCdJobsOnDisk(DEFAULT_EXPIRED_RETENTION_DAYS);
+    const [compactStats, dbPruneStats] = await Promise.all([
+      purgeAndCompactCdJobsOnDisk(DEFAULT_EXPIRED_RETENTION_DAYS),
+      purgeExpiredSubmissionsAndSupabase(DEFAULT_EXPIRED_RETENTION_DAYS),
+    ]);
 
     const servirJobs = cachedServirJobs.data;
     const liveJobs = [...liveFeedJobs, ...convocatoriasDeTrabajoJobs, ...servirJobs, ...sunatJobs, ...onpeJobs];
@@ -2156,7 +2268,7 @@ export async function runFullJobScraper(options?: { forceRefresh?: boolean }): P
     onJobsUpdatedCallback?.();
 
     console.log(
-      `✅ [Scraper Engine] Finalizado en ${duration}s. Catálogo activo: ${activeCount} vigentes / ${finalJobs.length} totales (purgadas en disco: ${compactStats.prunedCount}, SERVIR: ${servirResult.status}).`
+      `✅ [Scraper Engine] Finalizado en ${duration}s. Catálogo activo: ${activeCount} vigentes / ${finalJobs.length} totales (purgadas CD: ${compactStats.prunedCount}, submissions: ${dbPruneStats.submissionsPruned}, Supabase: ${dbPruneStats.supabasePruned}, SERVIR: ${servirResult.status}).`
     );
 
     return {
@@ -2164,6 +2276,8 @@ export async function runFullJobScraper(options?: { forceRefresh?: boolean }): P
       count: finalJobs.length,
       activeCount,
       prunedCount: compactStats.prunedCount,
+      submissionsPruned: dbPruneStats.submissionsPruned,
+      supabasePruned: dbPruneStats.supabasePruned,
       cdCount: compactStats.after,
       servirCount: servirResult.count,
       servirStatus: servirResult.status,

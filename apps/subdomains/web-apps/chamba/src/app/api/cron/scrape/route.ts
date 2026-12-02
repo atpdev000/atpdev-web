@@ -46,6 +46,8 @@ async function handleScrape() {
     count: result.count,
     activeCount: result.activeCount ?? result.count,
     prunedCount: result.prunedCount ?? 0,
+    submissionsPruned: result.submissionsPruned ?? 0,
+    supabasePruned: result.supabasePruned ?? 0,
     cdCount: result.cdCount ?? 0,
     servirCount: result.servirCount ?? 0,
     servirStatus: result.servirStatus ?? 'cached',
