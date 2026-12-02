@@ -28,7 +28,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  changeRestoCajaMasterPinAction,
   createRestoCajaTenantAction,
   deleteRestoCajaTenantAction,
   fetchRestoCajaOverviewAction,
@@ -152,9 +151,6 @@ export default function RestoCajaAdminClient({
   const [cfgProviderName, setCfgProviderName] = useState(initialOverview.providerName || 'RestoCaja Pro');
   const [cfgSupportWa, setCfgSupportWa] = useState(initialOverview.supportWhatsapp || '');
   const [savingCfg, setSavingCfg] = useState(false);
-  const [curMasterPin, setCurMasterPin] = useState('');
-  const [newMasterPin, setNewMasterPin] = useState('');
-  const [savingPin, setSavingPin] = useState(false);
 
   const notify = (text: string, type: 'success' | 'error' = 'success') => {
     setFeedback({ text, type });
@@ -381,23 +377,6 @@ export default function RestoCajaAdminClient({
       await refreshOverview();
     } finally {
       setSavingCfg(false);
-    }
-  }
-
-  async function handleChangeMasterPin(e: React.FormEvent) {
-    e.preventDefault();
-    setSavingPin(true);
-    try {
-      const res = await changeRestoCajaMasterPinAction(curMasterPin.trim(), newMasterPin.trim());
-      if (!res.ok) {
-        notify(res.error, 'error');
-        return;
-      }
-      setCurMasterPin('');
-      setNewMasterPin('');
-      notify('PIN Maestro de respaldo (/superadmin) actualizado');
-    } finally {
-      setSavingPin(false);
     }
   }
 
@@ -1387,45 +1366,22 @@ export default function RestoCajaAdminClient({
             </button>
           </form>
 
-          <form
-            onSubmit={handleChangeMasterPin}
-            className="rounded-2xl bg-[#111622] border border-gray-800 p-5 space-y-3"
-          >
-            <h3 className="text-sm font-black text-white">PIN de respaldo en caja.atpdev.dev/superadmin</h3>
-            <p className="text-xs text-slate-400">
-              Desde aquí (admin.atpdev.dev) entras directo sin PIN gracias al puente interno. Este PIN solo protege el acceso directo en caja.atpdev.dev/superadmin (inicial: 889900).
-            </p>
-            <div className="grid grid-cols-2 gap-3">
-              <input
-                type="password"
-                inputMode="numeric"
-                maxLength={8}
-                required
-                value={curMasterPin}
-                onChange={(e) => setCurMasterPin(e.target.value.replace(/\D/g, ''))}
-                placeholder="PIN Maestro actual"
-                className="rounded-xl bg-[#0b0f19] border border-gray-700 px-3 py-2 text-xs font-bold text-white tabular-nums outline-none focus:border-indigo-500"
-              />
-              <input
-                type="password"
-                inputMode="numeric"
-                maxLength={8}
-                required
-                value={newMasterPin}
-                onChange={(e) => setNewMasterPin(e.target.value.replace(/\D/g, ''))}
-                placeholder="Nuevo PIN (4–8 dígitos)"
-                className="rounded-xl bg-[#0b0f19] border border-gray-700 px-3 py-2 text-xs font-bold text-white tabular-nums outline-none focus:border-indigo-500"
-              />
+          <div className="rounded-2xl bg-[#111622] border border-emerald-500/30 p-5 space-y-3">
+            <div className="flex items-center gap-2 text-emerald-300">
+              <ShieldCheck size={18} />
+              <h3 className="text-sm font-black text-white">Seguridad Centralizada en ATP DEV</h3>
             </div>
-            <button
-              type="submit"
-              disabled={savingPin}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 px-4 py-2 text-xs font-black text-slate-950 cursor-pointer"
-            >
-              <KeyRound size={14} />
-              <span>{savingPin ? 'Actualizando...' : 'Actualizar PIN de respaldo'}</span>
-            </button>
-          </form>
+            <p className="text-xs text-slate-300 leading-relaxed">
+              Toda la administración Multi-Restaurante funciona exclusivamente desde{' '}
+              <strong className="text-white">admin.atpdev.dev</strong> mediante un puente interno cifrado por{' '}
+              <code className="rounded bg-[#0b0f19] px-1.5 py-0.5 text-emerald-300">127.0.0.1:3014</code>.
+            </p>
+            <ul className="space-y-1.5 text-xs text-slate-400">
+              <li>• La ruta pública <code className="text-slate-300">caja.atpdev.dev/superadmin</code> está desactivada y redirige al inicio.</li>
+              <li>• Ningún cliente o tercero puede acceder a la API de gestión multi-local desde internet.</li>
+              <li>• Cada restaurante alquilado opera con su propia base de datos, tokens y caché offline aislados.</li>
+            </ul>
+          </div>
         </div>
       )}
     </div>
