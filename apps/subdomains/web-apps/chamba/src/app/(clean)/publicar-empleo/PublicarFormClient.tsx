@@ -765,18 +765,18 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
     }
   };
 
-  // Helper de Clases CSS para Inputs con Borde Rojo Ultra Profesional y Foco Dinámico
+  // Helper de Clases CSS para Inputs Dual-Theme (Light & Dark de alto contraste)
   const getInputClasses = (fieldName: keyof FormErrors) => {
     const isError = Boolean((hasSubmitted || touchedFields[fieldName]) && fieldErrors[fieldName]);
     const isValid = Boolean(touchedFields[fieldName] && !fieldErrors[fieldName] && formData[fieldName as keyof typeof formData]);
 
     if (isError) {
-      return "w-full px-4 py-3 bg-rose-950/40 border-2 border-rose-500 rounded-xl text-xs text-white placeholder-rose-300/40 focus:outline-none focus:ring-4 focus:ring-rose-500/30 transition-all shadow-[0_0_20px_rgba(244,63,94,0.25)] ring-2 ring-rose-500/40";
+      return "w-full px-4 py-3 bg-rose-50 dark:bg-rose-950/40 border-2 border-rose-500 rounded-xl text-xs text-slate-900 dark:text-white placeholder-rose-400 focus:outline-none focus:ring-2 focus:ring-rose-500/30 transition-colors";
     }
     if (isValid) {
-      return "w-full px-4 py-3 bg-slate-950 border border-emerald-500/60 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 transition-all";
+      return "w-full px-4 py-3 bg-white dark:bg-slate-950 border border-emerald-500/70 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-600 transition-colors";
     }
-    return "w-full px-4 py-3 bg-slate-950 border border-white/10 hover:border-white/20 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none focus:border-emerald-500 transition-all";
+    return "w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:hover:border-slate-300 dark:border-white/20 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-emerald-600 transition-colors";
   };
 
   // Helper para verificar si una sección tiene errores
@@ -798,10 +798,10 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
             <ShieldCheck size={14} />
             <span>En Revisión Editorial (&lt; 2 Horas)</span>
           </div>
-          <h2 className="text-2xl sm:text-3xl font-black font-display text-white">
+          <h2 className="text-2xl sm:text-3xl font-black font-display text-slate-900 dark:text-white">
             ¡Solicitud de Publicación Recibida!
           </h2>
-          <p className="text-sm text-slate-300 max-w-lg mx-auto leading-relaxed">
+          <p className="text-sm text-slate-700 dark:text-slate-300 max-w-lg mx-auto leading-relaxed">
             Tu convocatoria para <strong className="text-amber-400">{formData.title}</strong> ha ingresado a la cola de validación de <strong className="text-white">chamba pro</strong>.
           </p>
           <p className="text-xs text-slate-400 max-w-lg mx-auto">
@@ -809,14 +809,14 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
           </p>
         </div>
 
-        <div className="bg-slate-950/80 rounded-2xl p-5 border border-white/10 max-w-lg mx-auto text-left space-y-2.5 text-xs font-mono">
-          <div className="flex justify-between text-slate-400 pb-2 border-b border-white/5">
+        <div className="bg-slate-50 dark:bg-slate-950/80 rounded-2xl p-5 border border-slate-200 dark:border-white/10 max-w-lg mx-auto text-left space-y-2.5 text-xs font-mono">
+          <div className="flex justify-between text-slate-400 pb-2 border-b border-slate-200/80 dark:border-white/5">
             <span>Ticket de Solicitud:</span>
-            <span className="text-white font-bold">{successData.jobId}</span>
+            <span className="text-slate-900 dark:text-white font-bold">{successData.jobId}</span>
           </div>
           <div className="flex justify-between text-slate-400">
             <span>Entidad / RUC:</span>
-            <span className="text-white truncate max-w-[220px]">
+            <span className="text-slate-900 dark:text-white truncate max-w-[220px]">
               {formData.entity_name} {formData.entity_ruc ? `(${formData.entity_ruc})` : ''}
             </span>
           </div>
@@ -827,13 +827,13 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
           {formData.contact_email && (
             <div className="flex justify-between text-slate-400">
               <span>Email de Contacto:</span>
-              <span className="text-white">{formData.contact_email}</span>
+              <span className="text-slate-900 dark:text-white">{formData.contact_email}</span>
             </div>
           )}
           {formData.contact_phone && (
             <div className="flex justify-between text-slate-400">
               <span>Teléfono / WhatsApp:</span>
-              <span className="text-white">{formData.contact_phone}</span>
+              <span className="text-slate-900 dark:text-white">{formData.contact_phone}</span>
             </div>
           )}
           <div className="flex justify-between text-slate-400">
@@ -852,7 +852,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
               <span className="text-emerald-400 font-bold">{formData.payment_reference}</span>
             </div>
           )}
-          <div className="flex justify-between text-slate-400 pt-2 border-t border-white/5">
+          <div className="flex justify-between text-slate-400 pt-2 border-t border-slate-200/80 dark:border-white/5">
             <span>Tiempo Máximo de Activación:</span>
             <span className="text-emerald-400 font-bold">
               {successData.plan_tier && successData.plan_tier !== 'free'
@@ -872,7 +872,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                 {formattedYapeNumber}
               </span>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
               Si aún no enviaste tu captura de Yape/Plin a <strong>{yapeHolder}</strong>, pulsa el botón para enviarla por WhatsApp y activar tu aviso <strong>Destacado</strong> al instante.
             </p>
             <a
@@ -903,7 +903,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
               <span>Ecosistema Tecnológico ATPDev</span>
               <span className="text-[10px] text-emerald-400 font-mono bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">Oficial</span>
             </h4>
-            <p className="text-[11px] text-slate-300 leading-snug">
+            <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-snug">
               ¿Tu entidad o empresa requiere digitalizar legajos, automatizar convocatorias o desarrollar software a medida?
             </p>
             <a 
@@ -932,7 +932,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
               setSuccessData(null);
               resetForm();
             }}
-            className="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold font-display transition-all border border-white/10 cursor-pointer"
+            className="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold font-display transition-all border border-slate-200 dark:border-white/10 cursor-pointer"
           >
             Registrar Otra Solicitud
           </button>
@@ -954,19 +954,19 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-8">
       {/* HUD de Progreso Inteligente de Completitud */}
-      <div className="p-4 rounded-2xl bg-slate-900/90 border border-white/10 shadow-lg space-y-2">
+      <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-white/10 shadow-lg space-y-2">
         <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
             <Zap size={15} className={formProgress === 100 ? "text-emerald-400" : "text-amber-400"} />
             <span className="font-bold text-white font-display">Llenado Inteligente y Verificación Oficial</span>
           </div>
           <div className="font-mono text-xs">
-            <span className={formProgress === 100 ? "text-emerald-400 font-bold" : "text-slate-300"}>
+            <span className={formProgress === 100 ? "text-emerald-400 font-bold" : "text-slate-700 dark:text-slate-300"}>
               {formProgress}% Completado
             </span>
           </div>
         </div>
-        <div className="w-full bg-slate-950 rounded-full h-2 overflow-hidden border border-white/5">
+        <div className="w-full bg-slate-50 dark:bg-slate-950 rounded-full h-2 overflow-hidden border border-slate-200/80 dark:border-white/5">
           <div 
             className={`h-full transition-all duration-500 rounded-full ${
               formProgress === 100 
@@ -1032,8 +1032,8 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
       <div className={`rounded-2xl bg-white dark:bg-slate-900 border p-6 sm:p-8 space-y-6 transition-colors shadow-sm ${
         section1HasErrors && hasSubmitted ? 'border-rose-500/50 dark:border-rose-500/40 bg-rose-50/20 dark:bg-rose-950/10' : 'border-slate-200 dark:border-slate-800'
       }`}>
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
-          <div className="flex items-center gap-2.5 text-white font-bold font-display text-base">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-4">
+          <div className="flex items-center gap-2.5 text-slate-900 dark:text-white font-bold font-display text-base">
             <div className={`p-2 rounded-xl border ${
               section1HasErrors && hasSubmitted 
                 ? 'bg-rose-500/10 border-rose-500/30 text-rose-400' 
@@ -1056,9 +1056,9 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
         </div>
 
         {/* Atajos Rápidos de Entidades Oficiales de Perú */}
-        <div className="space-y-2 p-3.5 rounded-2xl bg-slate-950/60 border border-white/5">
+        <div className="space-y-2 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/5">
           <div className="flex items-center justify-between text-xs">
-            <span className="text-slate-300 font-bold font-display flex items-center gap-1.5">
+            <span className="text-slate-700 dark:text-slate-300 font-bold font-display flex items-center gap-1.5">
               <Zap size={13} className="text-emerald-400" />
               <span>Relleno Rápido 1-Clic para Entidades del Estado:</span>
             </span>
@@ -1070,7 +1070,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                 key={i}
                 type="button"
                 onClick={() => handleSelectEntity(ent)}
-                className="entity-quick-btn px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-emerald-950 text-[11px] font-mono text-slate-300 hover:text-emerald-300 border border-white/10 hover:border-emerald-500/40 transition-all cursor-pointer flex items-center gap-1 shadow-sm"
+                className="entity-quick-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 hover:bg-emerald-950 text-[11px] font-mono text-slate-700 dark:text-slate-300 hover:text-emerald-300 border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 transition-all cursor-pointer flex items-center gap-1 shadow-sm"
               >
                 <span className="font-bold text-white hover:text-emerald-400">{ent.short}</span>
               </button>
@@ -1087,7 +1087,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.entity_name && (hasSubmitted || touchedFields.entity_name) 
                     ? 'text-rose-400 font-bold' 
-                    : 'text-slate-300'
+                    : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 Nombre Oficial de la Institución / Empresa <span className="text-rose-400">*</span>
@@ -1137,8 +1137,8 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
 
             {/* Pop-up de Sugerencias Inteligentes */}
             {showSuggestions && filteredEntities.length > 0 && (
-              <div className="absolute z-30 top-full left-0 right-0 mt-1.5 bg-slate-900 border border-emerald-500/40 rounded-2xl p-2 shadow-2xl space-y-1 backdrop-blur-xl">
-                <div className="text-[10px] font-mono uppercase text-slate-400 px-2.5 py-1 flex items-center gap-1 border-b border-white/5 pb-1.5">
+              <div className="absolute z-30 top-full left-0 right-0 mt-1.5 bg-white dark:bg-slate-900 border border-emerald-500/40 rounded-2xl p-2 shadow-2xl space-y-1 backdrop-blur-xl">
+                <div className="text-[10px] font-mono uppercase text-slate-400 px-2.5 py-1 flex items-center gap-1 border-b border-slate-200/80 dark:border-white/5 pb-1.5">
                   <Building2 size={11} className="text-emerald-400" />
                   <span>Entidades coincidentes (Clic para autocompletar RUC y portal):</span>
                 </div>
@@ -1170,7 +1170,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.entity_ruc && (hasSubmitted || touchedFields.entity_ruc) 
                     ? 'text-rose-400 font-bold' 
-                    : 'text-slate-300'
+                    : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 RUC de la Entidad (11 dígitos)
@@ -1222,14 +1222,14 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
 
           {/* Régimen Laboral */}
           <div>
-            <label className="block text-xs font-mono text-slate-300 mb-1.5">
+            <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-1.5">
               Régimen de Contratación <span className="text-rose-400">*</span>
             </label>
             <select
               name="sector_type"
               value={formData.sector_type}
               onChange={handleChange}
-              className="w-full px-4 py-3 bg-slate-950 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 font-display cursor-pointer"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 font-display cursor-pointer"
             >
               {REGIMENES.map(r => (
                 <option key={r} value={r}>{r}</option>
@@ -1239,14 +1239,14 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
 
           {/* Ubicación / Región */}
           <div>
-            <label className="block text-xs font-mono text-slate-300 mb-1.5">
+            <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-1.5">
               Ubicación / Región <span className="text-rose-400">*</span>
             </label>
             <select
               name="region"
               value={formData.region}
               onChange={handleChange}
-              className="w-full px-4 py-3 bg-slate-950 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 font-display cursor-pointer"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 font-display cursor-pointer"
             >
               {REGIONES_PERU.map(reg => (
                 <option key={reg} value={reg}>{reg}</option>
@@ -1256,7 +1256,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
         </div>
 
         {/* LOGO OFICIAL O AFICHE INSTITUCIONAL */}
-        <div className="pt-4 border-t border-white/10 space-y-4">
+        <div className="pt-4 border-t border-slate-200 dark:border-white/10 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <label className="block text-xs font-display font-bold text-white flex items-center gap-2">
@@ -1272,7 +1272,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
             </div>
 
             {/* Pestañas de Modo de Carga */}
-            <div className="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-white/10 shrink-0">
+            <div className="flex items-center gap-1 bg-slate-50 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-white/10 shrink-0">
               <button
                 type="button"
                 onClick={() => setLogoSourceMode('upload')}
@@ -1321,7 +1321,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
 
           {/* Subir Archivo desde PC o Celular */}
           {logoSourceMode === 'upload' && (
-            <div className="p-5 rounded-2xl bg-slate-950/70 border-2 border-dashed border-white/20 hover:border-emerald-500/50 transition-all flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border-2 border-dashed border-slate-300 dark:border-white/20 hover:border-emerald-500/50 transition-all flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0 shadow-inner">
                   <Upload size={22} />
@@ -1347,7 +1347,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                 />
                 <label
                   htmlFor="logo-file-input"
-                  className="w-full sm:w-auto text-center px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold font-display border border-white/10 hover:border-white/20 transition-all cursor-pointer shadow-sm"
+                  className="w-full sm:w-auto text-center px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold font-display border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:border-white/20 transition-all cursor-pointer shadow-sm"
                 >
                   Explorar Archivo...
                 </label>
@@ -1357,7 +1357,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
 
           {/* Autocaptura con 1 Clic desde el Sitio Web */}
           {logoSourceMode === 'web' && (
-            <div className="p-4 rounded-2xl bg-slate-950/70 border border-white/10 space-y-3">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-white/10 space-y-3">
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <div className="relative flex-1">
                   <Globe size={15} className="absolute left-3.5 top-3 text-slate-500" />
@@ -1366,7 +1366,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                     placeholder={formData.apply_url || "Ej: interbank.pe, unajma.edu.pe o minsa.gob.pe"}
                     value={customWebDomain}
                     onChange={(e) => setCustomWebDomain(e.target.value)}
-                    className="w-full bg-slate-900 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 font-mono"
+                    className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 font-mono"
                   />
                 </div>
                 <button
@@ -1386,7 +1386,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
 
           {/* Pegar Enlace URL Directo */}
           {logoSourceMode === 'url' && (
-            <div className="p-4 rounded-2xl bg-slate-950/70 border border-white/10 space-y-2">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-white/10 space-y-2">
               <div className="relative">
                 <Link2 size={15} className="absolute left-3.5 top-3 text-slate-500" />
                 <input
@@ -1394,7 +1394,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                   placeholder="https://tuempresa.com/assets/logo.png"
                   value={formData.entity_logo}
                   onChange={(e) => setFormData(prev => ({ ...prev, entity_logo: e.target.value.trim() }))}
-                  className="w-full bg-slate-900 border border-white/10 rounded-xl pl-10 pr-4 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 font-mono"
+                  className="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/10 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-900 dark:text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 font-mono"
                 />
               </div>
               <p className="text-[11px] text-slate-400 font-mono">
@@ -1412,7 +1412,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
 
           {/* Tarjeta de Previsualización en Vivo de la Imagen */}
           {formData.entity_logo ? (
-            <div className="p-4 rounded-2xl bg-slate-950 border border-emerald-500/40 space-y-3 shadow-inner animate-fadeIn">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-emerald-500/40 space-y-3 shadow-inner animate-fadeIn">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 size={15} className="text-emerald-400" />
@@ -1453,7 +1453,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
               </p>
             </div>
           ) : (
-            <div className="p-3.5 rounded-xl bg-slate-950/40 border border-white/5 flex items-center gap-3 text-xs text-slate-400">
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200/80 dark:border-white/5 flex items-center gap-3 text-xs text-slate-400">
               <Info size={16} className="text-cyan-400 shrink-0" />
               <span>
                 <strong>Nota:</strong> Si no adjuntas imagen, Chamba Pro vinculará automáticamente el escudo oficial o logo institucional registrado en nuestra base de datos.
@@ -1467,8 +1467,8 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
       <div className={`rounded-2xl bg-white dark:bg-slate-900 border p-6 sm:p-8 space-y-6 transition-colors shadow-sm ${
         section2HasErrors && hasSubmitted ? 'border-rose-500/50 dark:border-rose-500/40 bg-rose-50/20 dark:bg-rose-950/10' : 'border-slate-200 dark:border-slate-800'
       }`}>
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
-          <div className="flex items-center gap-2.5 text-white font-bold font-display text-base">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-4">
+          <div className="flex items-center gap-2.5 text-slate-900 dark:text-white font-bold font-display text-base">
             <div className={`p-2 rounded-xl border ${
               section2HasErrors && hasSubmitted 
                 ? 'bg-rose-500/10 border-rose-500/30 text-rose-400' 
@@ -1495,7 +1495,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.title && (hasSubmitted || touchedFields.title) 
                     ? 'text-rose-400 font-bold' 
-                    : 'text-slate-300'
+                    : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 Título del Puesto / Código de Proceso <span className="text-rose-400">*</span>
@@ -1515,7 +1515,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                   key={idx}
                   type="button"
                   onClick={() => handleAddTitlePrefix(pref)}
-                  className="px-2 py-0.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-300 hover:text-emerald-400 border border-white/5 hover:border-emerald-500/30 transition-all cursor-pointer"
+                  className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-700 dark:text-slate-300 hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 hover:border-emerald-500/30 transition-all cursor-pointer"
                 >
                   {pref}
                 </button>
@@ -1556,7 +1556,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.vacancies_count && (hasSubmitted || touchedFields.vacancies_count) 
                     ? 'text-rose-400 font-bold' 
-                    : 'text-slate-300'
+                    : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 Número de Vacantes <span className="text-rose-400">*</span>
@@ -1577,7 +1577,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                     className={`px-2 py-0.5 rounded text-[10px] font-mono transition-all cursor-pointer ${
                       formData.vacancies_count === cnt 
                         ? 'bg-emerald-500 text-slate-950 font-bold' 
-                        : 'bg-slate-950 text-slate-400 hover:text-white border border-white/5'
+                        : 'bg-slate-50 dark:bg-slate-950 text-slate-400 hover:text-white border border-slate-200/80 dark:border-white/5'
                     }`}
                   >
                     {cnt} {cnt === 1 ? 'plaza' : 'plazas'}
@@ -1590,7 +1590,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
               <button
                 type="button"
                 onClick={() => adjustVacancies(-1)}
-                className="w-12 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 flex items-center justify-center font-bold transition-all shrink-0 cursor-pointer"
+                className="w-12 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-200 dark:border-white/10 flex items-center justify-center font-bold transition-all shrink-0 cursor-pointer"
                 title="Disminuir vacante"
               >
                 <Minus size={16} />
@@ -1608,7 +1608,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
               <button
                 type="button"
                 onClick={() => adjustVacancies(1)}
-                className="w-12 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-white/10 flex items-center justify-center font-bold transition-all shrink-0 cursor-pointer"
+                className="w-12 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-200 dark:border-white/10 flex items-center justify-center font-bold transition-all shrink-0 cursor-pointer"
                 title="Aumentar vacante"
               >
                 <Plus size={16} />
@@ -1630,7 +1630,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.salary_text && (hasSubmitted || touchedFields.salary_text) 
                     ? 'text-rose-400 font-bold' 
-                    : 'text-slate-300'
+                    : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 Remuneración Mensual (Soles) <span className="text-rose-400">*</span>
@@ -1675,7 +1675,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                       return next;
                     });
                   }}
-                  className="px-2 py-0.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-400 border border-white/5 hover:border-emerald-500/30 transition-all cursor-pointer"
+                  className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 hover:border-emerald-500/30 transition-all cursor-pointer"
                 >
                   {sal.split(' ')[0]} {sal.split(' ')[1]}
                 </button>
@@ -1692,14 +1692,14 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
 
           {/* Área / Especialidad */}
           <div>
-            <label className="block text-xs font-mono text-slate-300 mb-1.5">
+            <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-1.5">
               Área / Especialidad
             </label>
             <select
               name="category"
               value={formData.category}
               onChange={handleChange}
-              className="w-full px-4 py-3 bg-slate-950 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
             >
               {CATEGORIAS_EMPLEO.map(c => (
                 <option key={c} value={c}>{c}</option>
@@ -1709,14 +1709,14 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
 
           {/* Nivel Educativo */}
           <div>
-            <label className="block text-xs font-mono text-slate-300 mb-1.5">
+            <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-1.5">
               Nivel Educativo Requerido
             </label>
             <select
               name="education_level"
               value={formData.education_level}
               onChange={handleChange}
-              className="w-full px-4 py-3 bg-slate-950 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
             >
               <option value="Secundaria">Secundaria Completa</option>
               <option value="Técnico">Técnico Superior</option>
@@ -1729,7 +1729,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
 
           {/* Fecha de Inicio */}
           <div>
-            <label className="block text-xs font-mono text-slate-300 mb-1.5">
+            <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-1.5">
               Fecha de Inicio de Convocatoria
             </label>
             <input
@@ -1737,7 +1737,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
               name="start_date"
               value={formData.start_date}
               onChange={handleChange}
-              className="w-full px-4 py-3 bg-slate-950 border border-white/10 rounded-xl text-xs text-white focus:outline-none focus:border-emerald-500 font-mono cursor-pointer"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 rounded-xl text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 font-mono cursor-pointer"
             />
           </div>
 
@@ -1749,7 +1749,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.end_date && (hasSubmitted || touchedFields.end_date) 
                     ? 'text-rose-400 font-bold' 
-                    : 'text-slate-300'
+                    : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 Fecha Límite de Postulación <span className="text-rose-400">*</span>
@@ -1778,28 +1778,28 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
               <button
                 type="button"
                 onClick={() => setDeadlineDays(7)}
-                className="px-2 py-0.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-400 border border-white/5 transition-all cursor-pointer"
+                className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 transition-all cursor-pointer"
               >
                 +7 días (Urgente)
               </button>
               <button
                 type="button"
                 onClick={() => setDeadlineDays(14)}
-                className="px-2 py-0.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-400 border border-white/5 transition-all cursor-pointer"
+                className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 transition-all cursor-pointer"
               >
                 +14 días (Estándar)
               </button>
               <button
                 type="button"
                 onClick={() => setDeadlineDays(30)}
-                className="px-2 py-0.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-400 border border-white/5 transition-all cursor-pointer"
+                className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 transition-all cursor-pointer"
               >
                 +30 días
               </button>
               <button
                 type="button"
                 onClick={setDeadlineEndOfMonth}
-                className="px-2 py-0.5 rounded-lg bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-400 border border-white/5 transition-all cursor-pointer"
+                className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 transition-all cursor-pointer"
               >
                 Fin de mes
               </button>
@@ -1816,7 +1816,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
           {/* Requisitos con Plantillas Rápidas */}
           <div className="md:col-span-2 space-y-2">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
-              <label className="block text-xs font-mono text-slate-300">
+              <label className="block text-xs font-mono text-slate-700 dark:text-slate-300">
                 Requisitos Principales (uno por viñeta)
               </label>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -1826,7 +1826,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                     key={i}
                     type="button"
                     onClick={() => handleLoadTemplate(tmpl)}
-                    className="px-2 py-0.5 rounded-lg bg-slate-950 hover:bg-emerald-950 text-[10px] font-mono text-slate-300 hover:text-emerald-300 border border-white/10 hover:border-emerald-500/30 transition-all cursor-pointer"
+                    className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-emerald-950 text-[10px] font-mono text-slate-700 dark:text-slate-300 hover:text-emerald-300 border border-slate-200 dark:border-white/10 hover:border-emerald-500/30 transition-all cursor-pointer"
                   >
                     + {tmpl.badge}
                   </button>
@@ -1840,7 +1840,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
               value={formData.requirements}
               onChange={handleChange}
               placeholder="Ej:&#10;- Título universitario en Contabilidad o Administración.&#10;- Experiencia general mínima de 3 años en el sector público.&#10;- Certificación OSCE vigente."
-              className="w-full px-4 py-3 bg-slate-950 border border-white/10 hover:border-white/20 focus:border-emerald-500 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none leading-relaxed font-mono"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:border-white/20 focus:border-emerald-500 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none leading-relaxed font-mono"
             />
           </div>
         </div>
@@ -1850,8 +1850,8 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
       <div className={`rounded-2xl bg-white dark:bg-slate-900 border p-6 sm:p-8 space-y-6 transition-colors shadow-sm ${
         section3HasErrors && hasSubmitted ? 'border-rose-500/50 dark:border-rose-500/40 bg-rose-50/20 dark:bg-rose-950/10' : 'border-slate-200 dark:border-slate-800'
       }`}>
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
-          <div className="flex items-center gap-2.5 text-white font-bold font-display text-base">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-4">
+          <div className="flex items-center gap-2.5 text-slate-900 dark:text-white font-bold font-display text-base">
             <div className={`p-2 rounded-xl border ${
               section3HasErrors && hasSubmitted 
                 ? 'bg-rose-500/10 border-rose-500/30 text-rose-400' 
@@ -1878,7 +1878,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.apply_url && (hasSubmitted || touchedFields.apply_url) 
                     ? 'text-rose-400 font-bold' 
-                    : 'text-slate-300'
+                    : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 Portal Oficial de Postulación / Mesa de Partes Virtual <span className="text-rose-400">*</span>
@@ -1928,7 +1928,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
           {/* Enlace Directo a Bases Oficiales */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-mono text-slate-300">
+              <label className="block text-xs font-mono text-slate-700 dark:text-slate-300">
                 Enlace Directo a las Bases Oficiales (PDF o Google Drive)
               </label>
               {formData.bases_pdf_url && (formData.bases_pdf_url.startsWith('http://') || formData.bases_pdf_url.startsWith('https://')) && (
@@ -1950,7 +1950,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
               onChange={handleChange}
               onBlur={handleBlur}
               placeholder="https://drive.google.com/... o https://cdn.entidad.gob.pe/bases.pdf"
-              className="w-full px-4 py-3 bg-slate-950 border border-white/10 hover:border-white/20 focus:border-emerald-500 rounded-xl text-xs text-white placeholder-slate-400 focus:outline-none font-mono"
+              className="w-full px-4 py-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:border-white/20 focus:border-emerald-500 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none font-mono"
             />
             <p className="text-[11px] text-slate-400 mt-1">
               Permite a los postulantes previsualizar y descargar las bases y anexos con 1 solo clic.
@@ -1963,8 +1963,8 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
       <div className={`rounded-2xl bg-white dark:bg-slate-900 border p-6 sm:p-8 space-y-6 transition-colors shadow-sm ${
         section4HasErrors && hasSubmitted ? 'border-rose-500/50 dark:border-rose-500/40 bg-rose-50/20 dark:bg-rose-950/10' : 'border-slate-200 dark:border-slate-800'
       }`}>
-        <div className="flex items-center justify-between border-b border-white/10 pb-4">
-          <div className="flex items-center gap-2.5 text-white font-bold font-display text-base">
+        <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 pb-4">
+          <div className="flex items-center gap-2.5 text-slate-900 dark:text-white font-bold font-display text-base">
             <div className={`p-2 rounded-xl border ${
               section4HasErrors && hasSubmitted 
                 ? 'bg-rose-500/10 border-rose-500/30 text-rose-400' 
@@ -1986,7 +1986,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.contact_email && (hasSubmitted || touchedFields.contact_email) 
                     ? 'text-rose-400 font-bold' 
-                    : 'text-slate-300'
+                    : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 Correo Institucional de Consultas
@@ -2032,7 +2032,7 @@ export default function PublicarFormClient({ paymentConfig }: PublicarFormClient
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.contact_phone && (hasSubmitted || touchedFields.contact_phone) 
                     ? 'text-rose-400 font-bold' 
-                    : 'text-slate-300'
+                    : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 Teléfono / Central Telefónica

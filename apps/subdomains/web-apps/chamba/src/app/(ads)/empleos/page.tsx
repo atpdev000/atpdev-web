@@ -220,16 +220,12 @@ export default async function EmpleosPage({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
       />
       {/* Page Title Header */}
-      <div className="space-y-2 border-b border-slate-200 dark:border-slate-800 pb-5">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
-          <Briefcase size={13} className="text-emerald-600 dark:text-emerald-400" />
-          <span>Búsqueda Oficial de Convocatorias en Perú</span>
-        </div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold font-display text-slate-900 dark:text-white">
-          Buscador de Ofertas y Convocatorias Laborales
+      <div className="space-y-2 border-b border-slate-200 dark:border-white/8 pb-5">
+        <h1 className="text-2xl sm:text-3xl font-extrabold font-display tracking-tight text-slate-900 dark:text-white">
+          Buscador de convocatorias y empleo en el Perú
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl leading-relaxed">
-          Filtra por institución, régimen laboral (CAS 1057, D.L. 728, 276), departamento geográfico, nivel educativo y rango salarial.
+          Filtra por entidad, régimen laboral (CAS 1057, D.L. 728, 276), departamento, nivel educativo y rango salarial.
         </p>
       </div>
 
@@ -239,8 +235,8 @@ export default async function EmpleosPage({
       {/* Main Grid: Filters Sidebar + Job Listings */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8 items-start">
         {/* Interactive Filter Sidebar */}
-        <div className="lg:col-span-1 space-y-6">
-          <div className="p-4 sm:p-5 rounded-2xl space-y-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+        <div className="lg:col-span-1 space-y-6 lg:sticky lg:top-20">
+          <div className="p-4 sm:p-5 rounded-2xl space-y-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/8">
             <JobFilterClient
               initialQ={q}
               initialRegion={region}
@@ -258,20 +254,28 @@ export default async function EmpleosPage({
 
         {/* Results Container */}
         <div className="lg:col-span-3 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400 bg-white dark:bg-slate-900 p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-slate-600 dark:text-slate-400 bg-white dark:bg-[#111827] px-4 py-3 rounded-xl border border-slate-200 dark:border-white/8">
             <span>
               Mostrando{" "}
-              <strong className="text-emerald-600 dark:text-emerald-400 font-bold">
+              <strong className="text-slate-900 dark:text-white font-mono-num">
                 {paginatedJobs.length}
               </strong>{" "}
-              de <strong className="font-semibold">{filteredJobs.length}</strong> convocatorias vigentes ({allJobs.length} totales)
+              de{" "}
+              <strong className="text-emerald-700 dark:text-emerald-400 font-mono-num">
+                {filteredJobs.length.toLocaleString("es-PE")}
+              </strong>{" "}
+              convocatorias vigentes
             </span>
             {totalPages > 1 && (
-              <span className="font-semibold text-slate-500 dark:text-slate-400">
+              <span className="font-mono-num text-xs font-semibold text-slate-500 dark:text-slate-400">
                 Página {currentPage} de {totalPages}
               </span>
             )}
-            {filteredJobs.length === 0 && <span className="text-amber-600 dark:text-amber-400 font-semibold">Sin resultados exactos</span>}
+            {filteredJobs.length === 0 && (
+              <span className="text-amber-700 dark:text-amber-400 font-semibold">
+                Sin resultados exactos
+              </span>
+            )}
           </div>
 
           {paginatedJobs.length > 0 ? (

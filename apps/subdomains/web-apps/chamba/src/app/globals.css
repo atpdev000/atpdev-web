@@ -4,20 +4,26 @@
 
 @layer base {
   :root {
-    --bg-main: #f8fafc;
+    --bg-main: #f7f8fa;
+    --surface: #ffffff;
+    --surface-subtle: #f1f5f9;
     --text-main: #0f172a;
+    --text-muted: #475569;
     --card-bg: #ffffff;
     --border-color: #e2e8f0;
-    --accent-amber: #d97706;
-    --accent-emerald: #059669;
-    --accent-cyan: #0891b2;
+    --accent-amber: #b45309;
+    --accent-emerald: #047857;
+    --accent-cyan: #0e7490;
   }
 
   .dark,
   html.dark {
-    --bg-main: #070a12;
+    --bg-main: #090e1a;
+    --surface: #111827;
+    --surface-subtle: #172033;
     --text-main: #f8fafc;
-    --card-bg: rgba(15, 23, 42, 0.72);
+    --text-muted: #94a3b8;
+    --card-bg: #111827;
     --border-color: rgba(255, 255, 255, 0.08);
     --accent-amber: #f59e0b;
     --accent-emerald: #10b981;
@@ -26,13 +32,11 @@
 
   body {
     background-color: var(--bg-main);
-    background-image: radial-gradient(#e2e8f0 1.2px, transparent 1.2px);
-    background-size: 24px 24px;
-    background-attachment: fixed;
     color: var(--text-main);
     font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
     min-height: 100vh;
     overflow-x: hidden;
+    caret-color: var(--accent-emerald);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -40,73 +44,122 @@
 
   .dark body,
   html.dark body {
-    background-color: #070a12;
-    background-image: 
-      radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
-      radial-gradient(ellipse 80% 50% at 50% -20%, rgba(16, 185, 129, 0.15), transparent 70%);
-    background-size: 28px 28px, 100% 100%;
+    background-color: #090e1a;
     color: #f8fafc;
   }
 
-  /* Custom Slim Dark Scrollbar */
+  ::selection {
+    background: rgba(5, 150, 105, 0.18);
+    color: #064e3b;
+  }
+
+  .dark ::selection,
+  html.dark ::selection {
+    background: rgba(16, 185, 129, 0.28);
+    color: #ecfdf5;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid #059669;
+    outline-offset: 2px;
+  }
+
+  .dark a:focus-visible,
+  .dark button:focus-visible,
+  .dark input:focus-visible,
+  .dark select:focus-visible,
+  .dark textarea:focus-visible,
+  .dark summary:focus-visible {
+    outline-color: #10b981;
+  }
+
+  /* Custom Slim Scrollbar (Light & Dark) */
   ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #070a12;
+    background: #f1f5f9;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.18);
+    background: #cbd5e1;
     border-radius: 9999px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(16, 185, 129, 0.5);
+    background: #94a3b8;
+  }
+  .dark ::-webkit-scrollbar-track,
+  html.dark ::-webkit-scrollbar-track {
+    background: #090e1a;
+  }
+  .dark ::-webkit-scrollbar-thumb,
+  html.dark ::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.16);
+  }
+  .dark ::-webkit-scrollbar-thumb:hover,
+  html.dark ::-webkit-scrollbar-thumb:hover {
+    background: rgba(16, 185, 129, 0.45);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
 .font-display {
   font-family: var(--font-space), var(--font-inter), sans-serif;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .font-mono-num {
   font-family: var(--font-mono), monospace;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Executive Card System - Clean, Stable & Crisp (like Sorteos Pro) */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Editorial Card System — Crisp Single-Elevation Hairlines */
 .glass-card {
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04), 0 1px 2px -1px rgba(15, 23, 42, 0.04);
 }
 
 .dark .glass-card,
 html.dark .glass-card {
-  background: #0f172a;
+  background: #111827;
   border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.4);
 }
 
 .glass-card-hover {
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.18s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .glass-card-hover:hover {
   border-color: #cbd5e1;
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.08);
+  box-shadow: 0 8px 24px -8px rgba(15, 23, 42, 0.1);
 }
 
 .dark .glass-card-hover:hover,
 html.dark .glass-card-hover:hover {
-  background: #111c33;
-  border-color: rgba(16, 185, 129, 0.3);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 25px -4px rgba(0, 0, 0, 0.5);
+  border-color: rgba(16, 185, 129, 0.35);
+  box-shadow: 0 12px 28px -10px rgba(0, 0, 0, 0.55);
 }
 
-/* Typography Headings - Clean High-Contrast Formal Editorial */
+/* Typography Headings - Clean High-Contrast Editorial */
 .title-neon-glow {
   color: #0f172a;
 }
@@ -125,38 +178,37 @@ html.dark .gold-neon-glow {
   color: #f59e0b;
 }
 
-/* Buttons - Formal Executive Styling */
+/* Primary Action Button — Civic Emerald Precision */
 .btn-brand-gradient {
-  background: #059669;
+  background: #047857;
   color: #ffffff !important;
   font-weight: 700;
-  border: 1px solid #047857;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  transition: all 0.2s ease;
+  border: 1px solid #065f46;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
 .btn-brand-gradient:hover {
-  background: #047857;
-  border-color: #065f46;
-  box-shadow: 0 4px 12px -2px rgba(5, 150, 105, 0.3);
+  background: #065f46;
+  border-color: #064e3b;
+  box-shadow: 0 6px 16px -4px rgba(4, 120, 87, 0.32);
 }
 
 .dark .btn-brand-gradient,
 html.dark .btn-brand-gradient {
-  background: #10b981;
-  color: #022c22 !important;
-  border: 1px solid #34d399;
+  background: #059669;
+  color: #ffffff !important;
+  border: 1px solid #10b981;
 }
 
 .dark .btn-brand-gradient:hover,
 html.dark .btn-brand-gradient:hover {
-  background: #059669;
-  color: #ffffff !important;
-  border-color: #047857;
-  box-shadow: 0 4px 14px -2px rgba(16, 185, 129, 0.35);
+  background: #10b981;
+  color: #022c22 !important;
+  border-color: #34d399;
+  box-shadow: 0 6px 18px -4px rgba(16, 185, 129, 0.35);
 }
 
-/* Badges - Subtle, High-Legibility & Professional */
+/* Badges - Disciplined High-Contrast */
 .amber-gradient-badge {
   background: #fef3c7;
   border: 1px solid #fde68a;
@@ -164,7 +216,7 @@ html.dark .btn-brand-gradient:hover {
 }
 .dark .amber-gradient-badge {
   background: rgba(245, 158, 11, 0.12);
-  border: 1px solid rgba(245, 158, 11, 0.3);
+  border: 1px solid rgba(245, 158, 11, 0.28);
   color: #fbbf24;
 }
 
@@ -175,7 +227,7 @@ html.dark .btn-brand-gradient:hover {
 }
 .dark .emerald-gradient-badge {
   background: rgba(16, 185, 129, 0.12);
-  border: 1px solid rgba(16, 185, 129, 0.3);
+  border: 1px solid rgba(16, 185, 129, 0.28);
   color: #34d399;
 }
 
@@ -186,7 +238,7 @@ html.dark .btn-brand-gradient:hover {
 }
 .dark .cyan-gradient-badge {
   background: rgba(6, 182, 212, 0.12);
-  border: 1px solid rgba(6, 182, 212, 0.3);
+  border: 1px solid rgba(6, 182, 212, 0.28);
   color: #38bdf8;
 }
 
@@ -194,10 +246,11 @@ html.dark .btn-brand-gradient:hover {
   background: #ecfdf5;
   border: 1px solid #a7f3d0;
   color: #065f46;
+  font-variant-numeric: tabular-nums;
 }
 .dark .salary-pill {
   background: rgba(16, 185, 129, 0.14);
-  border: 1px solid rgba(16, 185, 129, 0.35);
+  border: 1px solid rgba(16, 185, 129, 0.3);
   color: #34d399;
 }
 

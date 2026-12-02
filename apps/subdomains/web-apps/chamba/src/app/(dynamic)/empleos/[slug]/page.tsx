@@ -581,13 +581,13 @@ export default async function JobDetailPage({
 
           {/* Social Share & Direct Apply Quick Bar */}
           <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-            <div className="flex items-center gap-2 text-xs font-mono text-slate-400">
-              <span>Compartir:</span>
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <span className="font-medium">Compartir:</span>
               <a
                 href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${job.title} - ${job.entity_name} en Chamba Pro: ${SITE_URL}/empleos/${job.slug}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 transition-all font-semibold hover:scale-105"
+                className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 transition-colors font-semibold"
               >
                 WhatsApp
               </a>
@@ -595,7 +595,7 @@ export default async function JobDetailPage({
                 href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`${SITE_URL}/empleos/${job.slug}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 border border-blue-500/30 transition-all font-semibold hover:scale-105"
+                className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors font-semibold"
               >
                 Facebook
               </a>
@@ -603,7 +603,7 @@ export default async function JobDetailPage({
                 href={`https://t.me/share/url?url=${encodeURIComponent(`${SITE_URL}/empleos/${job.slug}`)}&text=${encodeURIComponent(`${job.title} - ${job.entity_name} en Chamba Pro`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-400 border border-sky-500/30 transition-all font-semibold hover:scale-105"
+                className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors font-semibold"
               >
                 Telegram
               </a>
@@ -611,7 +611,7 @@ export default async function JobDetailPage({
                 href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`${SITE_URL}/empleos/${job.slug}`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-xl bg-blue-600/10 hover:bg-blue-600/20 text-blue-300 border border-blue-600/30 transition-all font-semibold hover:scale-105"
+                className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors font-semibold"
               >
                 LinkedIn
               </a>
@@ -1000,7 +1000,7 @@ export default async function JobDetailPage({
                 )}
 
                 {/* Primary Redirection Box */}
-                <div className="p-6 rounded-2xl bg-gradient-to-r from-emerald-950/80 to-slate-900 border border-emerald-500/40 text-center space-y-4 shadow-xl text-white">
+                <div className="p-6 rounded-2xl bg-slate-900 dark:bg-[#0d1424] border border-slate-800 text-center space-y-4 text-white">
                   <h3 className="font-display font-bold text-lg text-white">
                     Portal Oficial: {job.entity_name}
                   </h3>
@@ -1009,10 +1009,10 @@ export default async function JobDetailPage({
                       href={cleanApplyUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="btn-brand-gradient w-full sm:w-auto px-8 py-3.5 rounded-xl text-white font-black font-display text-sm transition-all shadow-xl flex items-center justify-center gap-2 cursor-pointer"
+                      className="w-full sm:w-auto px-7 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold font-display text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
                     >
-                      <span className="text-white drop-shadow-sm font-black tracking-wide">Postular en {job.official_portal_name || job.entity_name}</span>
-                      <ExternalLink size={16} className="text-white drop-shadow-sm" />
+                      <span>Postular en {job.official_portal_name || job.entity_name}</span>
+                      <ExternalLink size={15} />
                     </a>
                   </div>
                 </div>
@@ -1130,12 +1130,12 @@ export default async function JobDetailPage({
 
                       {/* Visor interactivo incrustado para Google Drive / Docs o PDF Oficial */}
                       <details className="group/preview pt-1">
-                        <summary className="cursor-pointer text-xs font-mono text-emerald-400 hover:text-emerald-300 py-2.5 px-3 rounded-xl bg-slate-900/90 border border-emerald-500/20 flex items-center justify-between transition-colors list-none select-none">
+                        <summary className="cursor-pointer text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:text-emerald-900 dark:hover:text-emerald-200 py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-between transition-colors list-none select-none">
                           <span className="flex items-center gap-2">
-                            <FileText size={14} className="text-emerald-400" />
+                            <FileText size={14} className="text-emerald-700 dark:text-emerald-400" />
                             <span>Visualizar bases aquí</span>
                           </span>
-                          <span className="text-[10px] text-slate-400 group-open/preview:rotate-180 transition-transform">▼</span>
+                          <span className="text-[10px] text-emerald-700 dark:text-emerald-400 group-open/preview:rotate-180 transition-transform">▼</span>
                         </summary>
                         <div className="mt-2 rounded-2xl overflow-hidden border border-white/10 h-80 bg-white dark:bg-slate-950/90">
                           <iframe

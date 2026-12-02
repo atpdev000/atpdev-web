@@ -278,79 +278,65 @@ export function EntityLogo({ entityName, logoUrl, size = 'banner' }: EntityLogoP
 
   const isBanner = size === 'banner';
   const sizeClasses = {
-    sm: 'w-10 h-10 rounded-lg p-1 shrink-0',
-    md: 'w-16 h-16 rounded-xl p-1.5 shrink-0',
-    lg: 'w-24 h-24 sm:w-28 sm:h-28 rounded-2xl p-2.5 shrink-0',
-    banner: 'w-full h-28 sm:h-32 rounded-xl p-3 sm:p-4',
+    sm: 'w-11 h-11 rounded-xl p-1.5 shrink-0',
+    md: 'w-14 h-14 rounded-xl p-1.5 shrink-0',
+    lg: 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl p-2.5 shrink-0',
+    banner: 'w-full h-24 sm:h-28 rounded-xl p-3',
   }[size];
 
   if (imageSrc) {
     return (
-      <div className={`${sizeClasses} bg-white flex items-center justify-center shadow-md border border-slate-200 relative overflow-hidden group-hover:border-emerald-500 transition-all`}>
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-600 via-white to-red-600" />
+      <div className={`${sizeClasses} bg-white flex items-center justify-center border border-slate-200 dark:border-slate-700/80 relative overflow-hidden transition-colors`}>
         <img
           src={imageSrc}
           alt={entityName}
           width={isBanner ? 200 : 96}
           height={isBanner ? 80 : 96}
           loading="lazy"
-          className={`${isBanner ? 'max-h-20 sm:max-h-24 max-w-[88%]' : 'w-full h-full'} object-contain drop-shadow`}
+          className={`${isBanner ? 'max-h-20 max-w-[85%]' : 'w-full h-full'} object-contain`}
           onError={handleImgError}
         />
       </div>
     );
   }
 
-  // Fallback Institucional de Alta Distinción con Escudo Nacional Oficial del Perú (Vector 220KB)
   const isMuni = /MUNICIPALIDAD/i.test(entityName);
   const isGore = /GOBIERNO REGIONAL|GORE/i.test(entityName);
   const isUniv = /UNIVERSIDAD/i.test(entityName);
-  const entityBadge = isMuni ? 'GOBIERNO LOCAL' : isGore ? 'GOBIERNO REGIONAL' : isUniv ? 'UNIVERSIDAD PÚBLICA' : 'ESTADO PERUANO';
+  const entityBadge = isMuni ? 'Gobierno Local' : isGore ? 'Gobierno Regional' : isUniv ? 'Universidad Pública' : 'Entidad Pública';
 
   if (!isBanner) {
     return (
-      <div className={`${sizeClasses} bg-gradient-to-b from-white to-slate-100 flex items-center justify-center shadow-md border border-slate-200 relative overflow-hidden shrink-0`}>
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-600 via-white to-red-600" />
+      <div className={`${sizeClasses} bg-white flex items-center justify-center border border-slate-200 dark:border-slate-700/80 relative overflow-hidden shrink-0`}>
         <img
           src="/logos/escudo-nacional-peru.svg"
           alt="Escudo Nacional del Perú"
           width={96}
           height={96}
           loading="lazy"
-          className="w-full h-full object-contain p-1 drop-shadow"
+          className="w-full h-full object-contain p-0.5"
         />
       </div>
     );
   }
 
   return (
-    <div className="w-full h-28 sm:h-32 rounded-xl bg-gradient-to-b from-white via-slate-50 to-slate-100 p-3 sm:p-4 flex items-center justify-center shadow-md border border-slate-200 relative overflow-hidden group-hover:border-emerald-500 transition-all">
-      <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-600 via-white to-red-600 shadow-sm" />
-      <div className="absolute top-2 left-3 bg-red-700 text-white font-extrabold font-mono text-[9px] px-2 py-0.5 rounded shadow">
-        {entityBadge}
+    <div className="w-full h-24 sm:h-28 rounded-xl bg-slate-50 dark:bg-slate-900/80 p-3.5 flex items-center gap-3.5 border border-slate-200 dark:border-slate-800 relative overflow-hidden">
+      <div className="w-12 h-12 shrink-0 rounded-xl bg-white border border-slate-200 p-1.5 flex items-center justify-center">
+        <img
+          src="/logos/escudo-nacional-peru.svg"
+          alt="Escudo Nacional del Perú"
+          className="w-full h-full object-contain"
+        />
       </div>
-      
-      <div className="flex items-center gap-3 max-w-full px-1 mt-1.5">
-        {/* Escudo Nacional del Perú Oficial en Alta Definición */}
-        <div className="w-12 h-12 sm:w-14 sm:h-14 shrink-0 rounded-xl bg-white border border-slate-200/90 p-1 shadow-sm flex items-center justify-center">
-          <img
-            src="/logos/escudo-nacional-peru.svg"
-            alt="Escudo Nacional del Perú"
-            className="w-full h-full object-contain drop-shadow"
-          />
-        </div>
 
-        <div className="min-w-0">
-          <span className="text-xs font-black font-display text-slate-900 block leading-snug uppercase line-clamp-2 tracking-tight">
-            {entityName}
-          </span>
-          <div className="flex items-center gap-1.5 mt-1">
-            <span className="inline-block w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
-            <span className="text-[9.5px] font-mono font-bold text-emerald-800 uppercase tracking-tight block">
-              CONVOCATORIA OFICIAL VERIFICADA
-            </span>
-          </div>
-        </div>
+      <div className="min-w-0">
+        <span className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 block">
+          {entityBadge}
+        </span>
+        <span className="text-xs sm:text-sm font-bold font-display text-slate-900 dark:text-white block leading-snug line-clamp-2 mt-0.5">
+          {entityName}
+        </span>
       </div>
     </div>
   );

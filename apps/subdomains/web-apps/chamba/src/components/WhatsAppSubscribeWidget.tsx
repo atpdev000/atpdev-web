@@ -121,19 +121,15 @@ export default function WhatsAppSubscribeWidget({
   };
 
   return (
-    <div className="my-8 p-6 sm:p-7 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
-      <div className="max-w-5xl mx-auto space-y-5">
+    <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/8">
+      <div className="space-y-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1.5 text-center md:text-left">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 text-xs font-semibold border border-emerald-200 dark:border-emerald-800">
-              <BellRing size={13} className="text-emerald-600 dark:text-emerald-400" />
-              <span>Alertas Inteligentes Gratuitas</span>
-            </div>
-            <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-              Recibe Convocatorias Nuevas según tu Carrera y Región
+          <div className="space-y-1.5">
+            <h3 className="text-xl sm:text-2xl font-extrabold font-display tracking-tight text-slate-900 dark:text-white">
+              Alertas gratuitas según tu carrera y región
             </h3>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-xl text-pretty">
-              Filtra por tu especialidad y región. Te avisamos convocatorias vigentes del Estado (CAS, 728, 276) con enlaces a bases oficiales.
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-xl leading-relaxed">
+              Filtra por especialidad y departamento. Recibe convocatorias vigentes del Estado (CAS, 728, 276) con acceso directo a sus bases oficiales.
             </p>
           </div>
 

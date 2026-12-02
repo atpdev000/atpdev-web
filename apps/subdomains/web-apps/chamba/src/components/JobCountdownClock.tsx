@@ -4,8 +4,8 @@ import { useState, useEffect } from "react";
 import { Clock, AlertTriangle, Flame, CheckCircle2 } from "lucide-react";
 
 interface JobCountdownClockProps {
-  endDate: string; // Formato YYYY-MM-DD
-  status?: string; // 'Vigente' | 'Finalizado' | 'Pendiente' | 'Concluida'
+  endDate: string;
+  status?: string;
   size?: "sm" | "md" | "lg";
 }
 
@@ -14,7 +14,6 @@ export function JobCountdownClock({
   status,
   size = "md",
 }: JobCountdownClockProps) {
-  // Parse target date assuming Peru end of day (23:59:59)
   const calculateRemaining = () => {
     if (!endDate) {
       return { totalMs: 0, days: 0, hours: 0, minutes: 0, isExpired: true };
@@ -47,9 +46,7 @@ export function JobCountdownClock({
       return { totalMs: 0, days: 0, hours: 0, minutes: 0, isExpired: true };
     }
 
-    const now = Date.now();
-    const diff = target - now;
-
+    const diff = target - Date.now();
     if (diff <= 0) {
       return { totalMs: 0, days: 0, hours: 0, minutes: 0, isExpired: true };
     }
@@ -57,7 +54,6 @@ export function JobCountdownClock({
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
     const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-
     return { totalMs: diff, days, hours, minutes, isExpired: false };
   };
 
@@ -68,11 +64,8 @@ export function JobCountdownClock({
     setMounted(true);
     let isMounted = true;
     const timer = setInterval(() => {
-      if (isMounted) {
-        setTimeLeft(calculateRemaining());
-      }
-    }, 60000); // Actualiza cada minuto
-
+      if (isMounted) setTimeLeft(calculateRemaining());
+    }, 60000);
     return () => {
       isMounted = false;
       clearInterval(timer);
@@ -80,18 +73,17 @@ export function JobCountdownClock({
   }, [endDate]);
 
   const { days, hours, minutes, isExpired } = timeLeft;
-  const isConcluded = isExpired || status === 'Finalizado' || status === 'Concluida';
+  const isConcluded = isExpired || status === "Finalizado" || status === "Concluida";
 
-  // Fallback estático idéntico entre SSR y primera fase de hidratación del cliente (Cero hydration mismatch)
   if (!mounted) {
     if (size === "sm") {
       return (
         <div
           suppressHydrationWarning
-          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono text-[11px] font-bold bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+          className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono-num text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300"
           title={`Fecha de cierre: ${endDate}`}
         >
-          <Clock size={13} className="text-emerald-400" />
+          <Clock size={12} className="text-emerald-600 dark:text-emerald-400" />
           <span suppressHydrationWarning>{endDate || "Vigente"}</span>
         </div>
       );
@@ -101,15 +93,11 @@ export function JobCountdownClock({
       return (
         <div
           suppressHydrationWarning
-          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border font-mono text-xs bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+          className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border font-mono-num text-xs bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300"
           title={`Cierre de postulaciones: ${endDate}`}
         >
-          <Clock size={14} className="text-emerald-400" />
-          <div className="flex items-center gap-1.5" suppressHydrationWarning>
-            <span className="font-extrabold">Cierre</span>
-            <span className="opacity-40">•</span>
-            <span suppressHydrationWarning>{endDate}</span>
-          </div>
+          <Clock size={14} className="text-emerald-600 dark:text-emerald-400" />
+          <span suppressHydrationWarning>Cierre: {endDate}</span>
         </div>
       );
     }
@@ -117,106 +105,101 @@ export function JobCountdownClock({
     return (
       <div
         suppressHydrationWarning
-        className="p-5 rounded-2xl border bg-emerald-500/10 border-emerald-500/30 space-y-3 relative overflow-hidden"
+        className="p-4 sm:p-5 rounded-xl border bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800/60 flex items-center justify-between gap-3"
       >
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <div className="p-2 rounded-xl bg-white/5">
-              <Clock size={20} className="text-emerald-400" />
-            </div>
-            <div>
-              <h4 className="font-display font-black text-sm uppercase tracking-wider text-emerald-400">
-                Convocatoria Vigente
-              </h4>
-              <p className="text-xs text-slate-400">Tiempo suficiente para postular</p>
-            </div>
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-lg bg-white dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800">
+            <Clock size={18} className="text-emerald-700 dark:text-emerald-400" />
           </div>
-          <div className="text-right font-mono text-xs text-slate-400">
-            <span className="block text-[10px] uppercase text-slate-500">Cierre Oficial</span>
-            <span className="font-bold text-slate-200">{endDate}</span>
+          <div>
+            <p className="font-display font-bold text-sm text-emerald-900 dark:text-emerald-200">
+              Convocatoria vigente
+            </p>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Plazo abierto para postulación
+            </p>
           </div>
+        </div>
+        <div className="text-right font-mono-num text-xs">
+          <span className="block text-[11px] text-slate-500 dark:text-slate-400">Cierre oficial</span>
+          <span className="font-bold text-slate-900 dark:text-white">{endDate}</span>
         </div>
       </div>
     );
   }
 
-  // Semáforo de color y estado según requerimiento:
-  // 1. Azul: Si ya venció
-  // 2. Rojo: Si está por vencer (<= 1 día / hoy)
-  // 3. Naranja: Si faltan menos de 4 días (2 a 3 días)
-  // 4. Verde: Si faltan 4 o más días (tiempo holgado)
   let theme = {
-    badgeBg: "bg-emerald-500/10",
-    badgeBorder: "border-emerald-500/30",
-    badgeText: "text-emerald-400",
-    iconColor: "text-emerald-400",
-    label: "Vigente",
-    subtext: "Tiempo suficiente para postular",
+    badgeBg: "bg-emerald-50 dark:bg-emerald-950/40",
+    badgeBorder: "border-emerald-200 dark:border-emerald-800/60",
+    badgeText: "text-emerald-800 dark:text-emerald-300",
+    iconColor: "text-emerald-600 dark:text-emerald-400",
+    cellBg: "bg-white dark:bg-slate-900/80 border-emerald-200/80 dark:border-emerald-800/50",
+    label: "Convocatoria vigente",
+    subtext: "Tiempo disponible para preparar y enviar tu expediente",
     icon: Clock,
-    isPulsing: false,
+    isUrgent: false,
   };
 
   if (isConcluded) {
     theme = {
-      badgeBg: "bg-blue-950/40",
-      badgeBorder: "border-blue-500/30",
-      badgeText: "text-blue-300",
-      iconColor: "text-blue-400",
-      label: "Proceso Concluido",
-      subtext: "Convocatoria finalizada oficialmente",
+      badgeBg: "bg-slate-100 dark:bg-slate-800/70",
+      badgeBorder: "border-slate-200 dark:border-slate-700",
+      badgeText: "text-slate-700 dark:text-slate-300",
+      iconColor: "text-slate-500 dark:text-slate-400",
+      cellBg: "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700",
+      label: "Proceso concluido",
+      subtext: "El plazo oficial de postulación ha finalizado",
       icon: CheckCircle2,
-      isPulsing: false,
+      isUrgent: false,
     };
   } else if (days === 0) {
     theme = {
-      badgeBg: "bg-rose-500/20",
-      badgeBorder: "border-rose-500/50",
-      badgeText: "text-rose-300",
-      iconColor: "text-rose-400",
-      label: "¡Cierra Hoy!",
-      subtext: "Últimas horas para enviar documentos",
+      badgeBg: "bg-rose-50 dark:bg-rose-950/40",
+      badgeBorder: "border-rose-200 dark:border-rose-800/60",
+      badgeText: "text-rose-800 dark:text-rose-300",
+      iconColor: "text-rose-600 dark:text-rose-400",
+      cellBg: "bg-white dark:bg-slate-900/80 border-rose-200 dark:border-rose-800/60",
+      label: "Cierra hoy",
+      subtext: "Últimas horas para remitir tus documentos",
       icon: Flame,
-      isPulsing: true,
+      isUrgent: true,
     };
   } else if (days === 1) {
     theme = {
-      badgeBg: "bg-rose-500/15",
-      badgeBorder: "border-rose-500/40",
-      badgeText: "text-rose-300",
-      iconColor: "text-rose-400",
-      label: "Vence Mañana",
-      subtext: "Etapa final de registro",
+      badgeBg: "bg-rose-50 dark:bg-rose-950/40",
+      badgeBorder: "border-rose-200 dark:border-rose-800/60",
+      badgeText: "text-rose-800 dark:text-rose-300",
+      iconColor: "text-rose-600 dark:text-rose-400",
+      cellBg: "bg-white dark:bg-slate-900/80 border-rose-200 dark:border-rose-800/60",
+      label: "Vence mañana",
+      subtext: "Etapa final de recepción de postulaciones",
       icon: Flame,
-      isPulsing: true,
+      isUrgent: true,
     };
   } else if (days < 4) {
     theme = {
-      badgeBg: "bg-amber-500/15",
-      badgeBorder: "border-amber-500/40",
-      badgeText: "text-amber-300",
-      iconColor: "text-amber-400",
-      label: "Por Vencer",
-      subtext: "Últimos días para postular",
+      badgeBg: "bg-amber-50 dark:bg-amber-950/40",
+      badgeBorder: "border-amber-200 dark:border-amber-800/60",
+      badgeText: "text-amber-900 dark:text-amber-300",
+      iconColor: "text-amber-600 dark:text-amber-400",
+      cellBg: "bg-white dark:bg-slate-900/80 border-amber-200 dark:border-amber-800/60",
+      label: "Por vencer",
+      subtext: "Últimos días para postular antes del cierre",
       icon: AlertTriangle,
-      isPulsing: false,
+      isUrgent: false,
     };
   }
 
   const IconComponent = theme.icon;
 
-  // Tamaño Pequeño (Badge compacto para tarjetas o filas)
   if (size === "sm") {
     return (
       <div
         suppressHydrationWarning
-        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono text-[11px] font-bold ${
-          theme.badgeBg
-        } ${theme.badgeBorder} ${theme.badgeText} ${
-          theme.isPulsing ? "animate-pulse" : ""
-        }`}
+        className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border font-mono-num text-[11px] font-semibold ${theme.badgeBg} ${theme.badgeBorder} ${theme.badgeText}`}
         title={`Fecha de cierre: ${endDate}`}
       >
-        <IconComponent size={13} className={theme.iconColor} />
+        <IconComponent size={12} className={theme.iconColor} />
         <span suppressHydrationWarning>
           {isConcluded
             ? "Concluida"
@@ -228,96 +211,75 @@ export function JobCountdownClock({
     );
   }
 
-  // Tamaño Mediano (Para JobCard o widgets intermedios)
   if (size === "md") {
     return (
       <div
         suppressHydrationWarning
-        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border font-mono text-xs ${
-          theme.badgeBg
-        } ${theme.badgeBorder} ${theme.badgeText} ${
-          theme.isPulsing ? "animate-pulse" : ""
-        }`}
+        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border font-mono-num text-xs font-semibold ${theme.badgeBg} ${theme.badgeBorder} ${theme.badgeText}`}
         title={`Cierre de postulaciones: ${endDate}`}
       >
         <IconComponent size={14} className={theme.iconColor} />
-        <div className="flex items-center gap-1.5" suppressHydrationWarning>
-          <span className="font-extrabold">{theme.label}</span>
-          <span className="opacity-40">•</span>
-          {isConcluded ? (
-            <span suppressHydrationWarning>Convocatoria finalizada</span>
-          ) : days === 0 ? (
-            <span className="font-extrabold" suppressHydrationWarning>{hours}h {minutes}m restantes</span>
-          ) : (
-            <span suppressHydrationWarning>{days} {days === 1 ? "día" : "días"} restantes</span>
-          )}
-        </div>
+        <span suppressHydrationWarning>
+          {isConcluded
+            ? "Finalizada"
+            : days === 0
+            ? `${theme.label} (${hours}h ${minutes}m)`
+            : `${days} ${days === 1 ? "día" : "días"} restantes`}
+        </span>
       </div>
     );
   }
 
-  // Tamaño Grande (Destacado en la vista de detalle /empleos/[slug])
   return (
     <div
       suppressHydrationWarning
-      className={`p-5 rounded-2xl border ${theme.badgeBg} ${
-        theme.badgeBorder
-      } space-y-3 relative overflow-hidden ${
-        theme.isPulsing ? "shadow-[0_0_20px_rgba(244,63,94,0.15)]" : ""
-      }`}
+      className={`p-4 sm:p-5 rounded-xl border ${theme.badgeBg} ${theme.badgeBorder} space-y-3.5`}
     >
-      <div className="flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <div
-            className={`p-2 rounded-xl ${
-              theme.isPulsing ? "bg-rose-500/20 text-rose-300" : "bg-white/5"
-            }`}
-          >
-            <IconComponent size={20} className={theme.iconColor} />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <div className={`p-2 rounded-lg border ${theme.cellBg}`}>
+            <IconComponent size={18} className={theme.iconColor} />
           </div>
           <div>
-            <h4
-              className={`font-display font-black text-sm uppercase tracking-wider ${theme.badgeText}`}
-            >
+            <p className={`font-display font-bold text-sm ${theme.badgeText}`}>
               {theme.label}
-            </h4>
-            <p className="text-xs text-slate-400">{theme.subtext}</p>
+            </p>
+            <p className="text-xs text-slate-600 dark:text-slate-400">{theme.subtext}</p>
           </div>
         </div>
 
-        <div className="text-right font-mono text-xs text-slate-400">
-          <span className="block text-[10px] uppercase text-slate-500">Cierre Oficial</span>
-          <span className="font-bold text-slate-200">{endDate}</span>
+        <div className="text-left sm:text-right font-mono-num text-xs">
+          <span className="block text-[11px] text-slate-500 dark:text-slate-400">Cierre oficial</span>
+          <span className="font-bold text-slate-900 dark:text-white">{endDate}</span>
         </div>
       </div>
 
-      {/* Reloj con dígitos segmentados estilo panel tech */}
       {!isConcluded ? (
-        <div className="grid grid-cols-3 gap-2 pt-1 font-mono" suppressHydrationWarning>
-          <div className="bg-black/30 border border-white/5 rounded-xl p-2.5 text-center" suppressHydrationWarning>
-            <span className={`block text-2xl font-black ${theme.badgeText}`} suppressHydrationWarning>
+        <div className="grid grid-cols-3 gap-2.5 font-mono-num" suppressHydrationWarning>
+          <div className={`rounded-xl border p-2.5 text-center ${theme.cellBg}`} suppressHydrationWarning>
+            <span className={`block text-xl sm:text-2xl font-extrabold ${theme.badgeText}`} suppressHydrationWarning>
               {String(days).padStart(2, "0")}
             </span>
-            <span className="text-[10px] text-slate-400 uppercase font-semibold">Días</span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Días</span>
           </div>
 
-          <div className="bg-black/30 border border-white/5 rounded-xl p-2.5 text-center" suppressHydrationWarning>
-            <span className={`block text-2xl font-black ${theme.badgeText}`} suppressHydrationWarning>
+          <div className={`rounded-xl border p-2.5 text-center ${theme.cellBg}`} suppressHydrationWarning>
+            <span className={`block text-xl sm:text-2xl font-extrabold ${theme.badgeText}`} suppressHydrationWarning>
               {String(hours).padStart(2, "0")}
             </span>
-            <span className="text-[10px] text-slate-400 uppercase font-semibold">Horas</span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Horas</span>
           </div>
 
-          <div className="bg-black/30 border border-white/5 rounded-xl p-2.5 text-center" suppressHydrationWarning>
-            <span className={`block text-2xl font-black ${theme.badgeText}`} suppressHydrationWarning>
+          <div className={`rounded-xl border p-2.5 text-center ${theme.cellBg}`} suppressHydrationWarning>
+            <span className={`block text-xl sm:text-2xl font-extrabold ${theme.badgeText}`} suppressHydrationWarning>
               {String(minutes).padStart(2, "0")}
             </span>
-            <span className="text-[10px] text-slate-400 uppercase font-semibold">Minutos</span>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Minutos</span>
           </div>
         </div>
       ) : (
-        <div className="bg-blue-900/20 border border-blue-500/20 rounded-xl p-3 text-center text-xs font-mono text-blue-300">
-          Esta convocatoria ha concluido su período de recepción de expedientes y postulaciones.
+        <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900/70 p-3 text-center text-xs text-slate-600 dark:text-slate-300">
+          Esta convocatoria ha concluido su período oficial de recepción de postulaciones.
         </div>
       )}
     </div>
