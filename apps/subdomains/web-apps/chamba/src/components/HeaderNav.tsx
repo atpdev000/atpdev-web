@@ -6,10 +6,11 @@ import { usePathname } from 'next/navigation';
 import {
   Briefcase, Search, BookOpen, ChevronDown, Calculator,
   Scale, UserCheck, FileSpreadsheet, Building2, FileText,
-  ShieldCheck, PlusCircle, Layers, FileCheck2, Compass, ArrowRight
+  ShieldCheck, PlusCircle, Layers, FileCheck2, Compass, ArrowRight, Bookmark
 } from 'lucide-react';
 import { ChambaThemeToggle } from './ChambaThemeToggle';
 import { MobileNavMenu } from './MobileNavMenu';
+import { getSavedJobs, SAVED_JOBS_EVENT } from '@/lib/savedJobs';
 
 const HERRAMIENTAS = [
   {
@@ -137,7 +138,19 @@ const HERRAMIENTAS = [
 export function HeaderNav() {
   const pathname = usePathname();
   const [toolsOpen, setToolsOpen] = useState(false);
+  const [savedCount, setSavedCount] = useState(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const syncSaved = () => setSavedCount(getSavedJobs().length);
+    syncSaved();
+    window.addEventListener(SAVED_JOBS_EVENT, syncSaved);
+    window.addEventListener('storage', syncSaved);
+    return () => {
+      window.removeEventListener(SAVED_JOBS_EVENT, syncSaved);
+      window.removeEventListener('storage', syncSaved);
+    };
+  }, []);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -320,6 +333,25 @@ export function HeaderNav() {
         {/* Actions Hub */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <ChambaThemeToggle />
+
+          {/* Mis Postulaciones / Favoritos */}
+          <Link
+            href="/mis-postulaciones"
+            title="Mis Postulaciones y Checklist CAS"
+            className={`relative flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl border text-xs font-semibold transition-colors shadow-xs cursor-pointer whitespace-nowrap shrink-0 ${
+              pathname === '/mis-postulaciones'
+                ? 'bg-amber-50 dark:bg-amber-500/15 border-amber-300 dark:border-amber-500/40 text-amber-800 dark:text-amber-300'
+                : 'bg-slate-100 hover:bg-amber-50 dark:bg-slate-800 dark:hover:bg-amber-950/30 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200'
+            }`}
+          >
+            <Bookmark size={14} className="text-amber-600 dark:text-amber-400 shrink-0" />
+            <span className="hidden md:inline">Mis Postulaciones</span>
+            {savedCount > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-white text-[10px] font-mono font-bold leading-none">
+                {savedCount}
+              </span>
+            )}
+          </Link>
 
           {/* Publicar Convocatoria */}
           <Link

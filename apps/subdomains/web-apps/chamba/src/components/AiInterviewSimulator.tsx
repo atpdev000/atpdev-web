@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { UserCheck, Loader2, CheckCircle2, AlertTriangle, XCircle, Building2, RotateCcw, ArrowRight } from 'lucide-react';
 
 interface QuestionTemplate {
@@ -49,8 +49,28 @@ const TEMPLATES: QuestionTemplate[] = [
 
 export function AiInterviewSimulator() {
   const [selectedEntity, setSelectedEntity] = useState<string>('SUNAT');
+  const [contextJob, setContextJob] = useState<{ puesto: string; entidad: string } | null>(null);
   const [userAnswer, setUserAnswer] = useState<string>('');
   const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const puesto = (params.get('puesto') || '').trim();
+    const entidad = (params.get('entidad') || '').trim();
+    if (!puesto && !entidad) return;
+    setContextJob({ puesto, entidad });
+    const combined = `${entidad} ${puesto}`.toLowerCase();
+    if (/salud|hospital|essalud|minsa|diresa|enferm|medic|red de salud/.test(combined)) {
+      setSelectedEntity('EsSalud');
+    } else if (/judicial|fiscal|derecho|abogad|legal|procurad|justicia|tribunal/.test(combined)) {
+      setSelectedEntity('Poder Judicial');
+    } else if (/educac|minedu|ugel|docent|universidad|pronied|administr|contab|presupuest/.test(combined)) {
+      setSelectedEntity('MINEDU');
+    } else if (/sunat|sistem|informatic|software|tecnolog|tribut|redes|datos/.test(combined)) {
+      setSelectedEntity('SUNAT');
+    }
+  }, []);
   const [evaluation, setEvaluation] = useState<{
     score: number;
     positives: string[];
@@ -205,6 +225,22 @@ export function AiInterviewSimulator() {
       
       {/* Header and Entity Selector Tabs */}
       <div className="space-y-4 border-b border-slate-200 dark:border-slate-800 pb-6">
+        {contextJob && (
+          <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div className="space-y-0.5">
+              <span className="font-mono uppercase text-[10px] font-bold text-emerald-700 dark:text-emerald-400">
+                Entrenamiento Contextual Activado
+              </span>
+              <p className="font-bold text-slate-900 dark:text-white">
+                {contextJob.puesto || 'Convocatoria Seleccionada'}
+                {contextJob.entidad ? ` — ${contextJob.entidad}` : ''}
+              </p>
+            </div>
+            <span className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-mono text-[10px] font-bold shrink-0">
+              Rúbrica sugerida: {selectedEntity}
+            </span>
+          </div>
+        )}
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-mono font-semibold border border-slate-200 dark:border-slate-700 mb-2.5">
             <UserCheck size={15} className="text-emerald-600 dark:text-emerald-400" />

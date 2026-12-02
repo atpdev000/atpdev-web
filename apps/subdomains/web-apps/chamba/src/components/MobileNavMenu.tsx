@@ -3,15 +3,25 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { Menu, X, Search, Award, Calculator, FileText, HelpCircle, ShieldCheck, PlusCircle, Briefcase, UserCheck, FileSpreadsheet, Scale, Lock, FileCheck2, Mail, Building2, BookOpen } from 'lucide-react';
+import { Menu, X, Search, Award, Calculator, FileText, HelpCircle, ShieldCheck, PlusCircle, Briefcase, UserCheck, FileSpreadsheet, Scale, Lock, FileCheck2, Mail, Building2, BookOpen, Bookmark } from 'lucide-react';
 import { ChambaThemeToggle } from './ChambaThemeToggle';
+import { getSavedJobs, SAVED_JOBS_EVENT } from '@/lib/savedJobs';
 
 export function MobileNavMenu() {
   const [isOpen, setIsOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [savedCount, setSavedCount] = useState(0);
 
   useEffect(() => {
     setMounted(true);
+    const syncSaved = () => setSavedCount(getSavedJobs().length);
+    syncSaved();
+    window.addEventListener(SAVED_JOBS_EVENT, syncSaved);
+    window.addEventListener('storage', syncSaved);
+    return () => {
+      window.removeEventListener(SAVED_JOBS_EVENT, syncSaved);
+      window.removeEventListener('storage', syncSaved);
+    };
   }, []);
 
   useEffect(() => {
@@ -70,6 +80,24 @@ export function MobileNavMenu() {
                 <Search size={18} />
               </div>
               <span className="font-semibold">Buscar Convocatorias</span>
+            </Link>
+
+            <Link
+              href="/mis-postulaciones"
+              onClick={() => setIsOpen(false)}
+              className="drawer-nav-item flex items-center justify-between gap-3 p-2.5 rounded-2xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/25 hover:border-amber-300 dark:hover:border-amber-500/40 text-amber-900 dark:text-amber-200 transition-colors"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/25 flex items-center justify-center shrink-0">
+                  <Bookmark size={18} />
+                </div>
+                <span className="font-bold">Mis Postulaciones</span>
+              </div>
+              {savedCount > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-amber-500 text-white text-xs font-bold">
+                  {savedCount}
+                </span>
+              )}
             </Link>
 
             <Link

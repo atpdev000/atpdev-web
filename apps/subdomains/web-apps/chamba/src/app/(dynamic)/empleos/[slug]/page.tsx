@@ -3,9 +3,10 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { 
   ShieldCheck, MapPin, ExternalLink, Clock, FileText, CheckCircle2, 
-  ChevronRight
+  ChevronRight, FileCheck2, UserCheck
 } from "lucide-react";
 import { CvMatcherTool } from "@/components/CvMatcherTool";
+import { SaveJobButton } from "@/components/SaveJobButton";
 import { EntityLogo } from "@/components/EntityLogo";
 import { JobCard } from "@/components/JobCard";
 import { AdBannerSlot } from "@/components/AdBannerSlot";
@@ -617,6 +618,40 @@ export default async function JobDetailPage({
             </div>
 
             <div className="flex flex-wrap items-center gap-2.5">
+              {/* Guardar en Mis Postulaciones */}
+              <SaveJobButton
+                job={{
+                  slug: job.slug,
+                  title: job.title,
+                  entity_name: job.entity_name,
+                  entity_logo: job.entity_logo,
+                  region: job.region,
+                  sector_type: job.sector_type,
+                  salary_text: job.salary_text,
+                  end_date: job.end_date,
+                  apply_url: cleanApplyUrl,
+                  bases_pdf_url: cleanBasesUrl || `/api/bases-doc/${encodeURIComponent(job.slug)}`,
+                }}
+              />
+
+              {/* Evaluar CV directo para esta plaza */}
+              <a
+                href="#evaluar-cv-plaza"
+                className="px-3.5 py-2.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 dark:bg-cyan-950/40 dark:hover:bg-cyan-900/50 text-cyan-800 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800 font-bold text-xs sm:text-sm transition-colors flex items-center gap-1.5 shadow-xs"
+              >
+                <FileCheck2 size={15} />
+                <span>Evaluar mi CV</span>
+              </a>
+
+              {/* Practicar Entrevista IA contextual */}
+              <Link
+                href={`/simulador-entrevista-ia?puesto=${encodeURIComponent(job.title)}&entidad=${encodeURIComponent(job.entity_name)}`}
+                className="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-bold text-xs sm:text-sm transition-colors flex items-center gap-1.5 shadow-xs"
+              >
+                <UserCheck size={15} />
+                <span>Entrevista IA</span>
+              </Link>
+
               {/* Botón de Bases Oficiales en PDF 100% garantizado en todas las convocatorias */}
               <a
                 href={
@@ -985,7 +1020,12 @@ export default async function JobDetailPage({
             </div>
 
             {/* AI CV Matcher Tool */}
-            <CvMatcherTool requirements={job.requirements} />
+            <CvMatcherTool
+              requirements={job.requirements}
+              jobTitle={job.title}
+              entityName={job.entity_name}
+              educationLevel={job.education_level}
+            />
           </div>
 
           {/* Sidebar Area */}

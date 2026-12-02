@@ -3,6 +3,7 @@ import { JobPosting, isCompetitorUrl, cleanEntityDisplayName, decodeHtmlEntities
 import { MapPin, Users, GraduationCap, ArrowRight, FileText } from "lucide-react";
 import { EntityLogo } from "@/components/EntityLogo";
 import { JobCountdownClock } from "@/components/JobCountdownClock";
+import { SaveJobButton } from "@/components/SaveJobButton";
 
 interface JobCardProps {
   job: JobPosting;
@@ -117,7 +118,22 @@ export function JobCard({ job }: JobCardProps) {
         <JobCountdownClock endDate={job.end_date} status={job.status} size="sm" />
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <SaveJobButton
+            variant="icon"
+            job={{
+              slug: job.slug,
+              title: cleanTitle,
+              entity_name: cleanEntity,
+              entity_logo: job.entity_logo,
+              region: job.region,
+              sector_type: job.sector_type,
+              salary_text: job.salary_text,
+              end_date: job.end_date,
+              apply_url: job.apply_url,
+              bases_pdf_url: basesHref,
+            }}
+          />
           <a
             href={basesHref}
             target="_blank"
