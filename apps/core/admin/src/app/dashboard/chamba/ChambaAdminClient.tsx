@@ -402,7 +402,7 @@ export default function ChambaAdminClient({ initialJobs, initialConfig }: Chamba
   const [isEditingSaving, setIsEditingSaving] = useState(false);
   const [isResolvingRealBases, setIsResolvingRealBases] = useState(false);
   const [realBasesStatusMsg, setRealBasesStatusMsg] = useState<string | null>(null);
-  const [manualIndexUrl, setManualIndexUrl] = useState('https://empleos.atpdev.dev/empleos');
+  const [manualIndexUrl, setManualIndexUrl] = useState('https://chamba.atpdev.dev/empleos');
   const [isPingingIndex, setIsPingingIndex] = useState(false);
   const [indexPingResult, setIndexPingResult] = useState<string | null>(null);
 
@@ -785,7 +785,7 @@ export default function ChambaAdminClient({ initialJobs, initialConfig }: Chamba
         <div className="space-y-1">
           <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-mono font-bold border border-emerald-500/20">
             <ShieldCheck size={13} />
-            <span>CHAMBA PRO CMS — EMPLEOS.ATPDEV.DEV</span>
+            <span>CHAMBA PRO CMS — CHAMBA.ATPDEV.DEV</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white flex items-center gap-3">
             Gestión de Convocatorias & Empleos Perú
@@ -797,7 +797,7 @@ export default function ChambaAdminClient({ initialJobs, initialConfig }: Chamba
 
         <div className="flex items-center gap-2 shrink-0">
           <a
-            href="https://empleos.atpdev.dev"
+            href="https://chamba.atpdev.dev"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 hover:text-white font-medium text-xs border border-white/10 transition-colors"
@@ -2880,7 +2880,7 @@ export default function ChambaAdminClient({ initialJobs, initialConfig }: Chamba
                 <CheckCircle2 size={16} /> Vista Previa Dinámica de /ads.txt
               </span>
               <p className="text-xs text-slate-300 leading-relaxed">
-                El endpoint <a href="https://empleos.atpdev.dev/ads.txt" target="_blank" rel="noopener noreferrer" className="text-emerald-400 bg-slate-900 px-1.5 py-0.5 rounded underline">empleos.atpdev.dev/ads.txt</a> sirve automáticamente tu Publisher ID real:
+                El endpoint <a href="https://chamba.atpdev.dev/ads.txt" target="_blank" rel="noopener noreferrer" className="text-emerald-400 bg-slate-900 px-1.5 py-0.5 rounded underline">chamba.atpdev.dev/ads.txt</a> sirve automáticamente tu Publisher ID real:
               </p>
               <div className="p-3 rounded-lg bg-slate-900 font-mono text-[11px] text-emerald-300 border border-slate-800">
                 google.com, {(siteConfig.monetization?.adsense_client_id || 'pub-5414009811868137').trim().replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0
@@ -2895,10 +2895,10 @@ export default function ChambaAdminClient({ initialJobs, initialConfig }: Chamba
                 Rutas listas para enviar en Google Search Console (con protección anti-Soft 404, Consent Mode v2 y notificación automática IndexNow al aprobar convocatorias):
               </p>
               <div className="flex flex-wrap gap-2 pt-1 font-mono text-[11px]">
-                <a href="https://empleos.atpdev.dev/sitemap.xml" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-cyan-400 hover:border-cyan-500/50">/sitemap.xml</a>
-                <a href="https://empleos.atpdev.dev/rss.xml" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-cyan-400 hover:border-cyan-500/50">/rss.xml</a>
-                <a href="https://empleos.atpdev.dev/robots.txt" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-cyan-400 hover:border-cyan-500/50">/robots.txt</a>
-                <a href="https://empleos.atpdev.dev/llms.txt" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-cyan-400 hover:border-cyan-500/50">/llms.txt</a>
+                <a href="https://chamba.atpdev.dev/sitemap.xml" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-cyan-400 hover:border-cyan-500/50">/sitemap.xml</a>
+                <a href="https://chamba.atpdev.dev/rss.xml" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-cyan-400 hover:border-cyan-500/50">/rss.xml</a>
+                <a href="https://chamba.atpdev.dev/robots.txt" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-cyan-400 hover:border-cyan-500/50">/robots.txt</a>
+                <a href="https://chamba.atpdev.dev/llms.txt" target="_blank" rel="noopener noreferrer" className="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-cyan-400 hover:border-cyan-500/50">/llms.txt</a>
               </div>
             </div>
           </div>
@@ -2996,7 +2996,7 @@ export default function ChambaAdminClient({ initialJobs, initialConfig }: Chamba
                   type="text"
                   value={manualIndexUrl}
                   onChange={(e) => setManualIndexUrl(e.target.value)}
-                  placeholder="https://empleos.atpdev.dev/empleos/..."
+                  placeholder="https://chamba.atpdev.dev/empleos/..."
                   className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white font-mono focus:outline-none focus:border-emerald-500"
                 />
                 <button
@@ -3667,7 +3667,7 @@ export default function ChambaAdminClient({ initialJobs, initialConfig }: Chamba
                 </div>
                 <div>
                   <h2 className="text-xs font-bold text-white uppercase tracking-widest">Theme Studio Pro</h2>
-                  <p className="text-[10px] text-slate-400 font-mono">Subdominio: empleos.atpdev.dev (:3005)</p>
+                  <p className="text-[10px] text-slate-400 font-mono">Subdominio: chamba.atpdev.dev (:3003)</p>
                 </div>
               </div>
               <button 
@@ -4057,7 +4057,7 @@ export default function ChambaAdminClient({ initialJobs, initialConfig }: Chamba
             <div className="p-3 border-b border-slate-800 bg-slate-950/80 flex items-center justify-between">
               <div className="flex items-center gap-2 text-white text-xs font-bold font-mono">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Live Preview: <strong className="text-purple-400">empleos.atpdev.dev (:3005)</strong></span>
+                <span>Live Preview: <strong className="text-purple-400">chamba.atpdev.dev (:3003)</strong></span>
               </div>
               <div className="flex items-center gap-3">
                 <div className="flex items-center p-0.5 rounded-xl bg-slate-900 border border-slate-800">

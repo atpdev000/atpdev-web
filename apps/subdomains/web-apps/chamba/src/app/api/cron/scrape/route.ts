@@ -4,39 +4,72 @@ import { runFullJobScraper } from '@atpdev/database';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
+function isLoopbackDirectRequest(request: Request): boolean {
+  if (request.headers.get('x-forwarded-proto') || request.headers.get('x-forwarded-host')) {
+    return false;
+  }
+  const host = (request.headers.get('host') || '').toLowerCase();
+  const isLocalHost =
+    host.startsWith('127.0.0.1:') ||
+    host === '127.0.0.1' ||
+    host.startsWith('localhost:') ||
+    host === 'localhost';
+  if (!isLocalHost) return false;
+
+  const xff = (request.headers.get('x-forwarded-for') || '').trim();
+  if (!xff) return true;
+  return xff
+    .split(',')
+    .map((ip) => ip.trim())
+    .every((ip) => ip === '127.0.0.1' || ip === '::1' || ip === '::ffff:127.0.0.1');
+}
+
 function isAuthorized(request: Request): boolean {
   const cronSecret = process.env.CRON_SECRET;
-  // If CRON_SECRET is set, enforce strict bearer token validation
-  if (cronSecret) {
-    const authHeader = request.headers.get('authorization');
-    return authHeader === `Bearer ${cronSecret}`;
+  const authHeader = request.headers.get('authorization');
+  if (cronSecret && authHeader === `Bearer ${cronSecret}`) {
+    return true;
   }
-  // If CRON_SECRET is not configured, allow only in local development
-  return process.env.NODE_ENV !== 'production';
+  if (isLoopbackDirectRequest(request)) {
+    return true;
+  }
+  return !cronSecret && process.env.NODE_ENV !== 'production';
+}
+
+async function handleScrape() {
+  console.log('⚡ API Cron: Ejecutando scraper de empleos y purga automática en vivo...');
+  const result = await runFullJobScraper({ forceRefresh: true });
+  return NextResponse.json({
+    success: result.success,
+    source: result.source,
+    engineUsed: result.engineUsed,
+    count: result.count,
+    activeCount: result.activeCount ?? result.count,
+    prunedCount: result.prunedCount ?? 0,
+    cdCount: result.cdCount ?? 0,
+    servirCount: result.servirCount ?? 0,
+    servirStatus: result.servirStatus ?? 'cached',
+    scrapedAt: result.scrapedAt,
+    error: result.error,
+  });
 }
 
 export async function GET(request: Request) {
   if (!isAuthorized(request)) {
     return NextResponse.json(
-      { error: 'Unauthorized. Valid Bearer CRON_SECRET required.' },
+      { error: 'Unauthorized. Valid Bearer CRON_SECRET or local loopback required.' },
       { status: 401 }
     );
   }
-
-  console.log('⚡ API Cron: Ejecutando scraper de empleos en vivo...');
-  const result = await runFullJobScraper();
-  return NextResponse.json(result);
+  return handleScrape();
 }
 
 export async function POST(request: Request) {
   if (!isAuthorized(request)) {
     return NextResponse.json(
-      { error: 'Unauthorized. Valid Bearer CRON_SECRET required.' },
+      { error: 'Unauthorized. Valid Bearer CRON_SECRET or local loopback required.' },
       { status: 401 }
     );
   }
-
-  console.log('⚡ API Cron POST: Ejecutando scraper de empleos en vivo...');
-  const result = await runFullJobScraper();
-  return NextResponse.json(result);
+  return handleScrape();
 }

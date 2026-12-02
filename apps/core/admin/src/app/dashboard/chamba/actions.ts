@@ -15,7 +15,7 @@ import {
 import { scrapeLiveConvocatoriasFeed } from '@atpdev/database/src/scraper';
 import { revalidatePath } from 'next/cache';
 
-const CHAMBA_SITE_URL = process.env.NEXT_PUBLIC_CHAMBA_SITE_URL || 'https://empleos.atpdev.dev';
+const CHAMBA_SITE_URL = process.env.NEXT_PUBLIC_CHAMBA_SITE_URL || 'https://chamba.atpdev.dev';
 const INDEXNOW_KEY = process.env.INDEXNOW_API_KEY || 'atpdevchambaindexnow2026key';
 
 function base64UrlEncode(input: string | Buffer): string {
@@ -340,17 +340,32 @@ export async function deleteJobAction(id: string): Promise<boolean> {
   }
 }
 
-export async function triggerLiveScraperAction(): Promise<{ count: number; error?: string }> {
+export async function triggerLiveScraperAction(): Promise<{
+  count: number;
+  activeCount?: number;
+  prunedCount?: number;
+  error?: string;
+}> {
   try {
     invalidateJobsCache();
-    const { scrapeConvocatoriasDeTrabajo } = await import('@atpdev/database/src/scraper');
-    const [liveJobs, cdJobs] = await Promise.all([
-      scrapeLiveConvocatoriasFeed().catch(() => []),
-      scrapeConvocatoriasDeTrabajo().catch(() => [])
-    ]);
-    const totalCount = (liveJobs?.length || 0) + (cdJobs?.length || 0);
+    const { runFullJobScraper } = await import('@atpdev/database/src/scraper');
+    const result = await runFullJobScraper({ forceRefresh: true });
+
+    // Notificar al proceso live de Chamba (:3003) por loopback para refrescar su caché en memoria
+    const cronSecret = process.env.CRON_SECRET || '';
+    fetch('http://127.0.0.1:3003/api/cron/scrape', {
+      method: 'POST',
+      headers: cronSecret ? { Authorization: `Bearer ${cronSecret}` } : undefined,
+      signal: AbortSignal.timeout(4000),
+    }).catch(() => null);
+
     revalidatePath('/dashboard/chamba');
-    return { count: totalCount };
+    return {
+      count: result.activeCount ?? result.count,
+      activeCount: result.activeCount ?? result.count,
+      prunedCount: result.prunedCount ?? 0,
+      ...(result.error ? { error: result.error } : {}),
+    };
   } catch (err: any) {
     return { count: 0, error: err?.message || 'Error al ejecutar scraper' };
   }

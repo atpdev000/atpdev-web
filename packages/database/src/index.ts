@@ -215,7 +215,7 @@ const STATIC_CHAMBA_PROJECT: Project = {
   description: "Plataforma agregadora de ofertas laborales y convocatorias CAS 1057, 728, 276 y Sector Privado en el Perú con derivación 100% oficial y verificación RUC.",
   long_description: `# 💼 chamba pro — Agregador Informativo de Empleos y Convocatorias Perú
 
-> **Plataforma Web Agregadora de Ofertas Laborales (empleos.atpdev.dev)** construida con Next.js 16 App Router, TypeScript, Tailwind CSS y arquitectura de derivación 100% oficial y transparente.
+> **Plataforma Web Agregadora de Ofertas Laborales (chamba.atpdev.dev)** construida con Next.js 16 App Router, TypeScript, Tailwind CSS y arquitectura de derivación 100% oficial y transparente.
 
 ---
 
@@ -249,7 +249,7 @@ Cada oferta laboral o convocatoria publicada es verificada previamente y redirig
   is_featured: true,
   stack: ["Next.js 16", "TypeScript", "Tailwind CSS", "PostgreSQL", "Google for Jobs JSON-LD", "Glassmorphism UI"],
   image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=1200&auto=format&fit=crop&q=80",
-  demolink: "https://empleos.atpdev.dev",
+  demolink: "https://chamba.atpdev.dev",
   status: "Activo",
   created_at: new Date().toISOString()
 };

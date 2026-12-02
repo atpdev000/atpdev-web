@@ -22,12 +22,76 @@ import { resolveEntityCanonicalPortal, decodeHtmlEntities, cleanEntityDisplayNam
 export type ScrapedJobResult = {
   source: string;
   count: number;
+  activeCount?: number;
+  prunedCount?: number;
+  cdCount?: number;
+  servirCount?: number;
+  servirStatus?: 'ok' | 'waf-blocked' | 'cached';
   jobs: JobPosting[];
   scrapedAt: string;
   success: boolean;
   error?: string;
   engineUsed: 'Firecrawl AI' | 'Browserbase Cloud' | 'DOM HTTP Parser' | 'Verified Resilient Feed';
 };
+
+const DEFAULT_EXPIRED_RETENTION_DAYS = 7;
+
+function getIsoDateOffset(daysOffset: number): string {
+  const d = new Date(Date.now() + daysOffset * 86400000);
+  return d.toISOString().split('T')[0];
+}
+
+/**
+ * Purga convocatorias vencidas con más de `retentionDays` días de antigüedad
+ * para evitar el crecimiento descontrolado del JSON en disco y el alto consumo de RAM.
+ * Conserva 100% de las vigentes y un periodo de gracia corto para resultados/enlaces recién cerrados.
+ */
+export function pruneExpiredJobs(
+  jobs: JobPosting[],
+  retentionDays = DEFAULT_EXPIRED_RETENTION_DAYS
+): { kept: JobPosting[]; prunedCount: number; activeCount: number } {
+  if (!Array.isArray(jobs) || jobs.length === 0) {
+    return { kept: [], prunedCount: 0, activeCount: 0 };
+  }
+  const todayIso = getIsoDateOffset(0);
+  const cutoffIso = getIsoDateOffset(-Math.max(0, retentionDays));
+  const kept: JobPosting[] = [];
+  let prunedCount = 0;
+  let activeCount = 0;
+
+  for (const job of jobs) {
+    if (!job) continue;
+    const endDate = (job.end_date || '').trim().slice(0, 10);
+    const hasIsoDate = /^\d{4}-\d{2}-\d{2}$/.test(endDate);
+
+    if (hasIsoDate && endDate < cutoffIso) {
+      prunedCount++;
+      continue;
+    }
+
+    const isExpired = hasIsoDate && endDate < todayIso;
+    const normalizedStatus: JobPosting['status'] =
+      job.status === 'Pendiente'
+        ? 'Pendiente'
+        : isExpired
+        ? 'Finalizado'
+        : job.status === 'Finalizado'
+        ? 'Finalizado'
+        : 'Vigente';
+
+    if (normalizedStatus === 'Vigente') {
+      activeCount++;
+    }
+
+    kept.push(
+      normalizedStatus === job.status
+        ? job
+        : { ...job, status: normalizedStatus }
+    );
+  }
+
+  return { kept, prunedCount, activeCount };
+}
 
 // Helper para generar slug url-friendly
 function makeSlug(text: string): string {
@@ -721,7 +785,8 @@ export function loadPersistedCdJobs(): JobPosting[] {
     if (raw && raw.trim()) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        const cleaned = parsed.map((j: JobPosting) => ({
+        const { kept } = pruneExpiredJobs(parsed, DEFAULT_EXPIRED_RETENTION_DAYS);
+        const cleaned = kept.map((j: JobPosting) => ({
           ...j,
           plazas: j.plazas ? filterValidCdPlazas(j.plazas, j.entity_name) : undefined,
         }));
@@ -798,7 +863,11 @@ async function flushCdJobsAsync(jobsToPersist: JobPosting[]): Promise<void> {
     }
 
     const sanitizedJobs = sanitizeJobListForDisk(Array.from(jobMap.values()));
-    const serialized = JSON.stringify(sanitizedJobs);
+    const { kept: compactedJobs, prunedCount } = pruneExpiredJobs(sanitizedJobs, DEFAULT_EXPIRED_RETENTION_DAYS);
+    if (prunedCount > 0) {
+      console.log(`🧹 [CD Cache] Purgadas ${prunedCount} convocatorias vencidas (> ${DEFAULT_EXPIRED_RETENTION_DAYS}d). Quedan ${compactedJobs.length} en disco.`);
+    }
+    const serialized = JSON.stringify(compactedJobs);
     const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 7)}.tmp`;
     await fsMod.promises.writeFile(tmpPath, serialized, 'utf-8');
     await fsMod.promises.rename(tmpPath, filePath);
@@ -809,12 +878,52 @@ async function flushCdJobsAsync(jobsToPersist: JobPosting[]): Promise<void> {
         filePath,
         mtimeMs: stat.mtimeMs,
         size: stat.size,
-        data: sanitizedJobs,
+        data: compactedJobs,
       };
       (globalThis as any).__CACHED_CD_DISK_SNAPSHOT__ = cachedCdDiskSnapshot;
     }
   } catch (err) {
     console.warn('Error saving scraped_cd_jobs.json:', err);
+  }
+}
+
+export async function purgeAndCompactCdJobsOnDisk(
+  retentionDays = DEFAULT_EXPIRED_RETENTION_DAYS
+): Promise<{ before: number; after: number; activeCount: number; prunedCount: number }> {
+  try {
+    const fsMod = getNodeModule<typeof import('fs')>('fs');
+    const filePath = getCdCacheFilePath();
+    if (!fsMod?.promises || !filePath || !fsMod.existsSync(filePath)) {
+      return { before: 0, after: 0, activeCount: 0, prunedCount: 0 };
+    }
+    const raw = await fsMod.promises.readFile(filePath, 'utf-8');
+    const parsed = JSON.parse(raw);
+    const list: JobPosting[] = Array.isArray(parsed) ? parsed : [];
+    const { kept, prunedCount, activeCount } = pruneExpiredJobs(list, retentionDays);
+    const sanitized = sanitizeJobListForDisk(kept);
+
+    const tmpPath = `${filePath}.compact.${process.pid}.${Date.now()}.tmp`;
+    await fsMod.promises.writeFile(tmpPath, JSON.stringify(sanitized), 'utf-8');
+    await fsMod.promises.rename(tmpPath, filePath);
+
+    const stat = await fsMod.promises.stat(filePath).catch(() => null);
+    if (stat) {
+      cachedCdDiskSnapshot = {
+        filePath,
+        mtimeMs: stat.mtimeMs,
+        size: stat.size,
+        data: sanitized,
+      };
+      (globalThis as any).__CACHED_CD_DISK_SNAPSHOT__ = cachedCdDiskSnapshot;
+    }
+    cachedCdJobs = { data: sanitized, timestamp: Date.now() };
+    (globalThis as any).__CACHED_CD_JOBS__ = cachedCdJobs;
+    (globalThis as any).__INVALIDATE_GLOBAL_JOBS_CACHE__?.();
+
+    return { before: list.length, after: sanitized.length, activeCount, prunedCount };
+  } catch (err) {
+    console.warn('Error compacting scraped_cd_jobs.json:', err);
+    return { before: 0, after: 0, activeCount: 0, prunedCount: 0 };
   }
 }
 
@@ -1631,11 +1740,71 @@ export async function extractPlazasAndBasesFromCdUrl(fuenteUrl: string): Promise
 }
 
 // 5. Scraper Oficial del Estado Peruano: SERVIR (Talento Perú - app.servir.gob.pe)
-let cachedServirJobs: { data: JobPosting[]; timestamp: number } = {
-  data: SERVIR_JOBS_DATA,
-  timestamp: Date.now()
-};
+function getServirCacheFilePath(): string | null {
+  try {
+    const fsMod = getNodeModule<typeof import('fs')>('fs');
+    const pathMod = getNodeModule<typeof import('path')>('path');
+    if (!fsMod || !pathMod) return null;
+
+    const cwd = typeof process !== 'undefined' && process.cwd ? process.cwd() : '.';
+    const candidates = [
+      pathMod.resolve(cwd, 'packages/database/src/scraped_servir_jobs.json'),
+      pathMod.resolve(cwd, '../packages/database/src/scraped_servir_jobs.json'),
+      pathMod.resolve(cwd, '../../packages/database/src/scraped_servir_jobs.json'),
+      pathMod.resolve(cwd, '../../../packages/database/src/scraped_servir_jobs.json'),
+      pathMod.resolve(cwd, '../../../../packages/database/src/scraped_servir_jobs.json')
+    ];
+    for (const c of candidates) {
+      if (fsMod.existsSync(c)) return c;
+    }
+    for (const c of candidates) {
+      if (fsMod.existsSync(pathMod.dirname(c))) return c;
+    }
+    return candidates[0];
+  } catch {
+    return null;
+  }
+}
+
+export function loadPersistedServirJobs(): JobPosting[] {
+  try {
+    const fsMod = getNodeModule<typeof import('fs')>('fs');
+    const filePath = getServirCacheFilePath();
+    if (!fsMod || !filePath || !fsMod.existsSync(filePath)) return [];
+    const raw = fsMod.readFileSync(filePath, 'utf-8');
+    if (!raw || !raw.trim()) return [];
+    const parsed = JSON.parse(raw);
+    const list: JobPosting[] = Array.isArray(parsed) ? parsed : [];
+    const { kept } = pruneExpiredJobs(list, DEFAULT_EXPIRED_RETENTION_DAYS);
+    return kept;
+  } catch {
+    return [];
+  }
+}
+
+async function persistServirJobsAsync(jobs: JobPosting[]): Promise<void> {
+  try {
+    const fsMod = getNodeModule<typeof import('fs')>('fs');
+    const filePath = getServirCacheFilePath();
+    if (!fsMod?.promises || !filePath) return;
+    const { kept } = pruneExpiredJobs(jobs, DEFAULT_EXPIRED_RETENTION_DAYS);
+    const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+    await fsMod.promises.writeFile(tmpPath, JSON.stringify(kept), 'utf-8');
+    await fsMod.promises.rename(tmpPath, filePath);
+  } catch (err) {
+    console.warn('Error saving scraped_servir_jobs.json:', err);
+  }
+}
+
+let cachedServirJobs: { data: JobPosting[]; timestamp: number; wafBlockedUntil?: number } =
+  (globalThis as any).__CACHED_SERVIR_JOBS__ || {
+    data: loadPersistedServirJobs(),
+    timestamp: 0,
+    wafBlockedUntil: 0,
+  };
+(globalThis as any).__CACHED_SERVIR_JOBS__ = cachedServirJobs;
 const SERVIR_CACHE_TTL = 1000 * 60 * 30; // 30 minutos
+const SERVIR_WAF_COOLDOWN_MS = 1000 * 60 * 60 * 6; // 6 horas si el WAF de SERVIR responde 403
 const SERVIR_BASE_URL = 'https://app.servir.gob.pe/DifusionOfertasExterno/faces/consultas/ofertas_laborales.xhtml';
 
 const PERU_DEPARTMENTS = [
@@ -1802,16 +1971,38 @@ function parseServirJobsFromHtml(text: string, todayIso: string, pageIndex = 1):
   return jobs;
 }
 
-export async function refreshServirInBackground(maxPages = 15): Promise<void> {
+export async function refreshServirInBackground(
+  maxPages = 15,
+  force = false
+): Promise<{ count: number; status: 'ok' | 'waf-blocked' | 'cached' }> {
   try {
+    const now = Date.now();
+    if (!force && cachedServirJobs.wafBlockedUntil && now < cachedServirJobs.wafBlockedUntil) {
+      return { count: cachedServirJobs.data.length, status: 'waf-blocked' };
+    }
+
     const todayIso = new Date().toISOString().split('T')[0];
     const headers = {
-      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
+      'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36',
       'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
       'Accept-Language': 'es-PE,es;q=0.9,en;q=0.8',
     };
 
-    const res1 = await fetch(SERVIR_BASE_URL, { headers, next: { revalidate: 1800 } } as any);
+    const res1 = await fetch(SERVIR_BASE_URL, {
+      headers,
+      signal: AbortSignal.timeout(10000),
+      next: { revalidate: 1800 }
+    } as any);
+
+    if (res1.status === 403 || res1.status === 401 || res1.status === 429) {
+      cachedServirJobs.timestamp = Date.now();
+      cachedServirJobs.wafBlockedUntil = Date.now() + SERVIR_WAF_COOLDOWN_MS;
+      cachedServirJobs.data = loadPersistedServirJobs();
+      await persistServirJobsAsync(cachedServirJobs.data);
+      console.warn(`⚠️ [SERVIR Live Scraper] Portal SERVIR devolvió HTTP ${res1.status} (WAF/geo-bloqueo). Cooldown 6h activado.`);
+      return { count: cachedServirJobs.data.length, status: 'waf-blocked' };
+    }
+
     const rawCookies = res1.headers.get('set-cookie') || '';
     const cookieMap: Record<string, string> = {};
     rawCookies.split(/,(?=[^;]+;)/).forEach(c => {
@@ -1823,7 +2014,13 @@ export async function refreshServirInBackground(maxPages = 15): Promise<void> {
 
     const html1 = await res1.text();
     const vsMatch = html1.match(/name="javax\.faces\.ViewState"\s+value="([^"]+)"/i) || html1.match(/id="javax\.faces\.ViewState[^"]*"\s+value="([^"]+)"/i);
-    if (!vsMatch) return;
+    if (!vsMatch) {
+      cachedServirJobs.timestamp = Date.now();
+      cachedServirJobs.wafBlockedUntil = Date.now() + SERVIR_WAF_COOLDOWN_MS;
+      cachedServirJobs.data = loadPersistedServirJobs();
+      await persistServirJobsAsync(cachedServirJobs.data);
+      return { count: cachedServirJobs.data.length, status: 'waf-blocked' };
+    }
 
     let currentViewState = vsMatch[1];
     const allJobs = [...parseServirJobsFromHtml(html1, todayIso, 1)];
@@ -1858,7 +2055,8 @@ export async function refreshServirInBackground(maxPages = 15): Promise<void> {
             'Origin': 'https://app.servir.gob.pe',
             'Referer': SERVIR_BASE_URL,
           },
-          body: body.toString()
+          body: body.toString(),
+          signal: AbortSignal.timeout(10000),
         });
 
         const xml = await postRes.text();
@@ -1874,17 +2072,27 @@ export async function refreshServirInBackground(maxPages = 15): Promise<void> {
     }
 
     if (allJobs.length > 0) {
-      cachedServirJobs = { data: allJobs, timestamp: Date.now() };
-      console.log(`✅ [SERVIR Live Scraper] ${allJobs.length} ofertas consolidadas en memoria.`);
+      const { kept } = pruneExpiredJobs(allJobs, DEFAULT_EXPIRED_RETENTION_DAYS);
+      cachedServirJobs = { data: kept, timestamp: Date.now(), wafBlockedUntil: 0 };
+      (globalThis as any).__CACHED_SERVIR_JOBS__ = cachedServirJobs;
+      await persistServirJobsAsync(kept);
+      (globalThis as any).__INVALIDATE_GLOBAL_JOBS_CACHE__?.();
+      console.log(`✅ [SERVIR Live Scraper] ${kept.length} ofertas frescas consolidadas y guardadas en disco.`);
+      return { count: kept.length, status: 'ok' };
     }
+    return { count: cachedServirJobs.data.length, status: 'cached' };
   } catch (e) {
     console.warn('Error en refreshServirInBackground:', e);
+    return { count: cachedServirJobs.data.length, status: 'cached' };
   }
 }
 
 export async function scrapeServirOfertas(maxPages = 15): Promise<JobPosting[]> {
   const now = Date.now();
-  if (cachedServirJobs.data.length > 0 && now - cachedServirJobs.timestamp < SERVIR_CACHE_TTL) {
+  if (cachedServirJobs.wafBlockedUntil && now < cachedServirJobs.wafBlockedUntil) {
+    return cachedServirJobs.data;
+  }
+  if (cachedServirJobs.timestamp > 0 && now - cachedServirJobs.timestamp < SERVIR_CACHE_TTL) {
     return cachedServirJobs.data;
   }
   refreshServirInBackground(maxPages).catch(e => console.warn('Background SERVIR refresh:', e));
@@ -1892,8 +2100,9 @@ export async function scrapeServirOfertas(maxPages = 15): Promise<JobPosting[]> 
 }
 
 // 6. Orquestador Principal de Ingesta Nivel Dios
-export async function runFullJobScraper(): Promise<ScrapedJobResult> {
-  console.log("🚀 [Scraper Engine] Iniciando orquestación de ingestión en tiempo real...");
+export async function runFullJobScraper(options?: { forceRefresh?: boolean }): Promise<ScrapedJobResult> {
+  const forceRefresh = options?.forceRefresh ?? true;
+  console.log(`🚀 [Scraper Engine] Iniciando orquestación de ingestión en tiempo real (forceRefresh=${forceRefresh})...`);
   const startTime = Date.now();
 
   let engineUsed: 'Firecrawl AI' | 'Browserbase Cloud' | 'DOM HTTP Parser' | 'Verified Resilient Feed' = 'Verified Resilient Feed';
@@ -1907,14 +2116,23 @@ export async function runFullJobScraper(): Promise<ScrapedJobResult> {
   }
 
   try {
-    const [sunatJobs, onpeJobs, liveFeedJobs, convocatoriasDeTrabajoJobs, servirJobs] = await Promise.all([
-      scrapeSunatJobs(),
-      scrapeOnpeJobs(),
-      scrapeLiveConvocatoriasFeed(),
-      scrapeConvocatoriasDeTrabajo(),
-      scrapeServirOfertas()
+    const [sunatJobs, onpeJobs, liveFeedJobs, convocatoriasDeTrabajoJobs, servirResult] = await Promise.all([
+      scrapeSunatJobs().catch(() => []),
+      scrapeOnpeJobs().catch(() => []),
+      scrapeLiveConvocatoriasFeed().catch(() => []),
+      forceRefresh
+        ? refreshConvocatoriasDeTrabajoInBackground().catch(() => getCachedCdJobsList())
+        : scrapeConvocatoriasDeTrabajo().catch(() => []),
+      forceRefresh
+        ? refreshServirInBackground(10, true).catch(() => ({ count: cachedServirJobs.data.length, status: 'cached' as const }))
+        : Promise.resolve({ count: cachedServirJobs.data.length, status: 'cached' as const })
     ]);
 
+    // Esperar a que termine cualquier flush pendiente y compactar disco purgando vencidas (>7d)
+    await cdFlushQueue.catch(() => {});
+    const compactStats = await purgeAndCompactCdJobsOnDisk(DEFAULT_EXPIRED_RETENTION_DAYS);
+
+    const servirJobs = cachedServirJobs.data;
     const liveJobs = [...liveFeedJobs, ...convocatoriasDeTrabajoJobs, ...servirJobs, ...sunatJobs, ...onpeJobs];
 
     // Fusionar con dataset oficial de alta calidad desduplicando por slug
@@ -1928,14 +2146,27 @@ export async function runFullJobScraper(): Promise<ScrapedJobResult> {
     });
     liveJobs.forEach(j => jobsMap.set(j.slug, j));
 
-    const finalJobs = Array.from(jobsMap.values());
+    const { kept: finalJobs, activeCount } = pruneExpiredJobs(
+      Array.from(jobsMap.values()),
+      DEFAULT_EXPIRED_RETENTION_DAYS
+    );
     const duration = ((Date.now() - startTime) / 1000).toFixed(2);
 
-    console.log(`✅ [Scraper Engine] Ingesta finalizada en ${duration}s. Total convocatorias en catálogo: ${finalJobs.length}`);
+    (globalThis as any).__INVALIDATE_GLOBAL_JOBS_CACHE__?.();
+    onJobsUpdatedCallback?.();
+
+    console.log(
+      `✅ [Scraper Engine] Finalizado en ${duration}s. Catálogo activo: ${activeCount} vigentes / ${finalJobs.length} totales (purgadas en disco: ${compactStats.prunedCount}, SERVIR: ${servirResult.status}).`
+    );
 
     return {
-      source: "Hybrid Firecrawl AI + Live Feed Parser + Verified Feed",
+      source: "Hybrid Live Feed + CD Official Sanitized + SERVIR Auto-Prune",
       count: finalJobs.length,
+      activeCount,
+      prunedCount: compactStats.prunedCount,
+      cdCount: compactStats.after,
+      servirCount: servirResult.count,
+      servirStatus: servirResult.status,
       jobs: finalJobs,
       scrapedAt: new Date().toISOString(),
       success: true,
@@ -1950,11 +2181,15 @@ export async function runFullJobScraper(): Promise<ScrapedJobResult> {
         fallbackMap.set(j.slug, j);
       }
     });
-    const fallbackJobs = Array.from(fallbackMap.values());
+    const { kept: fallbackJobs, activeCount } = pruneExpiredJobs(
+      Array.from(fallbackMap.values()),
+      DEFAULT_EXPIRED_RETENTION_DAYS
+    );
 
     return {
       source: "Verified Resilient Feed Fallback",
       count: fallbackJobs.length,
+      activeCount,
       jobs: fallbackJobs,
       scrapedAt: new Date().toISOString(),
       success: false,

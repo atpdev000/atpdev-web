@@ -193,9 +193,9 @@ export const DEFAULT_CHAMBA_CONFIG: SubdomainConfig = {
   id: 'chamba',
   name: 'Chamba Pro',
   slug: 'chamba',
-  subdomain: 'empleos',
-  full_domain: 'empleos.atpdev.dev',
-  devPort: 3005,
+  subdomain: 'chamba',
+  full_domain: 'chamba.atpdev.dev',
+  devPort: 3003,
   category: 'Convocatorias & Empleos Perú',
   status: 'active',
   theme: {
@@ -240,7 +240,7 @@ export const DEFAULT_CHAMBA_CONFIG: SubdomainConfig = {
       'convocatorias cas 2026',
       'servir convocatorias'
     ],
-    canonical_url: 'https://empleos.atpdev.dev',
+    canonical_url: 'https://chamba.atpdev.dev',
     google_analytics_id: '',
     microsoft_clarity_id: '',
     google_search_console_token: ''

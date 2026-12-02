@@ -3,9 +3,9 @@
     "id": "chamba",
     "name": "Chamba Pro",
     "slug": "chamba",
-    "subdomain": "empleos",
-    "full_domain": "empleos.atpdev.dev",
-    "devPort": 3005,
+    "subdomain": "chamba",
+    "full_domain": "chamba.atpdev.dev",
+    "devPort": 3003,
     "category": "Convocatorias & Empleos Perú",
     "status": "active",
     "theme": {
