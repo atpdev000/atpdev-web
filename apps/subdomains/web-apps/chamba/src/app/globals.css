@@ -426,10 +426,8 @@ html.light {
 }
 
 html.light body {
-  background-color: #f8fafc !important;
-  background-image: 
-    radial-gradient(rgba(0, 0, 0, 0.05) 1px, transparent 1px),
-    radial-gradient(ellipse 80% 50% at 50% -20%, var(--accent-emerald, rgba(16, 185, 129, 0.1)), transparent 70%) !important;
+  background-color: #f7f9fb !important;
+  background-image: none !important;
   color: #0f172a !important;
 }
 
@@ -875,16 +873,40 @@ html.light .bg-emerald-700,
 html.light .bg-emerald-700 *,
 html.light .bg-emerald-800,
 html.light .bg-emerald-800 *,
+html.light .bg-teal-600,
+html.light .bg-teal-600 *,
+html.light .bg-teal-700,
+html.light .bg-teal-700 *,
+html.light .bg-teal-800,
+html.light .bg-teal-800 *,
+html.light .bg-sky-600,
+html.light .bg-sky-600 *,
 html.light .bg-sky-700,
 html.light .bg-sky-700 *,
+html.light .bg-blue-600,
+html.light .bg-blue-600 *,
 html.light .bg-amber-600,
 html.light .bg-amber-600 *,
+html.light a.bg-slate-900,
+html.light a.bg-slate-900 *,
+html.light button.bg-slate-900.text-white,
+html.light button.bg-slate-900.text-white *,
 html.light .bg-slate-900.text-white,
 html.light .bg-slate-900.text-white .text-white,
 html.light .announcement-bar,
 html.light .announcement-bar * {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
+}
+
+html.light a.bg-slate-900,
+html.light button.bg-slate-900.text-white {
+  background-color: #0f172a !important;
+  border-color: #0f172a !important;
+}
+html.light a.bg-slate-900:hover,
+html.light button.bg-slate-900.text-white:hover {
+  background-color: #1e293b !important;
 }
 
 html.light .bg-slate-900.text-white .text-slate-300,
@@ -909,7 +931,14 @@ html.light .bg-emerald-500 svg,
 html.light .bg-emerald-600 svg,
 html.light .bg-emerald-700 svg,
 html.light .bg-emerald-800 svg,
-html.light .bg-sky-700 svg {
+html.light .bg-teal-600 svg,
+html.light .bg-teal-700 svg,
+html.light .bg-teal-800 svg,
+html.light .bg-sky-600 svg,
+html.light .bg-sky-700 svg,
+html.light .bg-blue-600 svg,
+html.light a.bg-slate-900 svg,
+html.light button.bg-slate-900.text-white svg {
   color: #ffffff !important;
   stroke: #ffffff !important;
 }

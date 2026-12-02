@@ -234,11 +234,10 @@ export default function WhatsAppSubscribeWidget({
         {feedback && (
           <div
             role="status"
-            className={`flex items-center gap-2 text-xs font-medium px-3.5 py-2.5 rounded-xl border ${
-              status === 'success'
+            className={`flex items-center gap-2 text-xs font-medium px-3.5 py-2.5 rounded-xl border ${status === 'success'
                 ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
                 : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-200 dark:border-rose-800'
-            }`}
+              }`}
           >
             {status === 'success' ? (
               <CheckCircle2 size={15} className="shrink-0" />

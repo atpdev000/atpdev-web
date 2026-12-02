@@ -1,7 +1,17 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { FileText, ExternalLink, Loader2, ShieldCheck, Download, CheckCircle2 } from 'lucide-react';
+import {
+  FileText,
+  ExternalLink,
+  Loader2,
+  ShieldCheck,
+  Download,
+  RefreshCw,
+  Globe,
+  FileSpreadsheet,
+  BookOpen
+} from 'lucide-react';
 import { isCompetitorUrl, decodeHtmlEntities, cleanEntityDisplayName } from '@/lib/entityUtils';
 
 interface OfficialDoc {
@@ -22,6 +32,20 @@ interface AiBasesResolverProps {
   canonicalPortalName?: string;
 }
 
+function isGobSearchUrl(url?: string): boolean {
+  return Boolean(url && url.toLowerCase().includes('gob.pe/busquedas'));
+}
+
+function getCleanHostname(url: string): string {
+  if (url.startsWith('/api/')) return 'servir.gob.pe (Archivo oficial)';
+  try {
+    const u = new URL(url);
+    return u.hostname.replace(/^www\./i, '');
+  } catch {
+    return 'Portal Oficial';
+  }
+}
+
 function extractTargetYear(startDate?: string, endDate?: string, title?: string): number {
   if (endDate) {
     const m = endDate.match(/\b(202[4-9]|203\d)\b/);
@@ -40,7 +64,6 @@ function extractTargetYear(startDate?: string, endDate?: string, title?: string)
 
 function isLegitimateOfficialDoc(d: OfficialDoc, entityName?: string, targetYear?: number): boolean {
   if (!d || !d.url) return false;
-  // Descartar plantillas genéricas internas; permitir únicamente el Word oficial (.docx) de SERVIR o URLs oficiales reales
   if (d.url.startsWith('/plantillas-anexos')) return false;
   if (d.url.startsWith('/api/bases-doc/')) {
     return d.url.includes('format=docx');
@@ -81,16 +104,11 @@ function isLegitimateOfficialDoc(d: OfficialDoc, entityName?: string, targetYear
       const y = parseInt(ym, 10);
       if (y === 1057 || y === 276 || y === 728) continue;
       if (y >= 1990 && y <= year + 1) {
-        if (y >= minValidYear) {
-          hasValid = true;
-        } else {
-          hasAncient = true;
-        }
+        if (y >= minValidYear) hasValid = true;
+        else hasAncient = true;
       }
     }
-    if (hasAncient && !hasValid) {
-      return false;
-    }
+    if (hasAncient && !hasValid) return false;
   }
 
   const isUniv = Boolean(
@@ -110,20 +128,34 @@ function buildRealOfficialList(
   canonicalPortalUrl?: string,
   canonicalPortalName?: string
 ): OfficialDoc[] {
-  const list: OfficialDoc[] = [...externalDocs];
+  const list: OfficialDoc[] = [];
+
+  for (const d of externalDocs) {
+    const cleanUrl = (d.url || '').trim();
+    if (!cleanUrl) continue;
+    if (!list.some(x => x.url.toLowerCase() === cleanUrl.toLowerCase())) {
+      list.push({ ...d, url: cleanUrl });
+    }
+  }
 
   if (canonicalPortalUrl && !isCompetitorUrl(canonicalPortalUrl)) {
-    const exists = list.some(d => d.url.toLowerCase() === canonicalPortalUrl.toLowerCase());
+    const cleanPortal = canonicalPortalUrl.trim();
+    const exists = list.some(d => d.url.toLowerCase() === cleanPortal.toLowerCase());
     if (!exists) {
+      const isSearch = isGobSearchUrl(cleanPortal);
       list.push({
-        title: `Página Oficial de Convocatorias — ${decodeHtmlEntities(canonicalPortalName) || cleanEntity}`,
-        url: canonicalPortalUrl,
-        category: 'Página Oficial de las Bases'
+        title: isSearch
+          ? `Publicaciones oficiales 2026 en Gob.pe — ${cleanEntity}`
+          : `Portal Oficial de Convocatorias — ${decodeHtmlEntities(canonicalPortalName) || cleanEntity}`,
+        url: cleanPortal,
+        category: isSearch ? 'Búsqueda Oficial Gob.pe' : 'Portal Oficial de Convocatoria'
       });
     }
   }
 
-  return list;
+  // Nunca mezclar búsqueda genérica gob.pe/busquedas si ya existen enlaces oficiales reales
+  const hasRealOfficial = list.some(d => !isGobSearchUrl(d.url));
+  return hasRealOfficial ? list.filter(d => !isGobSearchUrl(d.url)) : list;
 }
 
 export function AiBasesResolver({
@@ -146,11 +178,6 @@ export function AiBasesResolver({
 
   const [documents, setDocuments] = useState<OfficialDoc[]>(initialList);
   const [loading, setLoading] = useState(false);
-  const [aiSearched, setAiSearched] = useState(false);
-  const [portalInfo, setPortalInfo] = useState({
-    name: decodeHtmlEntities(canonicalPortalName) || cleanEntity,
-    url: canonicalPortalUrl && !isCompetitorUrl(canonicalPortalUrl) ? canonicalPortalUrl : ''
-  });
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const isMountedRef = useRef(false);
   const autoResolvedRef = useRef(false);
@@ -170,13 +197,12 @@ export function AiBasesResolver({
           entity_name: cleanEntity,
           region,
           start_date: startDate,
-          end_date: endDate
+          end_date: endDate,
+          forceRefresh: !isAuto
         })
       });
 
-      if (!res.ok) {
-        throw new Error('Error en la consulta');
-      }
+      if (!res.ok) throw new Error('Error en la consulta');
 
       const data = await res.json();
       if (!isMountedRef.current) return;
@@ -184,26 +210,19 @@ export function AiBasesResolver({
       const verifiedDocs = (data.official_documents || []).filter((d: OfficialDoc) =>
         isLegitimateOfficialDoc(d, cleanEntity, targetYear)
       );
-      const nextPortalUrl = data.portalUrl && !isCompetitorUrl(data.portalUrl) ? data.portalUrl : portalInfo.url;
-      const nextPortalName = decodeHtmlEntities(data.portalName) || portalInfo.name;
+      const nextPortalUrl = data.portalUrl && !isCompetitorUrl(data.portalUrl) ? data.portalUrl : canonicalPortalUrl;
+      const nextPortalName = decodeHtmlEntities(data.portalName) || canonicalPortalName || cleanEntity;
 
       const merged = buildRealOfficialList(verifiedDocs, cleanEntity, nextPortalUrl, nextPortalName);
-      setDocuments(merged);
-      setAiSearched(true);
-      if (!isAuto) {
-        setStatusMsg(data.message || 'Bases oficiales y páginas oficiales donde se encuentra la convocatoria verificadas al 100%.');
+      if (merged.length > 0) {
+        setDocuments(merged);
       }
-
-      if (nextPortalUrl) {
-        setPortalInfo({
-          name: nextPortalName,
-          url: nextPortalUrl
-        });
+      if (!isAuto) {
+        setStatusMsg(data.message || `Enlaces oficiales verificados para ${cleanEntity}.`);
       }
     } catch {
       if (isMountedRef.current && !isAuto) {
-        setAiSearched(true);
-        setStatusMsg('Se muestran los enlaces oficiales directos a las bases y al portal institucional de la entidad.');
+        setStatusMsg('Se muestran los enlaces oficiales directos disponibles de la entidad.');
       }
     } finally {
       if (isMountedRef.current) {
@@ -214,12 +233,22 @@ export function AiBasesResolver({
 
   useEffect(() => {
     isMountedRef.current = true;
-    // Si inicialmente no tiene archivos PDF/Word directos (solo el portal), resolver automáticamente las bases reales desde SERVIR y el portal de la entidad
-    const hasInitialFiles = safeInitialDocs.some(d => {
+    const hasInitialDirectFiles = safeInitialDocs.some(d => {
       const low = d.url.toLowerCase();
-      return low.includes('.pdf') || low.includes('/anexo-archivo/') || low.includes('format=docx') || low.includes('drive.google.com') || low.includes('descargar_bases');
+      return (
+        !isGobSearchUrl(low) && (
+          low.includes('.pdf') ||
+          low.includes('.docx') ||
+          low.includes('.xlsx') ||
+          low.includes('/anexo-archivo/') ||
+          low.includes('format=docx') ||
+          low.includes('drive.google.com') ||
+          low.includes('descargar_bases')
+        )
+      );
     });
-    if (!hasInitialFiles && !autoResolvedRef.current) {
+    const onlyHasSearchFallback = initialList.every(d => isGobSearchUrl(d.url));
+    if ((!hasInitialDirectFiles || onlyHasSearchFallback) && !autoResolvedRef.current) {
       autoResolvedRef.current = true;
       handleResolveBases(true);
     }
@@ -234,48 +263,64 @@ export function AiBasesResolver({
       autoResolvedRef.current = false;
       const nextSafeDocs = (initialDocuments || []).filter(d => isLegitimateOfficialDoc(d, cleanEntity, targetYear));
       setDocuments(buildRealOfficialList(nextSafeDocs, cleanEntity, canonicalPortalUrl, canonicalPortalName));
-      setAiSearched(false);
-      setPortalInfo({
-        name: decodeHtmlEntities(canonicalPortalName) || cleanEntity,
-        url: canonicalPortalUrl && !isCompetitorUrl(canonicalPortalUrl) ? canonicalPortalUrl : ''
-      });
       setStatusMsg(null);
     }
   }, [slug, cleanJobTitle, cleanEntity, canonicalPortalUrl, canonicalPortalName, targetYear, initialDocuments]);
 
   const validDocuments = documents.filter(d => isLegitimateOfficialDoc(d, cleanEntity, targetYear));
+  const realFilesCount = validDocuments.filter(d => !isGobSearchUrl(d.url)).length;
 
   return (
-    <div className="p-6 sm:p-8 rounded-2xl space-y-6 border border-emerald-500/30 dark:border-emerald-500/20 bg-emerald-950/10 dark:bg-emerald-950/20 shadow-sm relative overflow-hidden">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-4">
+    <section
+      id="documentos-oficiales"
+      className="p-5 sm:p-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs space-y-5 scroll-mt-24"
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
         <div>
-          <div className="flex items-center gap-2">
-            <FileText className="text-emerald-600 dark:text-emerald-400" size={22} />
-            <h2 className="text-xl sm:text-2xl font-bold font-display text-slate-900 dark:text-white">
-              Bases Oficiales y Páginas Reales del Concurso
-            </h2>
-          </div>
+          <h2 className="text-lg sm:text-xl font-bold font-display text-slate-900 dark:text-white flex items-center gap-2">
+            <FileText className="text-emerald-700 dark:text-emerald-400 shrink-0" size={20} />
+            <span>Bases Oficiales y Documentos del Concurso</span>
+          </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-            Archivos oficiales emitidos por <b className="text-slate-900 dark:text-white">{cleanEntity}</b> y enlaces directos a la página oficial donde se encuentran las bases.
+            Enlaces oficiales directos emitidos por <strong className="text-slate-900 dark:text-white">{cleanEntity}</strong> (PDF, anexos, guías y portal institucional).
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="px-3.5 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-mono text-xs font-semibold whitespace-nowrap">
-            {validDocuments.length} Enlace(s) Oficial(es) Real(es)
+
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 font-mono text-xs font-semibold tabular-nums">
+            {validDocuments.length} {validDocuments.length === 1 ? 'enlace oficial' : 'enlaces oficiales'}
           </span>
+          <button
+            type="button"
+            onClick={() => handleResolveBases(false)}
+            disabled={loading}
+            title="Volver a verificar enlaces oficiales en vivo"
+            className="p-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer disabled:opacity-50"
+            aria-label="Verificar enlaces oficiales"
+          >
+            {loading ? <Loader2 size={14} className="animate-spin text-emerald-600" /> : <RefreshCw size={14} />}
+          </button>
         </div>
       </div>
 
       {statusMsg && (
-        <div className="p-3.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-medium flex items-center gap-2">
-          <ShieldCheck size={16} className="shrink-0 text-emerald-500" />
+        <div className="px-3.5 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-300 text-xs font-medium flex items-center gap-2">
+          <ShieldCheck size={15} className="shrink-0 text-emerald-600 dark:text-emerald-400" />
           <span>{statusMsg}</span>
         </div>
       )}
 
-      <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl bg-white dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
+      {loading && realFilesCount === 0 && (
+        <div className="px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs flex items-center gap-2">
+          <Loader2 size={14} className="animate-spin text-emerald-600 dark:text-emerald-400 shrink-0" />
+          <span>Verificando archivos PDF, anexos y portal institucional en vivo...</span>
+        </div>
+      )}
+
+      <div className="divide-y divide-slate-200 dark:divide-slate-800 rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-slate-50/40 dark:bg-slate-950/40">
         {validDocuments.map((doc, dIdx) => {
           const lowDocUrl = doc.url.toLowerCase();
+          const isSearch = isGobSearchUrl(lowDocUrl);
           const isServirWord = lowDocUrl.includes('format=docx');
           const isPdf =
             lowDocUrl.includes('.pdf') ||
@@ -284,101 +329,84 @@ export function AiBasesResolver({
             lowDocUrl.includes('descargar_tdr') ||
             lowDocUrl.includes('drive.google.com') ||
             lowDocUrl.includes('docs.google.com');
-          const isDoc = isServirWord || lowDocUrl.includes('.doc') || lowDocUrl.includes('.docx') || lowDocUrl.includes('.xlsx');
-          const isFile = isPdf || isDoc;
+          const isExcel = /\.(xlsx?)(\?|$)/i.test(lowDocUrl);
+          const isWord = isServirWord || /\.(docx?)(\?|$)/i.test(lowDocUrl);
+          const isFile = isPdf || isWord || isExcel;
+          const hostLabel = getCleanHostname(doc.url);
+
+          const badgeText = isPdf
+            ? 'PDF'
+            : isWord
+              ? 'WORD'
+              : isExcel
+                ? 'EXCEL'
+                : isSearch
+                  ? 'GOB.PE 2026'
+                  : 'PORTAL';
+
+          const badgeClasses = isPdf
+            ? 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+            : isWord || isExcel
+              ? 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800'
+              : 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800';
+
+          const ctaLabel = isPdf
+            ? 'Abrir PDF Oficial'
+            : isServirWord
+              ? 'Descargar Word SERVIR'
+              : isWord || isExcel
+                ? 'Descargar Formato'
+                : isSearch
+                  ? 'Buscar en Gob.pe 2026'
+                  : 'Abrir Portal Oficial';
+
+          const ctaClasses = isPdf
+            ? 'bg-emerald-700 hover:bg-emerald-800 text-white'
+            : isFile
+              ? 'bg-sky-700 hover:bg-sky-800 text-white'
+              : 'bg-slate-900 hover:bg-slate-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 text-white';
+
+          const RowIcon = isExcel ? FileSpreadsheet : isWord ? BookOpen : isFile ? Download : Globe;
 
           return (
             <div
-              key={dIdx}
-              className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-slate-50 dark:hover:bg-white/[0.02] transition-colors"
+              key={`${doc.url}-${dIdx}`}
+              className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 bg-white dark:bg-slate-900/80 hover:bg-slate-50/90 dark:hover:bg-slate-800/50 transition-colors"
             >
-              <div className="flex items-center gap-3 min-w-0">
-                <span className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold uppercase tracking-wider shrink-0 ${isPdf ? 'bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30' :
-                    isDoc ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300 border border-sky-500/30' :
-                      'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
-                  }`}>
-                  {isPdf ? 'PDF OFICIAL' : isServirWord ? 'WORD SERVIR' : isDoc ? 'ARCHIVO OFICIAL' : 'PÁGINA OFICIAL'}
+              <div className="flex items-start gap-3 min-w-0">
+                <span
+                  className={`mt-0.5 px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold tracking-wide shrink-0 ${badgeClasses}`}
+                >
+                  {badgeText}
                 </span>
                 <div className="min-w-0">
-                  <span className="text-slate-900 dark:text-white text-xs sm:text-sm font-semibold block leading-tight">
+                  <p className="text-slate-900 dark:text-white text-sm font-semibold leading-snug">
                     {decodeHtmlEntities(doc.title)}
-                  </span>
-                  {doc.category && (
-                    <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono block">
-                      {doc.category} {!doc.url.startsWith('/api/') ? `• ${doc.url}` : ''}
+                  </p>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    {doc.category && <span>{doc.category}</span>}
+                    <span className="text-slate-300 dark:text-slate-600">·</span>
+                    <span className="font-mono text-[11px] text-emerald-700 dark:text-emerald-400 truncate max-w-[260px]">
+                      {hostLabel}
                     </span>
-                  )}
+                  </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto shrink-0">
-                <a
-                  href={doc.url}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className={`px-4 py-2 rounded-xl text-white text-xs font-bold font-display transition-all flex items-center gap-2 shadow-xs whitespace-nowrap cursor-pointer ${isPdf
-                      ? 'bg-emerald-600 hover:bg-emerald-700'
-                      : isDoc
-                        ? 'bg-sky-600 hover:bg-sky-700'
-                        : 'bg-teal-700 hover:bg-teal-800'
-                    }`}
-                >
-                  {isFile ? <Download size={14} /> : <ExternalLink size={14} />}
-                  <span>
-                    {isPdf
-                      ? 'Abrir / Descargar PDF Oficial'
-                      : isServirWord
-                        ? 'Descargar Word Oficial SERVIR'
-                        : isDoc
-                          ? 'Descargar Documento Oficial'
-                          : 'Abrir Página Oficial de las Bases'}
-                  </span>
-                  <ExternalLink size={12} />
-                </a>
-              </div>
+              <a
+                href={doc.url}
+                target="_blank"
+                rel="nofollow noopener noreferrer"
+                className={`px-4 py-2 rounded-xl text-xs font-semibold transition-colors inline-flex items-center justify-center gap-1.5 shadow-2xs whitespace-nowrap shrink-0 self-start sm:self-center cursor-pointer ${ctaClasses}`}
+              >
+                <RowIcon size={14} />
+                <span>{ctaLabel}</span>
+                <ExternalLink size={12} />
+              </a>
             </div>
           );
         })}
       </div>
-
-      <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-1">
-        <button
-          type="button"
-          onClick={() => handleResolveBases(false)}
-          disabled={loading}
-          className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-emerald-500/20 dark:hover:bg-emerald-500/30 text-white dark:text-emerald-300 border border-slate-700 dark:border-emerald-500/40 font-bold text-xs transition-all flex items-center gap-2 shadow-xs cursor-pointer disabled:opacity-60"
-        >
-          {loading ? (
-            <>
-              <Loader2 size={15} className="animate-spin" />
-              <span>Verificando bases oficiales en SERVIR y portal institucional...</span>
-            </>
-          ) : (
-            <>
-              <ShieldCheck size={15} className="text-emerald-400" />
-              <span>{aiSearched ? 'Actualizar Enlaces Oficiales Verificados' : 'Verificar Bases Oficiales y Portal en Tiempo Real'}</span>
-            </>
-          )}
-        </button>
-
-        {portalInfo.url && (
-          <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300">
-            <span className="flex items-center gap-1.5 font-medium">
-              <ShieldCheck size={16} className="text-emerald-500 shrink-0" />
-              <span className="truncate max-w-[240px] sm:max-w-xs">Página oficial: <b>{portalInfo.name}</b></span>
-            </span>
-            <a
-              href={portalInfo.url}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="text-emerald-600 dark:text-emerald-400 hover:underline font-bold flex items-center gap-1 shrink-0"
-            >
-              <span>Abrir página</span>
-              <ExternalLink size={11} />
-            </a>
-          </div>
-        )}
-      </div>
-    </div>
+    </section>
   );
 }

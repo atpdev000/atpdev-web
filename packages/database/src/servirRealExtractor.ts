@@ -1092,7 +1092,10 @@ export async function resolveRealServirAndEntityBases(params: {
     const isStale1456 = cached.servirDetail?.codigoAviso === '1456';
     const isStaleMpfn = cached.officialPages?.some(p => p.url.includes('mpfn.gob.pe')) &&
       !cached.officialDocuments?.some(d => d.url.includes('archivos.mpfn.gob.pe'));
-    if (!isStale1456 && !isStaleMpfn) {
+    const hasOnlyBusquedas =
+      (!cached.officialDocuments || cached.officialDocuments.length === 0) &&
+      (!cached.primaryOfficialPageUrl || cached.primaryOfficialPageUrl.toLowerCase().includes('gob.pe/busquedas'));
+    if (!isStale1456 && !isStaleMpfn && !hasOnlyBusquedas) {
       return cached;
     }
   }
@@ -1181,15 +1184,17 @@ export async function resolveRealServirAndEntityBases(params: {
     servirDetail = live.detail;
   }
 
-  // 2. Determinar la URL real donde se encuentran las bases (priorizando DETALLE de SERVIR)
-  const realDetalleUrl = (servirDetail?.detalleUrl && !isCompetitorUrl(servirDetail.detalleUrl))
-    ? servirDetail.detalleUrl
-    : (params.applyUrl && params.applyUrl.startsWith('http') && !isCompetitorUrl(params.applyUrl) && !params.applyUrl.includes('servir.gob.pe'))
-      ? params.applyUrl
-      : canonical.url;
+  // 2. Determinar la URL real donde se encuentran las bases (priorizando DETALLE de SERVIR o portal institucional real)
+  const isSearchFallback = (u?: string) => Boolean(u && u.toLowerCase().includes('gob.pe/busquedas'));
+  const cleanParamApply = (params.applyUrl && params.applyUrl.startsWith('http') && !isCompetitorUrl(params.applyUrl) && !params.applyUrl.includes('servir.gob.pe') && !isSearchFallback(params.applyUrl))
+    ? params.applyUrl.trim()
+    : undefined;
+  const realDetalleUrl = (servirDetail?.detalleUrl && !isCompetitorUrl(servirDetail.detalleUrl) && !isSearchFallback(servirDetail.detalleUrl))
+    ? servirDetail.detalleUrl.trim()
+    : cleanParamApply || canonical.url;
 
   // 3. Extraer los PDFs y páginas reales desde la URL DETALLE oficial (respaldo si Scrapling aún no los trajo)
-  if (realDetalleUrl && officialDocuments.length === 0) {
+  if (realDetalleUrl && !isSearchFallback(realDetalleUrl) && officialDocuments.length === 0) {
     const extracted = await extractRealDocsFromOfficialPage(
       realDetalleUrl,
       cleanEntity,
@@ -1222,22 +1227,32 @@ export async function resolveRealServirAndEntityBases(params: {
     }
   }
 
-  // Asegurar que la página real donde se encuentran las bases esté siempre presente
+  // Asegurar que la página real donde se encuentran las bases esté siempre presente (evitando mezclar gob.pe/busquedas si hay URLs reales)
   if (realDetalleUrl && !officialPages.some(p => p.url.toLowerCase() === realDetalleUrl.toLowerCase())) {
     officialPages.unshift({
-      title: `Página Oficial donde se encuentran las Bases — ${cleanEntity}`,
+      title: isSearchFallback(realDetalleUrl)
+        ? `Buscar publicaciones oficiales 2026 en Gob.pe — ${cleanEntity}`
+        : `Portal Oficial de Convocatoria — ${cleanEntity}`,
       url: realDetalleUrl,
-      category: 'Página Oficial de las Bases'
+      category: isSearchFallback(realDetalleUrl) ? 'Búsqueda Oficial Gob.pe' : 'Página Oficial de las Bases'
     });
   }
 
-  if (canonical.url && !officialPages.some(p => p.url.toLowerCase() === canonical.url.toLowerCase())) {
+  if (canonical.url && !isSearchFallback(canonical.url) && !officialPages.some(p => p.url.toLowerCase() === canonical.url.toLowerCase())) {
     officialPages.push({
       title: `Portal Institucional de Convocatorias — ${canonical.portalName || cleanEntity}`,
       url: canonical.url,
       category: 'Portal Oficial'
     });
   }
+
+  // Purgar gob.pe/busquedas si ya contamos con al menos un documento o página institucional real
+  const hasRealPageOrDoc =
+    officialDocuments.some(d => !isSearchFallback(d.url)) ||
+    officialPages.some(p => !isSearchFallback(p.url));
+  const filteredOfficialPages = hasRealPageOrDoc
+    ? officialPages.filter(p => !isSearchFallback(p.url))
+    : officialPages;
 
   // Clasificar enlaces directos por tipo de documento real
   const directBasesPdfUrl =
@@ -1250,13 +1265,13 @@ export async function resolveRealServirAndEntityBases(params: {
   const directCuadroPlazasPdfUrl = officialDocuments.find(d => d.category.toLowerCase().includes('cuadro') || d.category.toLowerCase().includes('plaza'))?.url;
   const directAnexosPdfUrl = officialDocuments.find(d => d.category.toLowerCase().includes('anexo'))?.url;
 
-  const primaryOfficialPageUrl = officialPages[0]?.url || realDetalleUrl || canonical.url;
-  const primaryOfficialPageName = officialPages[0]?.title || canonical.portalName || cleanEntity;
+  const primaryOfficialPageUrl = filteredOfficialPages[0]?.url || realDetalleUrl || canonical.url;
+  const primaryOfficialPageName = filteredOfficialPages[0]?.title || canonical.portalName || cleanEntity;
 
   const result: ResolvedRealBasesResult = {
     servirDetail,
     officialDocuments,
-    officialPages,
+    officialPages: filteredOfficialPages,
     directBasesPdfUrl,
     directPerfilesPdfUrl,
     directCronogramaPdfUrl,
@@ -1267,8 +1282,11 @@ export async function resolveRealServirAndEntityBases(params: {
     hasServirWordDoc
   };
 
-  MEMORY_CACHE.set(cacheKey, result);
-  saveDiskCache();
+  // Solo persistir en caché si obtuvimos enlaces reales (no contaminar caché con gob.pe/busquedas vacíos)
+  if (hasRealPageOrDoc) {
+    MEMORY_CACHE.set(cacheKey, result);
+    saveDiskCache();
+  }
 
   return result;
 }

@@ -14,6 +14,7 @@ import {
   getOfficialEntityPortalUrl,
   isCompetitorUrl,
   isGenericPublicationUrl,
+  isGobSearchFallbackUrl,
   sanitizeOfficialUrl
 } from './jobs';
 import { PORTAL_JOBS_DATA } from './portalJobsData';
@@ -807,17 +808,63 @@ export function loadPersistedCdJobs(): JobPosting[] {
   return [];
 }
 
+function rankOfficialUrl(url?: string): number {
+  if (!url || !url.startsWith('http') || isCompetitorUrl(url)) return 0;
+  const low = url.toLowerCase().trim();
+  if (isGobSearchFallbackUrl(low) || isGenericPublicationUrl(low)) return 1;
+  const isDirectDoc =
+    /\.(pdf|docx?|xlsx?|zip|rar)(\?|$)/i.test(low) ||
+    low.includes('drive.google.com') ||
+    low.includes('docs.google.com') ||
+    low.includes('archivos.mpfn.gob.pe') ||
+    low.includes('descargar_bases') ||
+    low.includes('descargar_tdr') ||
+    low.includes('/anexo-archivo/');
+  return isDirectDoc ? 3 : 2;
+}
+
+function pickBetterOfficialUrl(nextUrl?: string, prevUrl?: string): string | undefined {
+  const rNext = rankOfficialUrl(nextUrl);
+  const rPrev = rankOfficialUrl(prevUrl);
+  if (rNext === 0 && rPrev === 0) return undefined;
+  if (rPrev > rNext) return prevUrl?.trim();
+  return (nextUrl || prevUrl)?.trim();
+}
+
+function mergeOfficialDocuments(
+  nextDocs?: { title: string; url: string; category?: string }[],
+  prevDocs?: { title: string; url: string; category?: string }[]
+): { title: string; url: string; category?: string }[] | undefined {
+  const combined: { title: string; url: string; category?: string }[] = [];
+  for (const list of [nextDocs, prevDocs]) {
+    if (!Array.isArray(list)) continue;
+    for (const d of list) {
+      if (!d?.url) continue;
+      const cleanUrl = d.url.trim();
+      if (!cleanUrl || isCompetitorUrl(cleanUrl)) continue;
+      if (!combined.some(x => x.url.toLowerCase() === cleanUrl.toLowerCase())) {
+        combined.push({ ...d, url: cleanUrl });
+      }
+    }
+  }
+  if (combined.length === 0) return undefined;
+  const hasReal = combined.some(d => !isGobSearchFallbackUrl(d.url));
+  const filtered = hasReal ? combined.filter(d => !isGobSearchFallbackUrl(d.url)) : combined;
+  return filtered.length > 0 ? filtered : undefined;
+}
+
 function sanitizeJobListForDisk(mergedJobs: JobPosting[]): JobPosting[] {
   return mergedJobs.map((j) => {
     const fallbackPortal = getOfficialEntityPortalUrl(j.entity_name, j.sector_type);
     const cleanApply = sanitizeOfficialUrl(j.apply_url, fallbackPortal, j.entity_name, j.sector_type);
-    const cleanBases = (j.bases_pdf_url && !isCompetitorUrl(j.bases_pdf_url) && !isGenericPublicationUrl(j.bases_pdf_url))
+    const cleanBases = (j.bases_pdf_url && !isCompetitorUrl(j.bases_pdf_url) && !isGenericPublicationUrl(j.bases_pdf_url) && !isGobSearchFallbackUrl(j.bases_pdf_url))
       ? sanitizeOfficialUrl(j.bases_pdf_url, cleanApply, j.entity_name, j.sector_type)
       : cleanApply;
     const cleanLogo = (j.entity_logo && isCompetitorUrl(j.entity_logo))
       ? extractServirEntityLogo(j.entity_name)
       : (j.entity_logo || extractServirEntityLogo(j.entity_name));
     const validPlazas = filterValidCdPlazas(j.plazas, j.entity_name);
+    const cleanDocs = mergeOfficialDocuments(j.official_documents, undefined);
     return {
       ...j,
       entity_logo: cleanLogo,
@@ -825,6 +872,7 @@ function sanitizeJobListForDisk(mergedJobs: JobPosting[]): JobPosting[] {
       bases_pdf_url: cleanBases,
       fuente_url: cleanApply,
       scrape_source_url: cleanApply,
+      official_documents: cleanDocs,
       plazas: validPlazas.length > 0 ? validPlazas : undefined,
     };
   });
@@ -850,12 +898,22 @@ async function flushCdJobsAsync(jobsToPersist: JobPosting[]): Promise<void> {
       const existing = jobMap.get(key);
       if (existing) {
         const validExistingPlazas = filterValidCdPlazas(existing.plazas, existing.entity_name || j.entity_name);
+        const bestApply = pickBetterOfficialUrl(j.apply_url, existing.apply_url) || existing.apply_url || j.apply_url;
+        const bestBases = pickBetterOfficialUrl(j.bases_pdf_url, existing.bases_pdf_url) || bestApply;
+        const bestDocs = mergeOfficialDocuments(j.official_documents, existing.official_documents);
         jobMap.set(key, {
           ...existing,
           ...j,
           plazas: validNewPlazas.length > 0 ? validNewPlazas : (validExistingPlazas.length > 0 ? validExistingPlazas : undefined),
-          bases_pdf_url: j.bases_pdf_url || existing.bases_pdf_url,
-          apply_url: j.apply_url || existing.apply_url,
+          bases_pdf_url: bestBases,
+          apply_url: bestApply,
+          fuente_url: bestApply,
+          anexos_url: pickBetterOfficialUrl(j.anexos_url, existing.anexos_url),
+          guia_postulante_url: pickBetterOfficialUrl(j.guia_postulante_url, existing.guia_postulante_url),
+          cronograma_url: pickBetterOfficialUrl(j.cronograma_url, existing.cronograma_url),
+          resultados_url: pickBetterOfficialUrl(j.resultados_url, existing.resultados_url),
+          comunicados_url: pickBetterOfficialUrl(j.comunicados_url, existing.comunicados_url),
+          official_documents: bestDocs,
         });
       } else {
         jobMap.set(key, {
@@ -1481,6 +1539,7 @@ export async function fetchAndParseIndividualCdJob(slugOrUrl: string): Promise<J
           : getOfficialEntityPortalUrl(finalEntity, finalSector),
       cronograma_url: enriched.directCronogramaUrl,
       anexos_url: enriched.directAnexosUrl,
+      guia_postulante_url: enriched.directGuiaUrl,
       resultados_url: enriched.directResultadosUrl,
       comunicados_url: enriched.directComunicadosUrl,
       official_documents: enriched.official_documents,
@@ -1507,10 +1566,18 @@ export async function fetchAndParseIndividualCdJob(slugOrUrl: string): Promise<J
 // 4.1 Enriquecedor de Plazas y Bases Oficiales Individuales para ConvocatoriasDeTrabajo
 const CD_ENRICHED_CACHE = new Map<string, {
   plazas: JobPlaza[];
+  entity_name?: string;
+  region?: string;
+  salary_text?: string;
+  sector_type?: JobPosting['sector_type'];
+  end_date?: string;
   directBasesUrl?: string;
   directAnexosUrl?: string;
+  directGuiaUrl?: string;
+  directCronogramaUrl?: string;
   directResultadosUrl?: string;
   directComunicadosUrl?: string;
+  directApplyUrl?: string;
   official_documents?: { title: string; url: string; category?: string }[];
   vacancies_count?: number;
 }>();
@@ -1524,6 +1591,7 @@ export async function extractPlazasAndBasesFromCdUrl(fuenteUrl: string): Promise
   end_date?: string;
   directBasesUrl?: string;
   directAnexosUrl?: string;
+  directGuiaUrl?: string;
   directCronogramaUrl?: string;
   directResultadosUrl?: string;
   directComunicadosUrl?: string;
@@ -1622,11 +1690,189 @@ export async function extractPlazasAndBasesFromCdUrl(fuenteUrl: string): Promise
 
     let directBasesUrl: string | undefined;
     let directAnexosUrl: string | undefined;
+    let directGuiaUrl: string | undefined;
     let directCronogramaUrl: string | undefined;
     let directResultadosUrl: string | undefined;
     let directComunicadosUrl: string | undefined;
     let directApplyUrl: string | undefined;
     const official_documents: { title: string; url: string; category?: string }[] = [];
+
+    const isBlockedExternalHref = (lowHref: string): boolean => {
+      return (
+        !lowHref.startsWith('http://') && !lowHref.startsWith('https://') ||
+        isCompetitorUrl(lowHref) ||
+        lowHref.includes('convocatoriasdetrabajo.com') ||
+        lowHref.includes('bumeran.com') ||
+        lowHref.includes('computrabajo.com') ||
+        lowHref.includes('zonajobs') ||
+        lowHref.includes('indeed.com') ||
+        lowHref.includes('laborum') ||
+        lowHref.includes('whatsapp.com') ||
+        lowHref.includes('facebook.com') ||
+        lowHref.includes('telegram') ||
+        lowHref.includes('t.me/') ||
+        lowHref.includes('tiktok.com') ||
+        lowHref.includes('instagram.com') ||
+        lowHref.includes('youtube.com') ||
+        lowHref.includes('youtu.be') ||
+        lowHref.includes('twitter.com') ||
+        lowHref.includes('x.com/') ||
+        lowHref.includes('linkedin.com') ||
+        lowHref.includes('eepurl.com') ||
+        lowHref.includes('mailchimp') ||
+        lowHref.includes('googlesyndication') ||
+        lowHref.includes('doubleclick') ||
+        lowHref.includes('email-protection') ||
+        lowHref.includes('gob.pe/busquedas') ||
+        lowHref.includes('schema.org') ||
+        lowHref.includes('w3.org')
+      );
+    };
+
+    const addUniqueOfficialDoc = (title: string, url: string, category: string) => {
+      const cleanUrl = url.trim();
+      if (!cleanUrl || isBlockedExternalHref(cleanUrl.toLowerCase())) return;
+      const cleanLabel = decodeHtmlEntities(title)
+        .replace(/^(?:ver|descarga(?:r)?|sigue|consulta(?:r)?|ingresa(?:r)?)\s+aqu[ií]\s*:?\s*/i, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!official_documents.some(d => d.url.toLowerCase() === cleanUrl.toLowerCase())) {
+        official_documents.push({
+          title: cleanLabel || category,
+          url: cleanUrl,
+          category
+        });
+      }
+    };
+
+    const extractOfficialLinksFromHtml = (sourceHtml: string, plaza?: JobPlaza) => {
+      const subLinks = [...sourceHtml.matchAll(/<a[^>]+href=['"]([^'"]+)['"][^>]*>([\s\S]*?)<\/a>/gi)];
+      let bestPlazaFileUrl: string | undefined;
+      let bestPlazaPortalUrl: string | undefined;
+
+      for (const sm of subLinks) {
+        const rawHref = decodeHtmlEntities(sm[1]).trim();
+        const textContent = decodeHtmlEntities(sm[2].replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+        const lowHref = rawHref.toLowerCase();
+        const lowText = textContent.toLowerCase();
+
+        if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:') || isBlockedExternalHref(lowHref)) {
+          continue;
+        }
+
+        const isPdfOrDrive =
+          lowHref.includes('.pdf') ||
+          lowHref.includes('drive.google.com') ||
+          lowHref.includes('docs.google.com') ||
+          lowHref.includes('archivos.mpfn.gob.pe/convoca/anexo-archivo/') ||
+          lowHref.includes('descargar_bases') ||
+          lowHref.includes('descargar_tdr');
+
+        const isOfficeOrArchive = /\.(docx?|xlsx?|zip|rar)(\?|$)/i.test(lowHref);
+        const isFile = isPdfOrDrive || isOfficeOrArchive;
+
+        const isOfficialDomain =
+          lowHref.includes('.gob.pe') ||
+          lowHref.includes('.edu.pe') ||
+          lowHref.includes('.mil.pe') ||
+          lowHref.includes('.sld.pe') ||
+          lowHref.includes('.org.pe') ||
+          lowHref.includes('.com.pe') ||
+          lowHref.includes('.pe/') ||
+          lowHref.includes('hiringroom.com') ||
+          lowHref.includes('evaluar.com');
+
+        if (!isFile && !isOfficialDomain) continue;
+
+        const isAnexo = /anexo|declaraci|ddjj|formato|formulario|ficha\s+de\s+postul/i.test(lowText + ' ' + lowHref);
+        const isGuia = /gu[ií]a|instructivo|manual\s+de\s+(?:usuario|postul|registro)/i.test(lowText + ' ' + lowHref);
+        const isCronograma = /cronograma/i.test(lowText + ' ' + lowHref);
+        const isPerfil = /perfil|tdr|t[eé]rminos?\s+de\s+referencia/i.test(lowText + ' ' + lowHref);
+        const isBases = /base|convocatoria\s+completa/i.test(lowText + ' ' + lowHref);
+        const isResultado = /resultado|m[eé]rito|evaluaci[oó]n\s+curricular/i.test(lowText);
+        const isComunicado = /comunicado/i.test(lowText);
+        const isPostula = /postul|inscr|sistema\s+de\s+(?:publicaci|postul|convocatoria)/i.test(lowText);
+
+        // 1. Enlace oficial de postulación / portal directo (preferir URL no-archivo)
+        if (!isFile && (isPostula || isBases || lowText.includes('convocatoria'))) {
+          if (!directApplyUrl) {
+            directApplyUrl = rawHref;
+          } else if (isPostula && !isComunicado && !isResultado) {
+            directApplyUrl = rawHref;
+          }
+          if (!bestPlazaPortalUrl && !isComunicado && !isResultado) {
+            bestPlazaPortalUrl = rawHref;
+          }
+        }
+
+        // 2. Archivos directos (PDF, DOCX, XLSX, Drive)
+        if (isFile) {
+          let category = 'Bases Oficiales (PDF)';
+          let fallbackTitle = 'Bases Oficiales del Concurso';
+          if (isAnexo || isOfficeOrArchive) {
+            category = 'Anexos y Declaraciones Juradas';
+            fallbackTitle = 'Anexos y Formatos Oficiales';
+            if (!directAnexosUrl) directAnexosUrl = rawHref;
+          } else if (isGuia) {
+            category = 'Guía del Postulante (PDF)';
+            fallbackTitle = 'Guía / Instructivo de Postulación';
+            if (!directGuiaUrl) directGuiaUrl = rawHref;
+          } else if (isPerfil && !isBases) {
+            category = 'Perfil del Puesto / TDR (PDF)';
+            fallbackTitle = plaza ? `Perfil del Puesto - ${plaza.title}` : 'Perfil del Puesto (TDR)';
+            if (!bestPlazaFileUrl) bestPlazaFileUrl = rawHref;
+            if (!directBasesUrl) directBasesUrl = rawHref;
+          } else if (isCronograma && !isBases) {
+            category = 'Cronograma Oficial (PDF)';
+            fallbackTitle = 'Cronograma Oficial del Concurso';
+            if (!directCronogramaUrl) directCronogramaUrl = rawHref;
+          } else {
+            category = 'Bases Oficiales (PDF)';
+            fallbackTitle = 'Bases Oficiales del Concurso';
+            bestPlazaFileUrl = rawHref;
+            if (!directBasesUrl || !/\.(pdf)(\?|$)/i.test(directBasesUrl) && !directBasesUrl.includes('drive.google.com')) {
+              directBasesUrl = rawHref;
+            }
+          }
+
+          if (isCronograma && !directCronogramaUrl) directCronogramaUrl = rawHref;
+          if (isAnexo && !directAnexosUrl) directAnexosUrl = rawHref;
+
+          const docLabel = textContent && textContent.length >= 4
+            ? (isPerfil && plaza ? `${textContent} (${plaza.cas_code || plaza.title.slice(0, 40)})` : textContent)
+            : fallbackTitle;
+          addUniqueOfficialDoc(docLabel, rawHref, category);
+        } else {
+          // 3. Enlaces institucionales oficiales (portales de bases, postulación, resultados, comunicados)
+          if (isBases && !directBasesUrl) {
+            directBasesUrl = rawHref;
+          }
+          if (isCronograma && !directCronogramaUrl) {
+            directCronogramaUrl = rawHref;
+          }
+          if (isResultado && !directResultadosUrl) {
+            directResultadosUrl = rawHref;
+          }
+          if (isComunicado && !directComunicadosUrl) {
+            directComunicadosUrl = rawHref;
+          }
+          if (isPostula || isBases) {
+            const portalTitle = isPostula
+              ? `Portal Oficial de Postulación y Bases — ${entity_name || 'Entidad Convocante'}`
+              : (textContent || `Portal Oficial de Convocatorias — ${entity_name || 'Entidad Convocante'}`);
+            addUniqueOfficialDoc(portalTitle, rawHref, 'Portal Oficial de Convocatoria');
+          }
+        }
+      }
+
+      if (plaza) {
+        if (bestPlazaFileUrl) {
+          plaza.bases_url = bestPlazaFileUrl;
+        } else if (bestPlazaPortalUrl) {
+          plaza.bases_url = bestPlazaPortalUrl;
+        }
+      }
+    };
 
     // 2. Extraer plazas individuales únicamente desde <section class="convocatorias-grid"> (evitar recomendaciones laterales)
     const plazas: JobPlaza[] = [];
@@ -1708,104 +1954,42 @@ export async function extractPlazasAndBasesFromCdUrl(fuenteUrl: string): Promise
       }
     }
 
-    // 3. Enriquecer las oportunidades laborales con sus bases PDF oficiales, cronogramas y enlaces de postulación
-    const plazasToFetch = plazas.filter(p => p.bases_url && p.bases_url.includes('oportunidad-laboral-')).slice(0, 8);
+    // 3. Enriquecer las oportunidades laborales con sus bases PDF oficiales, cronogramas, anexos, guías y enlaces de postulación
+    const plazasToFetch = plazas.filter(p => p.bases_url && p.bases_url.includes('oportunidad-laboral-')).slice(0, 5);
     if (plazasToFetch.length > 0) {
       await Promise.all(plazasToFetch.map(async (p) => {
         try {
           if (!p.bases_url) return;
-          const opRes = await fetch(p.bases_url, { headers, signal: AbortSignal.timeout(6000) });
+          const opRes = await fetch(p.bases_url, { headers, signal: AbortSignal.timeout(5500) });
           if (!opRes.ok) return;
           const opHtml = await opRes.text();
 
-          const subLinks = [...opHtml.matchAll(/<a[^>]+href=['"]([^'"]+)['"][^>]*>([\s\S]*?)<\/a>/gi)];
-          for (const sm of subLinks) {
-            let rawHref = sm[1].trim();
-            const textContent = sm[2].replace(/<[^>]+>/g, '').trim();
-            const lowHref = rawHref.toLowerCase();
-            const lowText = textContent.toLowerCase();
-
-            if (
-              !rawHref ||
-              rawHref.startsWith('#') ||
-              rawHref.startsWith('javascript:') ||
-              lowHref.includes('convocatoriasdetrabajo.com') ||
-              lowHref.includes('whatsapp.com') ||
-              lowHref.includes('facebook.com') ||
-              lowHref.includes('telegram') ||
-              lowHref.includes('email-protection')
-            ) {
-              continue;
-            }
-
-            const isDriveOrPdf = 
-              lowHref.includes('drive.google.com') || 
-              lowHref.includes('docs.google.com') || 
-              lowHref.includes('.pdf');
-
-            const isOfficialDomain = 
-              lowHref.includes('.gob.pe') || 
-              lowHref.includes('.edu.pe') || 
-              lowHref.includes('.mil.pe');
-
-            // Enlace oficial de postulación
-            if (!directApplyUrl && (lowText.includes('postul') || lowText.includes('inscr') || lowText.includes('registro')) && (isOfficialDomain || !lowHref.includes('google.com'))) {
-              directApplyUrl = rawHref;
-            }
-
-            // Bases oficiales en PDF o Drive
-            if (isDriveOrPdf || (isOfficialDomain && (lowText.includes('base') || lowText.includes('convocatoria')))) {
-              p.bases_url = rawHref;
-              if (!directBasesUrl && (isDriveOrPdf || lowText.includes('base'))) {
-                directBasesUrl = rawHref;
-              }
-              if (!official_documents.some(d => d.url === rawHref)) {
-                official_documents.push({
-                  title: `${textContent.replace(/^ver aqu[ií]\s*/i, '').trim() || 'Bases Oficiales'} - ${p.title}`,
-                  url: rawHref,
-                  category: 'Bases'
-                });
-              }
-            }
-
-            // Cronograma
-            if (isDriveOrPdf && lowText.includes('cronograma')) {
-              if (!directCronogramaUrl) directCronogramaUrl = rawHref;
-              if (!official_documents.some(d => d.url === rawHref)) {
-                official_documents.push({
-                  title: `${textContent.replace(/^ver aqu[ií]\s*/i, '').trim() || 'Cronograma Oficial'} - ${p.title}`,
-                  url: rawHref,
-                  category: 'Cronograma'
-                });
-              }
-            }
-
-            // Anexos
-            if ((isDriveOrPdf || lowHref.endsWith('.docx') || lowHref.endsWith('.doc')) && (lowText.includes('anexo') || lowText.includes('declaraci'))) {
-              if (!directAnexosUrl) directAnexosUrl = rawHref;
-              if (!official_documents.some(d => d.url === rawHref)) {
-                official_documents.push({
-                  title: `${textContent.replace(/^ver aqu[ií]\s*/i, '').trim() || 'Anexos'} - ${p.title}`,
-                  url: rawHref,
-                  category: 'Anexos'
-                });
-              }
-            }
-
-            // Resultados
-            if ((isDriveOrPdf || isOfficialDomain) && (lowText.includes('resultado') || lowText.includes('m[eé]rito'))) {
-              if (!directResultadosUrl) directResultadosUrl = rawHref;
-            }
-          }
+          extractOfficialLinksFromHtml(opHtml, p);
 
           // Perfeccionar formación académica de la subpágina si estaba disponible
           const subReqMatch = opHtml.match(/<span>\s*(?:Formaci[oó]n|Se\s*requiere|Pueden\s*postular|Perfil|Grado|Nivel|Estudios)[^:]*:\s*<\/span>\s*([^<]+)/i);
           if (subReqMatch && (!p.education || p.education.includes('bases oficiales'))) {
-            p.education = subReqMatch[1].trim();
+            p.education = decodeHtmlEntities(subReqMatch[1].trim());
           }
         } catch {}
       }));
+    } else {
+      // Páginas individuales (oportunidad-laboral-*) u ofertas sin sub-plazas: extraer enlaces oficiales directo del HTML principal
+      extractOfficialLinksFromHtml(html);
     }
+
+    // Priorizar el orden de official_documents: 1. Bases PDF -> 2. Perfil/TDR -> 3. Anexos/DDJJ -> 4. Guías -> 5. Cronograma -> 6. Portal Oficial
+    const docCategoryRank = (cat?: string): number => {
+      const c = (cat || '').toLowerCase();
+      if (c.includes('bases')) return 1;
+      if (c.includes('perfil') || c.includes('tdr')) return 2;
+      if (c.includes('anexo') || c.includes('declaraci')) return 3;
+      if (c.includes('guía') || c.includes('guia')) return 4;
+      if (c.includes('cronograma')) return 5;
+      if (c.includes('portal')) return 6;
+      return 7;
+    };
+    official_documents.sort((a, b) => docCategoryRank(a.category) - docCategoryRank(b.category));
 
     // 4. Asegurar que NINGUNA plaza apunte a enlaces rotos o competidores
     const safeFallbackTarget = directBasesUrl || directApplyUrl;
@@ -1831,6 +2015,7 @@ export async function extractPlazasAndBasesFromCdUrl(fuenteUrl: string): Promise
       end_date,
       directBasesUrl,
       directAnexosUrl,
+      directGuiaUrl,
       directCronogramaUrl,
       directResultadosUrl,
       directComunicadosUrl,
@@ -2208,6 +2393,98 @@ export async function scrapeServirOfertas(maxPages = 15): Promise<JobPosting[]> 
   return cachedServirJobs.data;
 }
 
+// 5b. Enriquecimiento automático en lote de bases PDF, DOCX y portales reales para convocatorias vigentes
+export async function enrichActiveCdJobsInBatch(options?: {
+  limit?: number;
+  concurrency?: number;
+}): Promise<{ attempted: number; enriched: number; totalActive: number }> {
+  const limit = options?.limit ?? 35;
+  const concurrency = Math.max(1, Math.min(options?.concurrency ?? 5, 10));
+  const diskJobs = loadPersistedCdJobs();
+  if (diskJobs.length === 0) return { attempted: 0, enriched: 0, totalActive: 0 };
+
+  const todayIso = getIsoDateOffset(0);
+  const activeJobs = diskJobs.filter(
+    j => j && j.status === 'Vigente' && (!j.end_date || j.end_date >= todayIso)
+  );
+
+  const candidates = activeJobs
+    .filter(j => {
+      if (!j.slug) return false;
+      const isCdSlug = j.slug.startsWith('oferta-de-empleo-') || j.slug.startsWith('oportunidad-laboral-') || j.id?.startsWith('job-cd-');
+      if (!isCdSlug) return false;
+      const hasRealOfficialDocs = Array.isArray(j.official_documents) &&
+        j.official_documents.some(d => d?.url && !isCompetitorUrl(d.url) && !isGobSearchFallbackUrl(d.url));
+      const hasDirectPdf = rankOfficialUrl(j.bases_pdf_url) >= 3;
+      const isSearchOnly = isGobSearchFallbackUrl(j.apply_url) || isGobSearchFallbackUrl(j.bases_pdf_url);
+      return isSearchOnly || (!hasDirectPdf && !hasRealOfficialDocs);
+    })
+    .slice(0, limit);
+
+  if (candidates.length === 0) {
+    return { attempted: 0, enriched: 0, totalActive: activeJobs.length };
+  }
+
+  let enriched = 0;
+  const updatedJobs: JobPosting[] = [];
+  let cursor = 0;
+
+  const worker = async () => {
+    while (cursor < candidates.length) {
+      const job = candidates[cursor++];
+      const cdUrl = `https://www.convocatoriasdetrabajo.com/${job.slug}.html`;
+      try {
+        const res = await extractPlazasAndBasesFromCdUrl(cdUrl);
+        const validPlazas = filterValidCdPlazas(res.plazas, res.entity_name || job.entity_name);
+        const hasNewData = Boolean(
+          res.directBasesUrl ||
+          res.directApplyUrl ||
+          res.directAnexosUrl ||
+          res.directGuiaUrl ||
+          (res.official_documents && res.official_documents.length > 0) ||
+          validPlazas.length > 0
+        );
+        if (hasNewData) {
+          const bestApply = pickBetterOfficialUrl(res.directApplyUrl, job.apply_url) || job.apply_url;
+          const bestBases = pickBetterOfficialUrl(res.directBasesUrl, job.bases_pdf_url) || bestApply;
+          const mergedDocs = mergeOfficialDocuments(res.official_documents, job.official_documents);
+          updatedJobs.push({
+            ...job,
+            entity_name: (job.entity_name === 'Sector Público' && res.entity_name) ? res.entity_name : job.entity_name,
+            region: (job.region === 'Nacional' && res.region) ? res.region : job.region,
+            salary_text: (job.salary_text === 'Según plaza convocada' && res.salary_text) ? res.salary_text : job.salary_text,
+            end_date: res.end_date || job.end_date,
+            vacancies_count: res.vacancies_count || job.vacancies_count,
+            apply_url: bestApply,
+            fuente_url: bestApply,
+            bases_pdf_url: bestBases,
+            anexos_url: pickBetterOfficialUrl(res.directAnexosUrl, job.anexos_url),
+            guia_postulante_url: pickBetterOfficialUrl(res.directGuiaUrl, job.guia_postulante_url),
+            cronograma_url: pickBetterOfficialUrl(res.directCronogramaUrl, job.cronograma_url),
+            resultados_url: pickBetterOfficialUrl(res.directResultadosUrl, job.resultados_url),
+            comunicados_url: pickBetterOfficialUrl(res.directComunicadosUrl, job.comunicados_url),
+            official_documents: mergedDocs,
+            plazas: validPlazas.length > 0 ? validPlazas : job.plazas,
+          });
+          enriched++;
+        }
+      } catch {
+        // continuar con el siguiente empleo
+      }
+    }
+  };
+
+  await Promise.all(Array.from({ length: Math.min(concurrency, candidates.length) }, () => worker()));
+
+  if (updatedJobs.length > 0) {
+    await flushCdJobsAsync(updatedJobs);
+    reloadCdJobsCacheFromDisk();
+    (globalThis as any).__INVALIDATE_GLOBAL_JOBS_CACHE__?.();
+  }
+
+  return { attempted: candidates.length, enriched, totalActive: activeJobs.length };
+}
+
 // 6. Orquestador Principal de Ingesta Nivel Dios
 export async function runFullJobScraper(options?: { forceRefresh?: boolean }): Promise<ScrapedJobResult> {
   const forceRefresh = options?.forceRefresh ?? true;
@@ -2237,8 +2514,13 @@ export async function runFullJobScraper(options?: { forceRefresh?: boolean }): P
         : Promise.resolve({ count: cachedServirJobs.data.length, status: 'cached' as const })
     ]);
 
-    // Esperar a que termine cualquier flush pendiente y compactar disco + Supabase + submissions (>7d)
+    // Esperar a que termine cualquier flush pendiente, enriquecer bases PDF oficiales de nuevas ofertas y compactar disco + Supabase + submissions (>7d)
     await cdFlushQueue.catch(() => {});
+    if (forceRefresh) {
+      await enrichActiveCdJobsInBatch({ limit: 40, concurrency: 5 }).catch((e) =>
+        console.warn('⚠️ [Batch Enrich] Error parcial enriqueciendo bases:', e)
+      );
+    }
     const [compactStats, dbPruneStats] = await Promise.all([
       purgeAndCompactCdJobsOnDisk(DEFAULT_EXPIRED_RETENTION_DAYS),
       purgeExpiredSubmissionsAndSupabase(DEFAULT_EXPIRED_RETENTION_DAYS),

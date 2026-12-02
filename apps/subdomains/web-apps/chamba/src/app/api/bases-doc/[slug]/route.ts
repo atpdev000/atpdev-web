@@ -102,8 +102,8 @@ export async function GET(
     const jobFromCatalog =
       cachedReal?.servirDetail?.puesto
         ? null
-        : (await getJobPostingBySlug(decodedSlug, { skipRemoteEnrichment: true })) ||
-          (await getJobPostingBySlug(slug, { skipRemoteEnrichment: true }));
+        : (await getJobPostingBySlug(decodedSlug)) ||
+          (await getJobPostingBySlug(slug));
 
     const job = jobFromCatalog || (cachedReal?.servirDetail?.puesto
       ? {

@@ -91,52 +91,6 @@ export function PlazasList({
         </div>
       </div>
 
-      {/* Quick Access Official Document Banner */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-xs">
-        <div className="flex items-center gap-2">
-          <ShieldCheck size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span className="text-slate-700 dark:text-slate-300 font-medium">
-            Bases oficiales y portal real de <b className="text-slate-900 dark:text-white">{cleanEntity}</b>:
-          </span>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {realGlobalPdf && (
-            <a
-              href={realGlobalPdf}
-              target="_blank"
-              rel="nofollow noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs transition-colors shadow-xs cursor-pointer"
-            >
-              <FileText size={13} />
-              <span>Descargar Bases Oficiales (PDF)</span>
-              <ExternalLink size={11} />
-            </a>
-          )}
-          {realAnexosUrl && (
-            <a
-              href={realAnexosUrl}
-              target="_blank"
-              rel="nofollow noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-600 font-semibold text-xs transition-colors cursor-pointer"
-            >
-              <span>Descargar Anexos Oficiales (PDF)</span>
-              <ExternalLink size={11} />
-            </a>
-          )}
-          {realPortalUrl && (
-            <a
-              href={realPortalUrl}
-              target="_blank"
-              rel="nofollow noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-600 font-semibold text-xs transition-colors cursor-pointer"
-            >
-              <span>Ir a la Página Oficial de las Bases</span>
-              <ExternalLink size={11} />
-            </a>
-          )}
-        </div>
-      </div>
-
       {/* Filter Input if more than 3 plazas */}
       {cleanedPlazas.length > 3 && (
         <div className="relative">
@@ -267,10 +221,10 @@ export function PlazasList({
                         href={directDocHref}
                         target="_blank"
                         rel="nofollow noopener noreferrer"
-                        className="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+                        className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer shadow-2xs"
                       >
                         <FileText size={13} />
-                        <span>Descargar Bases Oficiales (PDF)</span>
+                        <span>Bases / Perfil (PDF)</span>
                         <ExternalLink size={11} />
                       </a>
                     )}

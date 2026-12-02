@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { 
   ShieldCheck, MapPin, ExternalLink, Clock, FileText, CheckCircle2, 
-  ChevronRight, FileCheck2, UserCheck
+  ChevronRight, FileCheck2, UserCheck, Calendar, BookOpen, ClipboardCheck, Globe
 } from "lucide-react";
 import { CvMatcherTool } from "@/components/CvMatcherTool";
 import { SaveJobButton } from "@/components/SaveJobButton";
@@ -399,6 +399,35 @@ export default async function JobDetailPage({
     job.sector_type
   );
 
+  let officialPortalHost = 'gob.pe';
+  try {
+    officialPortalHost = new URL(cleanApplyUrl).hostname.replace(/^www\./i, '');
+  } catch {
+    officialPortalHost = 'Portal Oficial';
+  }
+  const isSearchFallbackApply = cleanApplyUrl.toLowerCase().includes('gob.pe/busquedas');
+
+  // Documentos complementarios reales y distintos (evitar duplicar enlaces repetidos)
+  const extraOfficialLinks: { label: string; url: string; kind: 'anexos' | 'guia' | 'cronograma' | 'resultados' | 'cuadro' }[] = [];
+  const seenExtra = new Set<string>([cleanApplyUrl.toLowerCase()]);
+  if (cleanBasesUrl && isBasesDoc) seenExtra.add(cleanBasesUrl.toLowerCase());
+  const tryPushExtra = (
+    url: string | undefined,
+    label: string,
+    kind: 'anexos' | 'guia' | 'cronograma' | 'resultados' | 'cuadro'
+  ) => {
+    if (!url || !url.startsWith('http') || isCompetitorUrl(url) || url.toLowerCase().includes('gob.pe/busquedas')) return;
+    const norm = url.trim().toLowerCase();
+    if (seenExtra.has(norm)) return;
+    seenExtra.add(norm);
+    extraOfficialLinks.push({ label, url: url.trim(), kind });
+  };
+  tryPushExtra(job.anexos_url, 'Anexos y Declaraciones Juradas', 'anexos');
+  tryPushExtra(job.guia_postulante_url, 'Guía / Instructivo del Postulante', 'guia');
+  tryPushExtra(job.cronograma_url, 'Cronograma Oficial del Concurso', 'cronograma');
+  tryPushExtra(job.cuadro_plazas_url, 'Cuadro de Distribución de Plazas', 'cuadro');
+  tryPushExtra(job.resultados_url, 'Resultados Oficiales', 'resultados');
+
   const hasMultiplePlazas = Boolean(job.plazas && job.plazas.length > 1);
   const distinctPlazaBases = hasMultiplePlazas
     ? Array.from(new Set(job.plazas!.map(p => p.bases_url).filter(Boolean)))
@@ -579,46 +608,44 @@ export default async function JobDetailPage({
           {/* Large Visual Countdown Clock (Semáforo de Cierre) */}
           <JobCountdownClock endDate={job.end_date} status={isFinalized ? 'Finalizado' : job.status} size="lg" />
 
-          {/* Social Share & Direct Apply Quick Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
-              <span className="font-medium">Compartir:</span>
-              <a
-                href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${job.title} - ${job.entity_name} en Chamba Pro: ${SITE_URL}/empleos/${job.slug}`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/40 dark:hover:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60 transition-colors font-semibold"
-              >
-                WhatsApp
-              </a>
-              <a
-                href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`${SITE_URL}/empleos/${job.slug}`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors font-semibold"
-              >
-                Facebook
-              </a>
-              <a
-                href={`https://t.me/share/url?url=${encodeURIComponent(`${SITE_URL}/empleos/${job.slug}`)}&text=${encodeURIComponent(`${job.title} - ${job.entity_name} en Chamba Pro`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors font-semibold"
-              >
-                Telegram
-              </a>
-              <a
-                href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`${SITE_URL}/empleos/${job.slug}`)}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors font-semibold"
-              >
-                LinkedIn
-              </a>
-            </div>
-
+          {/* Action Row & Share Bar */}
+          <div className="space-y-4 pt-2 border-t border-slate-100 dark:border-slate-800">
             <div className="flex flex-wrap items-center gap-2.5">
-              {/* Guardar en Mis Postulaciones */}
+              {/* Acción Principal 1: Postular o Abrir Portal Oficial Directo */}
+              <a
+                href={cleanApplyUrl}
+                target="_blank"
+                rel="nofollow noopener noreferrer"
+                className="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition-colors inline-flex items-center gap-2 cursor-pointer shadow-xs"
+              >
+                <Globe size={15} />
+                <span>{isSearchFallbackApply ? 'Buscar Convocatoria 2026 en Gob.pe' : 'Postular en Portal Oficial'}</span>
+                <ExternalLink size={13} />
+              </a>
+
+              {/* Acción Principal 2: Ir directo al PDF de Bases o a la sección unificada de Documentos Oficiales */}
+              <a
+                href={
+                  cleanBasesUrl && isBasesDoc && !hasDistinctPlazaBases
+                    ? (cleanBasesUrl.includes('drive.google.com/file/d/')
+                        ? cleanBasesUrl.replace(/drive\.google\.com\/file\/d\/([^\/?#]+).*/, 'https://drive.google.com/file/d/$1/preview')
+                        : cleanBasesUrl)
+                    : '#documentos-oficiales'
+                }
+                target={cleanBasesUrl && isBasesDoc && !hasDistinctPlazaBases ? '_blank' : undefined}
+                rel={cleanBasesUrl && isBasesDoc && !hasDistinctPlazaBases ? 'nofollow noopener noreferrer' : undefined}
+                className="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold text-sm transition-colors inline-flex items-center gap-2 cursor-pointer shadow-xs"
+              >
+                <FileText size={15} />
+                <span>
+                  {cleanBasesUrl && isBasesDoc && !hasDistinctPlazaBases
+                    ? 'Abrir Bases Oficiales (PDF)'
+                    : 'Ver Documentos Oficiales'}
+                </span>
+                {cleanBasesUrl && isBasesDoc && !hasDistinctPlazaBases && <ExternalLink size={13} />}
+              </a>
+
+              {/* Herramientas de apoyo al postulante */}
               <SaveJobButton
                 job={{
                   slug: job.slug,
@@ -630,62 +657,66 @@ export default async function JobDetailPage({
                   salary_text: job.salary_text,
                   end_date: job.end_date,
                   apply_url: cleanApplyUrl,
-                  bases_pdf_url: cleanBasesUrl || `/api/bases-doc/${encodeURIComponent(job.slug)}`,
+                  bases_pdf_url: cleanBasesUrl || cleanApplyUrl,
                 }}
               />
 
-              {/* Evaluar CV directo para esta plaza */}
               <a
                 href="#evaluar-cv-plaza"
-                className="px-3.5 py-2.5 rounded-xl bg-cyan-50 hover:bg-cyan-100 dark:bg-cyan-950/40 dark:hover:bg-cyan-900/50 text-cyan-800 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800 font-bold text-xs sm:text-sm transition-colors flex items-center gap-1.5 shadow-xs"
+                className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5"
               >
-                <FileCheck2 size={15} />
+                <FileCheck2 size={15} className="text-emerald-700 dark:text-emerald-400" />
                 <span>Evaluar mi CV</span>
               </a>
 
-              {/* Practicar Entrevista IA contextual */}
               <Link
                 href={`/simulador-entrevista-ia?puesto=${encodeURIComponent(job.title)}&entidad=${encodeURIComponent(job.entity_name)}`}
-                className="px-3.5 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/40 dark:hover:bg-amber-900/50 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 font-bold text-xs sm:text-sm transition-colors flex items-center gap-1.5 shadow-xs"
+                className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5"
               >
-                <UserCheck size={15} />
+                <UserCheck size={15} className="text-amber-600 dark:text-amber-400" />
                 <span>Entrevista IA</span>
               </Link>
+            </div>
 
-              {/* Botón de Bases Oficiales en PDF 100% garantizado en todas las convocatorias */}
-              <a
-                href={
-                  hasDistinctPlazaBases
-                    ? '#plazas-convocadas'
-                    : (cleanBasesUrl && isBasesDoc)
-                      ? (cleanBasesUrl.includes('drive.google.com/file/d/')
-                          ? cleanBasesUrl.replace(/drive\.google\.com\/file\/d\/([^\/?#]+).*/, 'https://drive.google.com/file/d/$1/preview')
-                          : cleanBasesUrl)
-                      : `/api/bases-doc/${encodeURIComponent(job.slug)}`
-                }
-                target={hasDistinctPlazaBases ? undefined : '_blank'}
-                rel={hasDistinctPlazaBases ? undefined : 'nofollow noopener noreferrer'}
-                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition-colors flex items-center gap-2 cursor-pointer shadow-xs"
-              >
-                <FileText size={16} />
-                <span>
-                  {hasDistinctPlazaBases
-                    ? `Ver Plazas y Bases (${job.plazas!.length} Puestos)`
-                    : 'Ver / Descargar Bases (PDF)'}
-                </span>
-                <ExternalLink size={13} />
-              </a>
-
-              {/* Botón para postulación en portal oficial */}
-              <a
-                href={cleanApplyUrl}
-                target="_blank"
-                rel="nofollow noopener noreferrer"
-                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-bold text-xs sm:text-sm transition-colors flex items-center gap-2 cursor-pointer shadow-xs"
-              >
-                <span>{job.official_portal_name ? `Postular en ${job.official_portal_name.replace(/Gob\.pe Convocatorias de Trabajo\s*/i, '').replace(/ - Portal Oficial/i, '')}` : 'Postular en Portal Oficial'}</span>
-                <ExternalLink size={14} />
-              </a>
+            <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="font-medium text-slate-500 dark:text-slate-400 mr-1">Compartir:</span>
+                <a
+                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${job.title} - ${job.entity_name} en Chamba Pro: ${SITE_URL}/empleos/${job.slug}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 dark:bg-slate-800 dark:hover:bg-emerald-950/50 text-slate-700 hover:text-emerald-800 dark:text-slate-300 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 transition-colors font-medium"
+                >
+                  WhatsApp
+                </a>
+                <a
+                  href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(`${SITE_URL}/empleos/${job.slug}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors font-medium"
+                >
+                  Facebook
+                </a>
+                <a
+                  href={`https://t.me/share/url?url=${encodeURIComponent(`${SITE_URL}/empleos/${job.slug}`)}&text=${encodeURIComponent(`${job.title} - ${job.entity_name} en Chamba Pro`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors font-medium"
+                >
+                  Telegram
+                </a>
+                <a
+                  href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(`${SITE_URL}/empleos/${job.slug}`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors font-medium"
+                >
+                  LinkedIn
+                </a>
+              </div>
+              <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
+                Fuente oficial: <strong className="text-slate-700 dark:text-slate-200">{officialPortalHost}</strong>
+              </span>
             </div>
           </div>
         </div>
@@ -750,62 +781,38 @@ export default async function JobDetailPage({
               anexosUrl={job.anexos_url}
             />
 
-            {/* Visor Oficial de Bases Incrustado (100% Garantizado en Todas las Convocatorias) */}
-            <div className="p-6 sm:p-8 rounded-2xl space-y-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 dark:border-white/10 pb-4">
-                <div className="flex items-center gap-2.5">
-                  <FileText className="text-emerald-600 dark:text-emerald-400" size={22} />
-                  <div>
-                    <h2 className="text-xl font-bold font-display text-slate-900 dark:text-white">
-                      Documento Oficial de Bases {hasDistinctPlazaBases ? `- ${job.plazas![0].title}` : 'y Perfil del Puesto (TDR)'}
-                    </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      {hasDistinctPlazaBases
-                        ? 'Visualizando bases del puesto 1. Cada plaza de la lista superior dispone de su propia descarga oficial de bases y TDR.'
-                        : 'Expediente completo con perfil del puesto, requisitos, funciones, cronograma y criterios de evaluación.'}
-                    </p>
+            {/* Visor Oficial de PDF / Google Drive Incrustado (solo cuando existe archivo PDF/Drive oficial real) */}
+            {cleanBasesUrl && isBasesDoc && (
+              <div className="p-5 sm:p-7 rounded-2xl space-y-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+                  <div className="flex items-center gap-2.5">
+                    <FileText className="text-emerald-700 dark:text-emerald-400 shrink-0" size={20} />
+                    <div>
+                      <h2 className="text-lg sm:text-xl font-bold font-display text-slate-900 dark:text-white">
+                        Vista Previa del PDF Oficial {hasDistinctPlazaBases ? `— ${job.plazas![0].title}` : ''}
+                      </h2>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                        Documento oficial original emitido por {job.entity_name}.
+                      </p>
+                    </div>
                   </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
                   <a
                     href={
-                      cleanBasesUrl && isBasesDoc
-                        ? (cleanBasesUrl.includes('drive.google.com/file/d/')
-                            ? cleanBasesUrl.replace(/drive\.google\.com\/file\/d\/([^\/?#]+).*/, 'https://drive.google.com/uc?export=download&id=$1')
-                            : cleanBasesUrl)
-                        : `/api/bases-doc/${encodeURIComponent(job.slug)}?print=1`
+                      cleanBasesUrl.includes('drive.google.com/file/d/')
+                        ? cleanBasesUrl.replace(/drive\.google\.com\/file\/d\/([^\/?#]+).*/, 'https://drive.google.com/file/d/$1/preview')
+                        : cleanBasesUrl
                     }
                     target="_blank"
                     rel="nofollow noopener noreferrer"
-                    className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold font-mono transition-colors flex items-center gap-1.5 border border-slate-200 dark:border-white/10"
+                    className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5 self-start sm:self-center shrink-0"
                   >
-                    <span>📥 Descargar / Imprimir PDF</span>
-                  </a>
-                  <a
-                    href={
-                      cleanBasesUrl && isBasesDoc
-                        ? (cleanBasesUrl.includes('drive.google.com/file/d/')
-                            ? cleanBasesUrl.replace(/drive\.google\.com\/file\/d\/([^\/?#]+).*/, 'https://drive.google.com/file/d/$1/preview')
-                            : cleanBasesUrl)
-                        : `/api/bases-doc/${encodeURIComponent(job.slug)}`
-                    }
-                    target="_blank"
-                    rel="nofollow noopener noreferrer"
-                    className="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold font-display transition-colors flex items-center gap-1.5 shadow-sm"
-                  >
-                    <span>Pantalla Completa</span>
+                    <span>Abrir PDF Original</span>
                     <ExternalLink size={12} />
                   </a>
                 </div>
-              </div>
 
-              <p className="text-xs text-slate-600 dark:text-slate-300">
-                Visualización oficial directa de las bases y términos de referencia para <b className="text-slate-900 dark:text-white">{job.entity_name}</b>:
-              </p>
-
-              {cleanBasesUrl && isBasesDoc ? (
-                cleanBasesUrl.includes('drive.google.com') || cleanBasesUrl.includes('docs.google.com') ? (
-                  <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 h-[560px] bg-slate-950 relative shadow-xl">
+                {cleanBasesUrl.includes('drive.google.com') || cleanBasesUrl.includes('docs.google.com') ? (
+                  <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 h-[520px] bg-slate-100 dark:bg-slate-950">
                     <iframe
                       src={
                         cleanBasesUrl.includes('drive.google.com/file/d/')
@@ -818,77 +825,17 @@ export default async function JobDetailPage({
                     />
                   </div>
                 ) : (
-                  <div className="space-y-4">
-                    <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 h-[560px] bg-slate-900 relative shadow-xl">
-                      <iframe
-                        src={`/api/bases-doc/${encodeURIComponent(job.slug)}?raw_pdf=1&file_url=${encodeURIComponent(cleanBasesUrl)}`}
-                        className="w-full h-full border-0 bg-white"
-                        title={`Visor Oficial de Bases - ${job.title}`}
-                        loading="lazy"
-                      />
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-white/10 text-xs">
-                      <span className="text-slate-500 dark:text-slate-400 font-mono">
-                        {hasDistinctPlazaBases
-                          ? `Visualizando puesto 1. Selecciona otras especialidades en la lista de plazas arriba.`
-                          : `¿Prefieres abrir o descargar el archivo PDF oficial original de la entidad?`}
-                      </span>
-                      <a
-                        href={cleanBasesUrl}
-                        target="_blank"
-                        download
-                        rel="nofollow noopener noreferrer"
-                        className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold font-display text-xs flex items-center gap-1.5 transition-colors shadow-sm"
-                      >
-                        <FileText size={14} />
-                        <span>Abrir / Descargar PDF Oficial</span>
-                        <ExternalLink size={12} />
-                      </a>
-                    </div>
-                  </div>
-                )
-              ) : (
-                <div className="space-y-4">
-                  <div className="rounded-2xl overflow-hidden border border-slate-200 dark:border-white/10 h-[560px] bg-white relative shadow-xl">
+                  <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 h-[520px] bg-white">
                     <iframe
-                      src={`/api/bases-doc/${encodeURIComponent(job.slug)}?embed=1`}
+                      src={`/api/bases-doc/${encodeURIComponent(job.slug)}?raw_pdf=1&file_url=${encodeURIComponent(cleanBasesUrl)}`}
                       className="w-full h-full border-0 bg-white"
-                      title={`Aviso Oficial SERVIR y Enlaces Oficiales de las Bases - ${job.title}`}
+                      title={`Visor Oficial de Bases - ${job.title}`}
                       loading="lazy"
                     />
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-white/10 text-xs">
-                    <span className="text-slate-600 dark:text-slate-300 font-mono">
-                      Aviso oficial registrado en SERVIR Talento Perú y enlaces a las páginas oficiales de las bases:
-                    </span>
-                    <div className="flex flex-wrap items-center gap-2">
-                      {job.slug.startsWith('servir-') && (
-                        <a
-                          href={`/api/bases-doc/${encodeURIComponent(job.slug)}?format=docx`}
-                          target="_blank"
-                          rel="nofollow noopener noreferrer"
-                          className="px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold font-display text-xs flex items-center gap-1.5 transition-colors shadow-sm"
-                        >
-                          <FileText size={14} />
-                          <span>Descargar Word Oficial SERVIR (.docx)</span>
-                          <ExternalLink size={12} />
-                        </a>
-                      )}
-                      <a
-                        href={cleanApplyUrl}
-                        target="_blank"
-                        rel="nofollow noopener noreferrer"
-                        className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold font-display text-xs flex items-center gap-1.5 transition-colors shadow-sm"
-                      >
-                        <FileText size={14} />
-                        <span>Ir a la Página Oficial de las Bases</span>
-                        <ExternalLink size={12} />
-                      </a>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            )}
 
             {/* Resumen Único y Contexto Institucional de la Convocatoria */}
             <div className="p-6 sm:p-8 rounded-2xl space-y-5 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
@@ -1028,242 +975,117 @@ export default async function JobDetailPage({
             />
           </div>
 
-          {/* Sidebar Area */}
-          <div className="space-y-6">
-            
-            {/* Bases PDF Download & Viewer Card */}
-            <div className="p-6 rounded-2xl space-y-4 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-              <div className="flex items-center gap-3 text-amber-700 dark:text-amber-400 font-display font-bold">
-                <FileText size={20} />
-                <span>Bases Oficiales (PDF & Google Drive)</span>
+          {/* Sticky Sidebar Area */}
+          <aside className="space-y-6 lg:sticky lg:top-24">
+            {/* Clean Unified Official Access Card */}
+            <div className="p-5 sm:p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-xs space-y-4">
+              <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                <div>
+                  <h2 className="text-base font-bold font-display text-slate-900 dark:text-white">
+                    Acceso Oficial Directo
+                  </h2>
+                  <p className="text-xs font-mono text-emerald-700 dark:text-emerald-400 mt-0.5 truncate max-w-[230px]">
+                    {officialPortalHost}
+                  </p>
+                </div>
+                <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-[11px] font-semibold shrink-0">
+                  Verificado
+                </span>
               </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Visualiza o descarga el documento oficial de bases del concurso, cronograma y anexos emitidos por {job.entity_name}.
-              </p>
-              
-              <div className="space-y-2 pt-1">
-                {(() => {
-                  const plazaDirectDoc = job.plazas?.find(p => p.bases_url && (
-                    p.bases_url.toLowerCase().includes('.pdf') ||
-                    p.bases_url.toLowerCase().includes('drive.google.com') ||
-                    p.bases_url.toLowerCase().includes('docs.google.com')
-                  ));
 
-                  const rawPdfUrl = 
-                    (job.bases_pdf_url && job.bases_pdf_url.startsWith('http') && !isCompetitorUrl(job.bases_pdf_url))
-                      ? job.bases_pdf_url
-                      : (plazaDirectDoc?.bases_url && plazaDirectDoc.bases_url.startsWith('http') && !isCompetitorUrl(plazaDirectDoc.bases_url) 
-                          ? plazaDirectDoc.bases_url 
-                          : ((job.plazas && job.plazas[0]?.bases_url && job.plazas[0].bases_url.startsWith('http') && !isCompetitorUrl(job.plazas[0].bases_url)) 
-                              ? job.plazas[0].bases_url 
-                              : job.apply_url));
+              <div className="space-y-2.5">
+                <a
+                  href={cleanApplyUrl}
+                  target="_blank"
+                  rel="nofollow noopener noreferrer"
+                  className="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold font-display text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                >
+                  <Globe size={16} />
+                  <span>{isSearchFallbackApply ? 'Buscar en Gob.pe 2026' : 'Postular en Portal Oficial'}</span>
+                  <ExternalLink size={14} />
+                </a>
 
-                  const pdfTargetUrl = sanitizeOfficialUrl(
-                    rawPdfUrl,
-                    cleanApplyUrl,
-                    job.entity_name,
-                    job.sector_type
-                  );
+                {cleanBasesUrl && isBasesDoc ? (
+                  <a
+                    href={cleanBasesUrl}
+                    target="_blank"
+                    rel="nofollow noopener noreferrer"
+                    className="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <FileText size={14} />
+                    <span>Descargar Bases Oficiales (PDF)</span>
+                    <ExternalLink size={12} />
+                  </a>
+                ) : (
+                  <a
+                    href="#documentos-oficiales"
+                    className="w-full py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <FileText size={14} className="text-emerald-700 dark:text-emerald-400" />
+                    <span>Ver Todos los Enlaces Oficiales</span>
+                  </a>
+                )}
 
-                  const lowUrl = (pdfTargetUrl || '').toLowerCase();
-                  const isDoc = (
-                    lowUrl.includes('.pdf') ||
-                    lowUrl.includes('drive.google.com') ||
-                    lowUrl.includes('docs.google.com') ||
-                    lowUrl.includes('archivos.mpfn.gob.pe') ||
-                    lowUrl.includes('/anexo-archivo/') ||
-                    lowUrl.includes('descargar_tdr') ||
-                    lowUrl.includes('descargar_bases') ||
-                    lowUrl.includes('download') ||
-                    lowUrl.includes('.docx') ||
-                    lowUrl.includes('.doc') ||
-                    lowUrl.includes('.xlsx') ||
-                    lowUrl.includes('.xls')
-                  );
+                {job.slug.startsWith('servir-') && (
+                  <a
+                    href={`/api/bases-doc/${encodeURIComponent(job.slug)}?format=docx`}
+                    target="_blank"
+                    rel="nofollow noopener noreferrer"
+                    className="w-full py-2.5 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <FileText size={14} />
+                    <span>Word Oficial SERVIR (.docx)</span>
+                    <ExternalLink size={12} />
+                  </a>
+                )}
+              </div>
 
-                  return (
-                    <>
-                      <a
-                        href={
-                          hasDistinctPlazaBases
-                            ? '#plazas-convocadas'
-                            : isDoc
-                              ? pdfTargetUrl
-                              : `/api/bases-doc/${encodeURIComponent(job.slug)}`
-                        }
-                        target={hasDistinctPlazaBases ? undefined : '_blank'}
-                        rel={hasDistinctPlazaBases ? undefined : 'nofollow noopener noreferrer'}
-                        className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black font-display text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg shadow-emerald-500/20"
-                      >
-                        <FileText size={16} />
-                        <span>
-                          {hasDistinctPlazaBases
-                            ? `VER ${job.plazas!.length} BASES INDIVIDUALES`
-                            : 'ABRIR BASES OFICIALES EN PDF'}
-                        </span>
-                        <ExternalLink size={14} />
-                      </a>
-
-                      {hasDistinctPlazaBases ? (
+              {extraOfficialLinks.length > 0 && (
+                <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                  <p className="text-[11px] font-mono uppercase tracking-wide text-slate-500 dark:text-slate-400">
+                    Documentos complementarios
+                  </p>
+                  <div className="space-y-1.5">
+                    {extraOfficialLinks.map((item) => {
+                      const ItemIcon =
+                        item.kind === 'cronograma'
+                          ? Calendar
+                          : item.kind === 'guia'
+                            ? BookOpen
+                            : item.kind === 'resultados'
+                              ? ClipboardCheck
+                              : FileText;
+                      return (
                         <a
-                          href="#plazas-convocadas"
-                          className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 font-bold font-display text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
-                        >
-                          <span>📋 Elegir entre las {job.plazas!.length} Plazas</span>
-                        </a>
-                      ) : (
-                        <a
-                          href={
-                            isDoc
-                              ? (pdfTargetUrl.includes('drive.google.com/file/d/')
-                                  ? pdfTargetUrl.replace(/drive\.google\.com\/file\/d\/([^\/?#]+).*/, 'https://drive.google.com/uc?export=download&id=$1')
-                                  : pdfTargetUrl)
-                              : `/api/bases-doc/${encodeURIComponent(job.slug)}?print=1`
-                          }
+                          key={item.url}
+                          href={item.url}
                           target="_blank"
                           rel="nofollow noopener noreferrer"
-                          className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 font-bold font-display text-xs transition-all flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                          className="w-full px-3 py-2 rounded-lg bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-slate-800 dark:text-slate-200 text-xs font-medium transition-colors flex items-center justify-between gap-2 cursor-pointer"
                         >
-                          <span>📥 Descargar / Imprimir Bases en PDF</span>
-                        </a>
-                      )}
-
-                      {/* Visor interactivo incrustado para Google Drive / Docs o PDF Oficial */}
-                      <details className="group/preview pt-1">
-                        <summary className="cursor-pointer text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:text-emerald-900 dark:hover:text-emerald-200 py-2.5 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 flex items-center justify-between transition-colors list-none select-none">
-                          <span className="flex items-center gap-2">
-                            <FileText size={14} className="text-emerald-700 dark:text-emerald-400" />
-                            <span>Visualizar bases aquí</span>
+                          <span className="flex items-center gap-2 min-w-0 truncate">
+                            <ItemIcon size={14} className="text-emerald-700 dark:text-emerald-400 shrink-0" />
+                            <span className="truncate">{item.label}</span>
                           </span>
-                          <span className="text-[10px] text-emerald-700 dark:text-emerald-400 group-open/preview:rotate-180 transition-transform">▼</span>
-                        </summary>
-                        <div className="mt-2 rounded-2xl overflow-hidden border border-white/10 h-80 bg-white dark:bg-slate-950/90">
-                          <iframe
-                            src={
-                              isDoc
-                                ? (pdfTargetUrl.includes('drive.google.com/file/d/')
-                                    ? pdfTargetUrl.replace(/drive\.google\.com\/file\/d\/([^\/?#]+).*/, 'https://drive.google.com/file/d/$1/preview')
-                                    : `/api/bases-doc/${encodeURIComponent(job.slug)}?raw_pdf=1&file_url=${encodeURIComponent(pdfTargetUrl)}`)
-                                : `/api/bases-doc/${encodeURIComponent(job.slug)}?embed=1`
-                            }
-                            className="w-full h-full border-0 bg-white"
-                            title="Visor de Bases Oficiales"
-                            loading="lazy"
-                          />
-                        </div>
-                      </details>
-
-                      {job.slug.startsWith('servir-') && (
-                        <a
-                          href={`/api/bases-doc/${encodeURIComponent(job.slug)}?format=docx`}
-                          target="_blank"
-                          rel="nofollow noopener noreferrer"
-                          className="w-full py-2.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-700 dark:text-sky-300 font-bold font-display text-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <span>📝 Convocatoria Oficial en Word (SERVIR .docx)</span>
-                          <ExternalLink size={13} />
+                          <ExternalLink size={12} className="text-slate-400 shrink-0" />
                         </a>
-                      )}
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
-                      {/* Documentos complementarios oficiales emitidos por la institución */}
-                      {job.cuadro_plazas_url && !isCompetitorUrl(job.cuadro_plazas_url) && (
-                        <a
-                          href={job.cuadro_plazas_url}
-                          target="_blank"
-                          rel="nofollow noopener noreferrer"
-                          className="w-full py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/40 text-cyan-300 font-bold font-display text-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <span>📊 Cuadro de Distribución de Plazas</span>
-                          <ExternalLink size={13} />
-                        </a>
-                      )}
-
-                      {job.cronograma_url && !isCompetitorUrl(job.cronograma_url) && (
-                        <a
-                          href={job.cronograma_url}
-                          target="_blank"
-                          rel="nofollow noopener noreferrer"
-                          className="w-full py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold font-display text-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <span>📅 Cronograma Oficial del Concurso</span>
-                          <ExternalLink size={13} />
-                        </a>
-                      )}
-
-                      {job.anexos_url && !isCompetitorUrl(job.anexos_url) && (
-                        <a
-                          href={job.anexos_url}
-                          target="_blank"
-                          rel="nofollow noopener noreferrer"
-                          className="w-full py-2.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 border border-purple-500/40 text-purple-700 dark:text-purple-300 font-bold font-display text-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <span>📝 Anexos Oficiales de Postulación</span>
-                          <ExternalLink size={13} />
-                        </a>
-                      )}
-
-                      {job.guia_postulante_url && !isCompetitorUrl(job.guia_postulante_url) && (
-                        <a
-                          href={job.guia_postulante_url}
-                          target="_blank"
-                          rel="nofollow noopener noreferrer"
-                          className="w-full py-2.5 rounded-xl bg-blue-500/15 hover:bg-blue-500/25 border border-blue-500/40 text-blue-300 font-bold font-display text-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <span>📘 Guía del Postulante / Instructivo</span>
-                          <ExternalLink size={13} />
-                        </a>
-                      )}
-
-                      {job.resultados_url && !isCompetitorUrl(job.resultados_url) && (
-                        <a
-                          href={job.resultados_url}
-                          target="_blank"
-                          rel="nofollow noopener noreferrer"
-                          className="w-full py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-bold font-display text-xs transition-all flex items-center justify-center gap-2 cursor-pointer"
-                        >
-                          <span>📋 Ver Resultados Oficiales</span>
-                          <ExternalLink size={13} />
-                        </a>
-                      )}
-
-                      {(() => {
-                        const targetPortal = hasDistinctPlazaBases
-                          ? cleanApplyUrl
-                          : (job.fuente_url && !isCompetitorUrl(job.fuente_url) ? job.fuente_url : cleanApplyUrl);
-                        if (!targetPortal) return null;
-                        return (
-                          <a
-                            href={targetPortal}
-                            target="_blank"
-                            rel="nofollow noopener noreferrer"
-                            className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 border border-slate-300 dark:border-white/10 text-slate-800 hover:text-slate-950 dark:text-slate-200 dark:hover:text-white font-mono text-xs transition-all flex items-center justify-center gap-2 cursor-pointer mt-2 shadow-sm font-bold"
-                          >
-                            <span>🔗 Ver Portal Institucional Oficial</span>
-                            <ExternalLink size={13} />
-                          </a>
-                        );
-                      })()}
-                    </>
-                  );
-                })()}
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-400">
+                <ShieldCheck size={16} className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
+                <p className="leading-relaxed">
+                  Postulación 100% gratuita y directa en la web oficial de <strong className="text-slate-800 dark:text-slate-200">{job.entity_name}</strong>. Chamba Pro nunca solicita cobros ni intermediarios.
+                </p>
               </div>
-            </div>
-
-            {/* Institutional Guarantee Box */}
-            <div className="p-6 rounded-2xl space-y-3 border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm">
-              <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400 text-xs font-mono font-semibold">
-                <ShieldCheck size={16} />
-                <span>Garantía de Transparencia</span>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                Chamba Pro es una plataforma agregadora verificada. No solicitamos dinero, cobros ni datos personales. Todo trámite de postulación es 100% gratuito y directo en la web oficial del Estado.
-              </p>
             </div>
 
             {/* Sidebar Ad / Sponsor Slot */}
             {canShowAds ? <AdBannerSlot type="sidebar" /> : null}
-
-          </div>
+          </aside>
         </div>
 
         {/* Bottom Horizontal Ad Slot */}
@@ -1301,24 +1123,22 @@ export default async function JobDetailPage({
             <div className="flex items-center gap-2 shrink-0">
               <a
                 href={
-                  hasDistinctPlazaBases
-                    ? '#plazas-convocadas'
-                    : (cleanBasesUrl && isBasesDoc)
-                      ? cleanBasesUrl
-                      : `/api/bases-doc/${encodeURIComponent(job.slug)}`
+                  cleanBasesUrl && isBasesDoc && !hasDistinctPlazaBases
+                    ? cleanBasesUrl
+                    : '#documentos-oficiales'
                 }
-                target={hasDistinctPlazaBases ? undefined : '_blank'}
-                rel={hasDistinctPlazaBases ? undefined : 'nofollow noopener noreferrer'}
+                target={cleanBasesUrl && isBasesDoc && !hasDistinctPlazaBases ? '_blank' : undefined}
+                rel={cleanBasesUrl && isBasesDoc && !hasDistinctPlazaBases ? 'nofollow noopener noreferrer' : undefined}
                 className="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-bold font-mono text-xs border border-slate-200 dark:border-white/10 flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform"
               >
-                <FileText size={14} className="text-emerald-600 dark:text-emerald-400" />
+                <FileText size={14} className="text-emerald-700 dark:text-emerald-400" />
                 <span>Bases</span>
               </a>
               <a
                 href={cleanApplyUrl}
                 target="_blank"
                 rel="nofollow noopener noreferrer"
-                className="btn-brand-gradient px-4 py-2.5 rounded-xl text-white font-black font-display text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/25 active:scale-95 transition-transform"
+                className="px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold font-display text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-transform"
               >
                 <span>Postular</span>
                 <ExternalLink size={13} />

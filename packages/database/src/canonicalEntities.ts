@@ -200,12 +200,20 @@ export const CANONICAL_ENTITIES: CanonicalEntityInfo[] = [
     searchPattern: 'mindef OR "marina de guerra" OR "fuerza aerea"'
   },
   {
+    name: 'PROCURADURÍA GENERAL DEL ESTADO',
+    shortName: 'PGE',
+    convocatoriasUrl: 'https://convocas.pge.gob.pe/',
+    portalName: 'Procuraduría General del Estado - Sistema de Convocatorias',
+    officialRuc: '20606497483',
+    searchPattern: 'pge OR "procuraduria general del estado" OR "procuraduria del estado"'
+  },
+  {
     name: 'MINISTERIO DE JUSTICIA Y DERECHOS HUMANOS',
     shortName: 'MINJUSDH',
-    convocatoriasUrl: 'https://www.gob.pe/institucion/minjus/colecciones/201-convocatorias-de-trabajo',
-    portalName: 'MINJUSDH - Convocatorias de Trabajo CAS',
+    convocatoriasUrl: 'https://convocatoria.minjus.gob.pe/convocatoria/public/index.xhtml',
+    portalName: 'MINJUSDH - Sistema Oficial de Convocatorias CAS',
     officialRuc: '20131371617',
-    searchPattern: 'minjus OR minjusdh'
+    searchPattern: 'minjus OR minjusdh OR "ministerio de justicia"'
   },
   {
     name: 'MINISTERIO DE TRANSPORTES Y COMUNICACIONES',
@@ -726,6 +734,408 @@ export const CANONICAL_ENTITIES: CanonicalEntityInfo[] = [
     portalName: 'Hospital Rezola de Cañete - Portal Oficial de Convocatorias',
     officialRuc: '20201977734',
     searchPattern: '"hospital rezola" OR "rezola cañete"'
+  },
+
+  // Entidades Públicas Nacionales, Salud, Hospitales y Empresas del Estado (Alta Frecuencia)
+  {
+    name: 'SERVICIO DE ADMINISTRACIÓN TRIBUTARIA DE LIMA',
+    shortName: 'SAT LIMA',
+    convocatoriasUrl: 'https://www.sat.gob.pe/websitev9/Servicios/Convocatorias',
+    portalName: 'SAT Lima - Portal Oficial de Convocatorias',
+    officialRuc: '20338915471',
+    searchPattern: '"sat lima" OR "servicio de administracion tributaria"'
+  },
+  {
+    name: 'INSTITUTO NACIONAL DE ENFERMEDADES NEOPLÁSICAS',
+    shortName: 'INEN',
+    convocatoriasUrl: 'https://plataforma.inen.sld.pe/sistemas/CAS/CAS1.php',
+    portalName: 'INEN - Plataforma Oficial de Convocatorias CAS',
+    officialRuc: '20514964778',
+    searchPattern: 'inen OR "enfermedades neoplasicas"'
+  },
+  {
+    name: 'PROGRAMA NACIONAL WARMI ÑAN',
+    shortName: 'WARMI ÑAN',
+    convocatoriasUrl: 'https://casrrhh.warminan.gob.pe/convocatorias/',
+    portalName: 'Programa Nacional Warmi Ñan - Portal de Convocatorias CAS',
+    officialRuc: '20512807411',
+    searchPattern: '"warmi nan" OR "programa aurora" OR warminan'
+  },
+  {
+    name: 'BANCO AGROPECUARIO',
+    shortName: 'AGROBANCO',
+    convocatoriasUrl: 'https://www.agrobanco.com.pe/trabaja-con-nosotros/',
+    portalName: 'Agrobanco - Portal Oficial de Oportunidades Laborales',
+    officialRuc: '20504565794',
+    searchPattern: 'agrobanco OR "banco agropecuario"'
+  },
+  {
+    name: 'DIRECCIÓN REGIONAL DE SALUD CALLAO',
+    shortName: 'DIRESA CALLAO',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/diresacallao/informes-publicaciones',
+    portalName: 'DIRESA Callao - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20147907487',
+    searchPattern: '"diresa callao"'
+  },
+  {
+    name: 'GERENCIA REGIONAL DE SALUD LA LIBERTAD',
+    shortName: 'GERESA LA LIBERTAD',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/regionlalibertad-geresa/informes-publicaciones',
+    portalName: 'GERESA La Libertad - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20440374248',
+    searchPattern: '"gerencia de salud la libertad" OR "geresa la libertad"'
+  },
+  {
+    name: 'HOSPITAL GENERAL DE JAÉN',
+    shortName: 'HOSPITAL GENERAL DE JAÉN',
+    convocatoriasUrl: 'https://convocatoriasgrc.regioncajamarca.gob.pe/',
+    portalName: 'Hospital General de Jaén - Sistema Oficial de Convocatorias GRC',
+    officialRuc: '20453744168',
+    searchPattern: '"hospital general de jaen" OR "hospital jaen"'
+  },
+  {
+    name: 'HOSPITAL REGIONAL DOCENTE DE TRUJILLO',
+    shortName: 'HOSPITAL DOCENTE DE TRUJILLO',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/hrdt/informes-publicaciones',
+    portalName: 'Hospital Regional Docente de Trujillo - Convocatorias Gob.pe',
+    officialRuc: '20440374248',
+    searchPattern: '"hospital docente de trujillo" OR hrdt'
+  },
+  {
+    name: 'HOSPITAL NACIONAL HIPÓLITO UNANUE',
+    shortName: 'HOSPITAL HIPÓLITO UNANUE',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/hnhu/informes-publicaciones',
+    portalName: 'Hospital Nacional Hipólito Unanue - Convocatorias Gob.pe',
+    officialRuc: '20131373156',
+    searchPattern: '"hipolito unanue" OR hnhu'
+  },
+  {
+    name: 'HOSPITAL MARÍA AUXILIADORA',
+    shortName: 'HOSPITAL MARÍA AUXILIADORA',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/hma/informes-publicaciones',
+    portalName: 'Hospital María Auxiliadora - Convocatorias Gob.pe',
+    officialRuc: '20162041666',
+    searchPattern: '"maria auxiliadora"'
+  },
+  {
+    name: 'HOSPITAL DE EMERGENCIAS PEDIÁTRICAS',
+    shortName: 'HOSPITAL EMERGENCIAS PEDIÁTRICAS',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/hep/informes-publicaciones',
+    portalName: 'Hospital de Emergencias Pediátricas - Convocatorias Gob.pe',
+    officialRuc: '20155240874',
+    searchPattern: '"emergencias pediatricas"'
+  },
+  {
+    name: 'HOSPITAL CARLOS LANFRANCO LA HOZ',
+    shortName: 'HOSPITAL CARLOS LANFRANCO',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/hcllh/informes-publicaciones',
+    portalName: 'Hospital Carlos Lanfranco La Hoz - Convocatorias Gob.pe',
+    officialRuc: '20510599587',
+    searchPattern: '"carlos lanfranco"'
+  },
+  {
+    name: 'HOSPITAL DE LA AMISTAD PERÚ COREA SANTA ROSA II-2 PIURA',
+    shortName: 'HOSPITAL SANTA ROSA PIURA',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/hsr-piura/informes-publicaciones',
+    portalName: 'Hospital Santa Rosa Piura - Convocatorias Gob.pe',
+    officialRuc: '20525461487',
+    searchPattern: '"santa rosa piura"'
+  },
+  {
+    name: 'INTENDENCIA NACIONAL DE BOMBEROS DEL PERÚ',
+    shortName: 'INBP',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/inbp/informes-publicaciones',
+    portalName: 'Intendencia Nacional de Bomberos (INBP) - Convocatorias Gob.pe',
+    officialRuc: '20601533881',
+    searchPattern: '"bomberos" OR inbp'
+  },
+  {
+    name: 'FONDO NACIONAL DE DESARROLLO PESQUERO',
+    shortName: 'FONDEPES',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/fondepes/informes-publicaciones',
+    portalName: 'FONDEPES - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20137921601',
+    searchPattern: 'fondepes'
+  },
+  {
+    name: 'FONDO DE ASEGURAMIENTO EN SALUD DE LA POLICÍA NACIONAL',
+    shortName: 'SALUDPOL',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/saludpol/informes-publicaciones',
+    portalName: 'SALUDPOL - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20178922581',
+    searchPattern: 'saludpol'
+  },
+  {
+    name: 'PROYECTO ESPECIAL DE INFRAESTRUCTURA DE TRANSPORTE NACIONAL',
+    shortName: 'PROVÍAS NACIONAL',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/pvn/informes-publicaciones',
+    portalName: 'Provías Nacional - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20503503639',
+    searchPattern: '"provias nacional" OR pvn'
+  },
+  {
+    name: 'PROVÍAS DESCENTRALIZADO',
+    shortName: 'PROVÍAS DESCENTRALIZADO',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/pvd/informes-publicaciones',
+    portalName: 'Provías Descentralizado - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20380419247',
+    searchPattern: '"provias descentralizado"'
+  },
+  {
+    name: 'AUTORIDAD PORTUARIA NACIONAL',
+    shortName: 'APN',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/apn/informes-publicaciones',
+    portalName: 'Autoridad Portuaria Nacional (APN) - Convocatorias Gob.pe',
+    officialRuc: '20509645150',
+    searchPattern: '"autoridad portuaria" OR apn'
+  },
+  {
+    name: 'SUPERINTENDENCIA NACIONAL DE EDUCACIÓN SUPERIOR UNIVERSITARIA',
+    shortName: 'SUNEDU',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/sunedu/informes-publicaciones',
+    portalName: 'SUNEDU - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20600044975',
+    searchPattern: 'sunedu'
+  },
+  {
+    name: 'COMISIÓN DE PROMOCIÓN DEL PERÚ PARA LA EXPORTACIÓN Y EL TURISMO',
+    shortName: 'PROMPERÚ',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/promperu/informes-publicaciones',
+    portalName: 'PROMPERÚ - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20304167142',
+    searchPattern: 'promperu'
+  },
+  {
+    name: 'CORPORACIÓN PERUANA DE AEROPUERTOS Y AVIACIÓN COMERCIAL',
+    shortName: 'CORPAC',
+    convocatoriasUrl: 'https://www.corpac.gob.pe/app/web/convocatorias/',
+    portalName: 'CORPAC - Portal Oficial de Convocatorias',
+    officialRuc: '20100004675',
+    searchPattern: 'corpac'
+  },
+  {
+    name: 'INSTITUTO NACIONAL DE RADIO Y TELEVISIÓN DEL PERÚ',
+    shortName: 'IRTP',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/irtp/informes-publicaciones',
+    portalName: 'IRTP - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20338915471',
+    searchPattern: 'irtp'
+  },
+  {
+    name: 'CENTRAL DE COMPRAS PÚBLICAS',
+    shortName: 'PERÚ COMPRAS',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/perucompras/informes-publicaciones',
+    portalName: 'PERÚ COMPRAS - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20600927818',
+    searchPattern: '"peru compras" OR perucompras'
+  },
+  {
+    name: 'SERVICIO NACIONAL DE CAPACITACIÓN PARA LA INDUSTRIA DE LA CONSTRUCCIÓN',
+    shortName: 'SENCICO',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/sencico/informes-publicaciones',
+    portalName: 'SENCICO - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20131377810',
+    searchPattern: 'sencico'
+  },
+  {
+    name: 'ACADEMIA DE LA MAGISTRATURA',
+    shortName: 'AMAG',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/amag/informes-publicaciones',
+    portalName: 'Academia de la Magistratura (AMAG) - Convocatorias Gob.pe',
+    officialRuc: '20290898685',
+    searchPattern: '"academia de la magistratura" OR amag'
+  },
+  {
+    name: 'PROGRAMA NACIONAL DE CENTROS JUVENILES',
+    shortName: 'PRONACEJ',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/pronacej/informes-publicaciones',
+    portalName: 'PRONACEJ - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20604920192',
+    searchPattern: 'pronacej OR "centros juveniles"'
+  },
+  {
+    name: 'INSTITUTO NACIONAL DE INNOVACIÓN AGRARIA',
+    shortName: 'INIA',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/inia/informes-publicaciones',
+    portalName: 'INIA - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20131365994',
+    searchPattern: 'inia'
+  },
+  {
+    name: 'FONDO DE COOPERACIÓN PARA EL DESARROLLO SOCIAL',
+    shortName: 'FONCODES',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/foncodes/informes-publicaciones',
+    portalName: 'FONCODES - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20172606777',
+    searchPattern: 'foncodes'
+  },
+  {
+    name: 'INSTITUTO DE INVESTIGACIONES DE LA AMAZONÍA PERUANA',
+    shortName: 'IIAP',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/iiap/informes-publicaciones',
+    portalName: 'IIAP - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20171781648',
+    searchPattern: 'iiap OR "investigaciones de la amazonia"'
+  },
+  {
+    name: 'SERVICIO DE AGUA POTABLE Y ALCANTARILLADO DE AREQUIPA',
+    shortName: 'SEDAPAR',
+    convocatoriasUrl: 'https://www.sedapar.com.pe/convocatorias-de-personal/',
+    portalName: 'SEDAPAR - Convocatorias de Personal',
+    officialRuc: '20100211675',
+    searchPattern: 'sedapar'
+  },
+  {
+    name: 'SERVICIO DE AGUA POTABLE Y ALCANTARILLADO DE LA LIBERTAD',
+    shortName: 'SEDALIB',
+    convocatoriasUrl: 'https://www.sedalib.com.pe/convocatorias/',
+    portalName: 'SEDALIB - Convocatorias de Personal',
+    officialRuc: '20131911310',
+    searchPattern: 'sedalib'
+  },
+  {
+    name: 'SERVICIO DE AGUA POTABLE Y ALCANTARILLADO DE LIMA',
+    shortName: 'SEDAPAL',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/sedapal/informes-publicaciones',
+    portalName: 'SEDAPAL - Convocatorias Oficiales',
+    officialRuc: '20100152356',
+    searchPattern: 'sedapal'
+  },
+  {
+    name: 'ZONA ARQUEOLÓGICA CARAL',
+    shortName: 'ZONA ARQUEOLÓGICA CARAL',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/caral/informes-publicaciones',
+    portalName: 'Zona Arqueológica Caral - Convocatorias Gob.pe',
+    officialRuc: '20507943268',
+    searchPattern: '"zona arqueologica caral" OR caral'
+  },
+  {
+    name: 'PROYECTO ESPECIAL CHAVIMOCHIC',
+    shortName: 'CHAVIMOCHIC',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/chavimochic/informes-publicaciones',
+    portalName: 'Proyecto Especial Chavimochic - Convocatorias Gob.pe',
+    officialRuc: '20440374248',
+    searchPattern: 'chavimochic'
+  },
+  {
+    name: 'PROGRAMA NACIONAL DE CONSERVACIÓN DE BOSQUES',
+    shortName: 'BOSQUES',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/bosques/informes-publicaciones',
+    portalName: 'Programa Nacional de Conservación de Bosques - Convocatorias Gob.pe',
+    officialRuc: '20492982171',
+    searchPattern: '"conservacion de bosques"'
+  },
+  {
+    name: 'AUTORIDAD NACIONAL DEL AGUA',
+    shortName: 'ANA',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/ana/informes-publicaciones',
+    portalName: 'Autoridad Nacional del Agua (ANA) - Convocatorias Gob.pe',
+    officialRuc: '20520711865',
+    searchPattern: '"autoridad nacional del agua"'
+  },
+  {
+    name: 'INSTITUTO NACIONAL DE DEFENSA CIVIL',
+    shortName: 'INDECI',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/indeci/informes-publicaciones',
+    portalName: 'INDECI - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20135890031',
+    searchPattern: 'indeci'
+  },
+  {
+    name: 'ORGANISMO DE FORMALIZACIÓN DE LA PROPIEDAD INFORMAL',
+    shortName: 'COFOPRI',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/cofopri/informes-publicaciones',
+    portalName: 'COFOPRI - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20306484479',
+    searchPattern: 'cofopri'
+  },
+  {
+    name: 'ORGANISMO SUPERVISOR DE LAS CONTRATACIONES DEL ESTADO',
+    shortName: 'OSCE',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/osce/informes-publicaciones',
+    portalName: 'OSCE / OECE - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20419026809',
+    searchPattern: 'osce OR oece'
+  },
+  {
+    name: 'OSITRAN',
+    shortName: 'OSITRAN',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/ositran/informes-publicaciones',
+    portalName: 'OSITRAN - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20420248645',
+    searchPattern: 'ositran'
+  },
+  {
+    name: 'SENACE',
+    shortName: 'SENACE',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/senace/informes-publicaciones',
+    portalName: 'SENACE - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20556097055',
+    searchPattern: 'senace'
+  },
+  {
+    name: 'INSTITUTO PERUANO DEL DEPORTE',
+    shortName: 'IPD',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/ipd/informes-publicaciones',
+    portalName: 'IPD - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20135897044',
+    searchPattern: '"instituto peruano del deporte" OR ipd'
+  },
+  {
+    name: 'CENTRO NACIONAL DE ABASTECIMIENTO DE RECURSOS ESTRATÉGICOS EN SALUD',
+    shortName: 'CENARES',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/cenares/informes-publicaciones',
+    portalName: 'CENARES - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20538298485',
+    searchPattern: 'cenares'
+  },
+  {
+    name: 'PROGRAMA NACIONAL DE INVERSIONES EN SALUD',
+    shortName: 'PRONIS',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/pronis/informes-publicaciones',
+    portalName: 'PRONIS - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20601765226',
+    searchPattern: 'pronis'
+  },
+  {
+    name: 'PROGRAMA NACIONAL DE INFRAESTRUCTURA EDUCATIVA',
+    shortName: 'PRONIED',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/pronied/informes-publicaciones',
+    portalName: 'PRONIED - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20514347221',
+    searchPattern: 'pronied'
+  },
+  {
+    name: 'PROGRAMA NACIONAL DE TELECOMUNICACIONES',
+    shortName: 'PRONATEL',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/pronatel/informes-publicaciones',
+    portalName: 'PRONATEL - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20604676305',
+    searchPattern: 'pronatel'
+  },
+  {
+    name: 'PROGRAMA NACIONAL DE ASISTENCIA SOLIDARIA PENSIÓN 65',
+    shortName: 'PENSIÓN 65',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/pension65/informes-publicaciones',
+    portalName: 'Pensión 65 - Convocatorias Oficiales Gob.pe',
+    officialRuc: '20547960051',
+    searchPattern: '"pension 65"'
+  },
+  {
+    name: 'PROGRAMA NACIONAL CONTIGO',
+    shortName: 'CONTIGO',
+    convocatoriasUrl: 'https://www.gob.pe/institucion/contigo/informes-publicaciones',
+    portalName: 'Programa Nacional CONTIGO - Convocatorias Gob.pe',
+    officialRuc: '20605733281',
+    searchPattern: '"programa contigo"'
+  },
+  {
+    name: 'PETROPERÚ',
+    shortName: 'PETROPERÚ',
+    convocatoriasUrl: 'https://www.petroperu.com.pe/nosotros/trabaja-con-nosotros/',
+    portalName: 'Petroperú - Trabaja con Nosotros',
+    officialRuc: '20100128218',
+    searchPattern: 'petroperu'
   }
 ];
 
@@ -793,6 +1203,120 @@ function matchesCanonicalEntity(normRaw: string, entity: CanonicalEntityInfo): b
   }
 
   // 1a. Coincidencias amplias para órganos desconcentrados y unidades ejecutoras de entidades matrices
+  if (entShort === 'PGE') {
+    if (norm.includes('PROCURADURIA') || /\bPGE\b/.test(norm)) {
+      return true;
+    }
+  }
+
+  if (entShort === 'MINJUSDH') {
+    if (norm.includes('MINISTERIO DE JUSTICIA') || /\bMINJUS\b/.test(norm) || /\bMINJUSDH\b/.test(norm)) {
+      return true;
+    }
+  }
+
+  if (entShort === 'WARMI NAN') {
+    if (norm.includes('WARMI') || norm.includes('PROGRAMA AURORA')) {
+      return true;
+    }
+  }
+
+  if (entShort === 'AGROBANCO') {
+    if (norm.includes('AGROBANCO') || norm.includes('BANCO AGROPECUARIO')) {
+      return true;
+    }
+  }
+
+  if (entShort === 'INBP') {
+    if (norm.includes('BOMBEROS') || /\bINBP\b/.test(norm)) {
+      return true;
+    }
+  }
+
+  if (entShort === 'APN') {
+    if (norm.includes('AUTORIDAD PORTUARIA') || /\bAPN\b/.test(norm)) {
+      return true;
+    }
+  }
+
+  if (entShort === 'AMAG') {
+    if (norm.includes('ACADEMIA DE LA MAGISTRATURA') || /\bAMAG\b/.test(norm)) {
+      return true;
+    }
+  }
+
+  if (entShort === 'PRONACEJ') {
+    if (norm.includes('PRONACEJ') || norm.includes('CENTROS JUVENILES')) {
+      return true;
+    }
+  }
+
+  if (entShort === 'IIAP') {
+    if (norm.includes('IIAP') || (norm.includes('INVESTIGACIONES') && norm.includes('AMAZONIA'))) {
+      return true;
+    }
+  }
+
+  if (entShort === 'PROVIAS NACIONAL') {
+    if (norm.includes('PROVIAS NACIONAL') || (norm.includes('PROVIAS') && !norm.includes('DESCENTRALIZADO'))) {
+      return true;
+    }
+  }
+
+  if (entShort === 'GERESA LA LIBERTAD') {
+    if ((norm.includes('GERENCIA') || norm.includes('GERESA')) && norm.includes('SALUD') && norm.includes('LA LIBERTAD')) {
+      return true;
+    }
+  }
+
+  if (entShort === 'HOSPITAL DOCENTE DE TRUJILLO') {
+    if (norm.includes('HOSPITAL') && norm.includes('DOCENTE') && norm.includes('TRUJILLO')) {
+      return true;
+    }
+  }
+
+  if (entShort === 'HOSPITAL HIPOLITO UNANUE') {
+    if (norm.includes('HIPOLITO UNANUE') || /\bHNHU\b/.test(norm)) {
+      return true;
+    }
+  }
+
+  if (entShort === 'HOSPITAL MARIA AUXILIADORA') {
+    if (norm.includes('MARIA AUXILIADORA')) {
+      return true;
+    }
+  }
+
+  if (entShort === 'HOSPITAL EMERGENCIAS PEDIATRICAS') {
+    if (norm.includes('EMERGENCIAS PEDIATRICAS')) {
+      return true;
+    }
+  }
+
+  if (entShort === 'HOSPITAL CARLOS LANFRANCO') {
+    if (norm.includes('CARLOS LANFRANCO') || norm.includes('LANFRANCO LA HOZ')) {
+      return true;
+    }
+  }
+
+  if (entShort === 'HOSPITAL SANTA ROSA PIURA') {
+    if (norm.includes('SANTA ROSA') && norm.includes('PIURA')) {
+      return true;
+    }
+  }
+
+  if (entShort === 'BOSQUES') {
+    if (norm.includes('CONSERVACION DE BOSQUES')) {
+      return true;
+    }
+  }
+
+  if (entShort === 'OSCE') {
+    if (/\bOSCE\b/.test(norm) || /\bOECE\b/.test(norm) || norm.includes('CONTRATACIONES DEL ESTADO')) {
+      return true;
+    }
+  }
+
   if (entShort === 'FISCALIA') {
     if (
       norm.includes('MINISTERIO PUBLICO') ||
@@ -1098,12 +1622,12 @@ function resolveEntityCanonicalPortalUncached(entityName: string): {
           shortName: `Muni ${muniName.toUpperCase()}`
         };
       }
-      // Búsqueda directa en el buscador oficial de publicaciones y convocatorias de Gob.pe (funciona 100% con parámetros URL)
-      const encodedMuni = encodeURIComponent(`${cleanDisplay.slice(0, 60)} convocatoria CAS`);
+      // Búsqueda directa ordenada por más recientes 2026 en Gob.pe (marcada como fallback de búsqueda)
+      const encodedMuni = encodeURIComponent(`${cleanDisplay.slice(0, 60)} convocatoria 2026`);
       return {
-        url: `https://www.gob.pe/busquedas?contenido[]=publicaciones&term=${encodedMuni}`,
-        portalName: `${cleanDisplay} - Convocatorias Oficiales Gob.pe`,
-        isSpecific: true,
+        url: `https://www.gob.pe/busquedas?contenido[]=publicaciones&sort_by=recent&term=${encodedMuni}`,
+        portalName: `${cleanDisplay} - Publicaciones Oficiales Gob.pe`,
+        isSpecific: false,
         shortName: `Muni ${muniName.toUpperCase()}`
       };
     }
@@ -1143,11 +1667,11 @@ function resolveEntityCanonicalPortalUncached(entityName: string): {
     }
 
     // Fallback para UGELs numeradas o que no tienen portal individual en gob.pe:
-    const encodedUgel = encodeURIComponent(`${cleanDisplay.slice(0, 50)} CAS`);
+    const encodedUgel = encodeURIComponent(`${cleanDisplay.slice(0, 50)} convocatoria 2026`);
     return {
-      url: `https://www.gob.pe/busquedas?contenido[]=publicaciones&term=${encodedUgel}`,
-      portalName: `${cleanDisplay} - Publicaciones y Convocatorias Gob.pe`,
-      isSpecific: true,
+      url: `https://www.gob.pe/busquedas?contenido[]=publicaciones&sort_by=recent&term=${encodedUgel}`,
+      portalName: `${cleanDisplay} - Publicaciones Oficiales Gob.pe`,
+      isSpecific: false,
       shortName: 'UGEL'
     };
   }
@@ -1184,12 +1708,38 @@ function resolveEntityCanonicalPortalUncached(entityName: string): {
     }
   }
 
-  // 3. Fallback inteligente: búsqueda directa de publicaciones y convocatorias de la entidad en Gob.pe
-  // (Nunca enviar al formulario JSF vacío de app.servir.gob.pe que ignora query params)
-  const encodedEntity = encodeURIComponent(`${cleanDisplay.slice(0, 60)} convocatoria CAS`);
+  if (norm.includes('RED DE SALUD') || norm.includes('DIRESA')) {
+    if (norm.includes('CONCHUCOS') || norm.includes('HUAYLAS') || norm.includes('PACIFICO NORTE') || norm.includes('PACIFICO SUR') || norm.includes('ANCASH')) {
+      return {
+        url: 'https://www.gob.pe/institucion/regionancash-diresa/informes-publicaciones',
+        portalName: `${cleanDisplay} - DIRESA Áncash Gob.pe`,
+        isSpecific: true,
+        shortName: 'DIRESA ÁNCASH'
+      };
+    }
+    if (norm.includes('JAUJA') || norm.includes('JUNIN') || norm.includes('HUANCAYO') || norm.includes('TARMA') || norm.includes('CHANCHAMAYO') || norm.includes('SATIPO')) {
+      return {
+        url: 'https://www.gob.pe/institucion/regionjunin-diresa/informes-publicaciones',
+        portalName: `${cleanDisplay} - DIRESA Junín Gob.pe`,
+        isSpecific: true,
+        shortName: 'DIRESA JUNÍN'
+      };
+    }
+    if (norm.includes('ASCOPE') || norm.includes('TRUJILLO') || norm.includes('LA LIBERTAD') || norm.includes('VIRU') || norm.includes('CHEPEN')) {
+      return {
+        url: 'https://www.gob.pe/institucion/regionlalibertad-geresa/informes-publicaciones',
+        portalName: `${cleanDisplay} - GERESA La Libertad Gob.pe`,
+        isSpecific: true,
+        shortName: 'GERESA LA LIBERTAD'
+      };
+    }
+  }
+
+  // 3. Fallback de búsqueda ordenada por más recientes 2026 en Gob.pe (marcado isSpecific: false para nunca sobreescribir enlaces reales)
+  const encodedEntity = encodeURIComponent(`${cleanDisplay.slice(0, 60)} convocatoria 2026`);
   return {
-    url: `https://www.gob.pe/busquedas?contenido[]=publicaciones&term=${encodedEntity}`,
-    portalName: `${cleanDisplay} - Convocatorias Oficiales Gob.pe`,
-    isSpecific: true
+    url: `https://www.gob.pe/busquedas?contenido[]=publicaciones&sort_by=recent&term=${encodedEntity}`,
+    portalName: `${cleanDisplay} - Publicaciones Oficiales Gob.pe`,
+    isSpecific: false
   };
 }

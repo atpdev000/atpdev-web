@@ -2469,6 +2469,11 @@ export function isCompetitorUrl(url?: string): boolean {
   return false;
 }
 
+export function isGobSearchFallbackUrl(url?: string): boolean {
+  if (!url) return false;
+  return url.toLowerCase().includes('gob.pe/busquedas');
+}
+
 export function isGenericPublicationUrl(url?: string): boolean {
   if (!url) return false;
   const low = url.toLowerCase().trim();
@@ -2742,10 +2747,11 @@ export function sanitizeOfficialUrl(
       return 'https://jobs.bcp.com.pe/';
     }
     // Evitar que el usuario sea redirigido a páginas genéricas de búsqueda o SERVIR vacío
-    if (isGenericPublicationUrl(low)) {
+    // Si la URL es una búsqueda genérica gob.pe/busquedas, rechazarla para permitir escalar a un portal real o fallback directo
+    if (isGenericPublicationUrl(low) || isGobSearchFallbackUrl(low)) {
       return null;
     }
-    return u;
+    return u.trim();
   };
 
   const directUrl = cleanCandidate(url);
@@ -3023,15 +3029,15 @@ export async function getJobPostings(): Promise<JobPosting[]> {
       ? j.bases_pdf_url
       : (plazaPdf?.bases_url && !isCompetitorUrl(plazaPdf.bases_url) ? plazaPdf.bases_url : undefined);
 
-    const candidateBases = (rawCandidateBases && !isGenericPublicationUrl(rawCandidateBases))
+    const candidateBases = (rawCandidateBases && !isGenericPublicationUrl(rawCandidateBases) && !isGobSearchFallbackUrl(rawCandidateBases))
       ? rawCandidateBases
       : undefined;
 
-    const safeTarget = candidateBases || ((j.resultados_url && !isCompetitorUrl(j.resultados_url) && !isGenericPublicationUrl(j.resultados_url)) ? j.resultados_url : fallbackPortal);
+    const safeTarget = candidateBases || ((j.resultados_url && !isCompetitorUrl(j.resultados_url) && !isGenericPublicationUrl(j.resultados_url) && !isGobSearchFallbackUrl(j.resultados_url)) ? j.resultados_url : fallbackPortal);
 
     const cleanApply = sanitizeOfficialUrl(j.apply_url, safeTarget, cleanEntityName, j.sector_type);
     const cleanBases = candidateBases ? sanitizeOfficialUrl(candidateBases, cleanApply, cleanEntityName, j.sector_type) : undefined;
-    const cleanFuente = (j.fuente_url && (isCompetitorUrl(j.fuente_url) || isGenericPublicationUrl(j.fuente_url) || isDeadOrBrokenUrl(j.fuente_url)))
+    const cleanFuente = (j.fuente_url && (isCompetitorUrl(j.fuente_url) || isGenericPublicationUrl(j.fuente_url) || isGobSearchFallbackUrl(j.fuente_url) || isDeadOrBrokenUrl(j.fuente_url)))
       ? (cleanBases || cleanApply)
       : j.fuente_url;
     const cleanResultados = (j.resultados_url && (isCompetitorUrl(j.resultados_url) || isGenericPublicationUrl(j.resultados_url) || isDeadOrBrokenUrl(j.resultados_url)))
@@ -3187,7 +3193,7 @@ export async function getJobPostingBySlug(
     }
     job.entity_logo = extractServirEntityLogo(job.entity_name) || job.entity_logo;
     const cdUrl = job.scrape_source_url || (job.fuente_url && job.fuente_url.includes('convocatoriasdetrabajo.com') ? job.fuente_url : undefined);
-    const candidateCdUrl = (job.slug && (job.slug.startsWith('oferta-de-empleo-') || job.id?.startsWith('job-cd-')))
+    const candidateCdUrl = (job.slug && (job.slug.startsWith('oferta-de-empleo-') || job.slug.startsWith('oportunidad-laboral-') || job.id?.startsWith('job-cd-')))
       ? `https://www.convocatoriasdetrabajo.com/${job.slug}.html`
       : (cdUrl && cdUrl.includes('convocatoriasdetrabajo.com') ? cdUrl : undefined);
 
@@ -3195,6 +3201,7 @@ export async function getJobPostingBySlug(
       job.bases_pdf_url && 
       !isCompetitorUrl(job.bases_pdf_url) &&
       !isGenericPublicationUrl(job.bases_pdf_url) &&
+      !isGobSearchFallbackUrl(job.bases_pdf_url) &&
       (
         job.bases_pdf_url.toLowerCase().includes('.pdf') ||
         job.bases_pdf_url.toLowerCase().includes('drive.google.com') ||
@@ -3203,16 +3210,21 @@ export async function getJobPostingBySlug(
       )
     );
 
+    const hasRealOfficialDocs = Boolean(
+      job.official_documents &&
+      job.official_documents.some(d => d?.url && !isCompetitorUrl(d.url) && !isGobSearchFallbackUrl(d.url))
+    );
+
     const hasPlazaDocs = Boolean(
       job.plazas && 
       job.plazas.length > 0 &&
-      job.plazas.some(p => p.bases_url && !isCompetitorUrl(p.bases_url) && !isGenericPublicationUrl(p.bases_url))
+      job.plazas.some(p => p.bases_url && !isCompetitorUrl(p.bases_url) && !isGenericPublicationUrl(p.bases_url) && !isGobSearchFallbackUrl(p.bases_url))
     );
 
     const lastEnrichedAt = CD_ENRICHMENT_COOLDOWN.get(job.slug) || 0;
     const isCooldownActive = Date.now() - lastEnrichedAt < ENRICHMENT_COOLDOWN_MS;
     const hasGenericMetadata = job.entity_name === 'Sector Público' || job.region === 'Nacional';
-    const needsEnrichment = (!hasBasesDoc && !hasPlazaDocs) || (!job.plazas || job.plazas.length === 0) || hasGenericMetadata;
+    const needsEnrichment = (!hasBasesDoc && !hasRealOfficialDocs) || (!hasPlazaDocs && (!job.plazas || job.plazas.length === 0)) || hasGenericMetadata || isGobSearchFallbackUrl(job.apply_url);
     let enrichmentModifiedJob = false;
 
     if (!options?.skipRemoteEnrichment && !isCooldownActive && candidateCdUrl && needsEnrichment) {
@@ -3221,7 +3233,7 @@ export async function getJobPostingBySlug(
         type CdEnrichmentResult = Awaited<ReturnType<typeof extractPlazasAndBasesFromCdUrl>>;
         const enriched = await Promise.race<CdEnrichmentResult>([
           extractPlazasAndBasesFromCdUrl(candidateCdUrl),
-          new Promise<CdEnrichmentResult>((resolve) => setTimeout(() => resolve({ plazas: [] }), 3500)),
+          new Promise<CdEnrichmentResult>((resolve) => setTimeout(() => resolve({ plazas: [] }), 6500)),
         ]);
         if (enriched.entity_name && (job.entity_name === 'Sector Público' || !job.entity_name)) {
           job.entity_name = enriched.entity_name;
@@ -3249,28 +3261,33 @@ export async function getJobPostingBySlug(
           job.plazas = validEnrichedPlazas;
           enrichmentModifiedJob = true;
         }
-        if (enriched.directBasesUrl) {
+        if (enriched.directBasesUrl && !isGobSearchFallbackUrl(enriched.directBasesUrl)) {
           job.bases_pdf_url = enriched.directBasesUrl;
           enrichmentModifiedJob = true;
         }
-        if (enriched.directAnexosUrl) {
+        if (enriched.directAnexosUrl && !isGobSearchFallbackUrl(enriched.directAnexosUrl)) {
           job.anexos_url = enriched.directAnexosUrl;
           enrichmentModifiedJob = true;
         }
-        if (enriched.directCronogramaUrl) {
+        if (enriched.directGuiaUrl && !isGobSearchFallbackUrl(enriched.directGuiaUrl)) {
+          job.guia_postulante_url = enriched.directGuiaUrl;
+          enrichmentModifiedJob = true;
+        }
+        if (enriched.directCronogramaUrl && !isGobSearchFallbackUrl(enriched.directCronogramaUrl)) {
           job.cronograma_url = enriched.directCronogramaUrl;
           enrichmentModifiedJob = true;
         }
-        if (enriched.directResultadosUrl) {
+        if (enriched.directResultadosUrl && !isGobSearchFallbackUrl(enriched.directResultadosUrl)) {
           job.resultados_url = enriched.directResultadosUrl;
           enrichmentModifiedJob = true;
         }
-        if (enriched.directComunicadosUrl) {
+        if (enriched.directComunicadosUrl && !isGobSearchFallbackUrl(enriched.directComunicadosUrl)) {
           job.comunicados_url = enriched.directComunicadosUrl;
           enrichmentModifiedJob = true;
         }
-        if (enriched.directApplyUrl) {
+        if (enriched.directApplyUrl && !isGobSearchFallbackUrl(enriched.directApplyUrl)) {
           job.apply_url = enriched.directApplyUrl;
+          job.fuente_url = enriched.directApplyUrl;
           enrichmentModifiedJob = true;
         }
         if (enriched.vacancies_count) {
@@ -3291,15 +3308,19 @@ export async function getJobPostingBySlug(
     }
 
     // Enriquecimiento 100% real desde SERVIR (¡Ver más! / DETALLE / Word oficial) y página institucional de las bases
-    const stillNeedsRealBases = !job.bases_pdf_url || (
+    const stillNeedsRealBases = !job.bases_pdf_url || isGobSearchFallbackUrl(job.bases_pdf_url) || (
       !job.bases_pdf_url.toLowerCase().includes('.pdf') &&
       !job.bases_pdf_url.toLowerCase().includes('drive.google.com') &&
       !job.bases_pdf_url.toLowerCase().includes('docs.google.com') &&
       !job.bases_pdf_url.toLowerCase().includes('archivos.mpfn.gob.pe') &&
       !job.bases_pdf_url.toLowerCase().includes('descargar_bases')
     );
+    const hasExtractedRealDocsNow = Boolean(
+      job.official_documents &&
+      job.official_documents.some(d => d?.url && !isCompetitorUrl(d.url) && !isGobSearchFallbackUrl(d.url))
+    );
 
-    if (!options?.skipRemoteEnrichment && !isCooldownActive && (stillNeedsRealBases || job.slug?.startsWith('servir-') || job.id?.startsWith('servir-'))) {
+    if (!options?.skipRemoteEnrichment && !isCooldownActive && ((stillNeedsRealBases && !hasExtractedRealDocsNow) || job.slug?.startsWith('servir-') || job.id?.startsWith('servir-'))) {
       CD_ENRICHMENT_COOLDOWN.set(job.slug, Date.now());
       try {
         const realData = await Promise.race([
@@ -3317,34 +3338,49 @@ export async function getJobPostingBySlug(
         ]);
 
         if (realData) {
-        if (realData.directBasesPdfUrl) {
+        if (realData.directBasesPdfUrl && !isGobSearchFallbackUrl(realData.directBasesPdfUrl)) {
           job.bases_pdf_url = realData.directBasesPdfUrl;
           enrichmentModifiedJob = true;
         }
-        if (realData.directCronogramaPdfUrl) {
+        if (realData.directCronogramaPdfUrl && !isGobSearchFallbackUrl(realData.directCronogramaPdfUrl)) {
           job.cronograma_url = realData.directCronogramaPdfUrl;
           enrichmentModifiedJob = true;
         }
-        if (realData.directCuadroPlazasPdfUrl) {
+        if (realData.directCuadroPlazasPdfUrl && !isGobSearchFallbackUrl(realData.directCuadroPlazasPdfUrl)) {
           job.cuadro_plazas_url = realData.directCuadroPlazasPdfUrl;
           enrichmentModifiedJob = true;
         }
-        if (realData.directAnexosPdfUrl) {
+        if (realData.directAnexosPdfUrl && !isGobSearchFallbackUrl(realData.directAnexosPdfUrl)) {
           job.anexos_url = realData.directAnexosPdfUrl;
           enrichmentModifiedJob = true;
         }
-        if (realData.primaryOfficialPageUrl && !isCompetitorUrl(realData.primaryOfficialPageUrl)) {
+        // NUNCA sobreescribir un portal institucional real con un fallback gob.pe/busquedas
+        if (
+          realData.primaryOfficialPageUrl &&
+          !isCompetitorUrl(realData.primaryOfficialPageUrl) &&
+          (!isGobSearchFallbackUrl(realData.primaryOfficialPageUrl) || !job.apply_url || isGobSearchFallbackUrl(job.apply_url))
+        ) {
           job.apply_url = realData.primaryOfficialPageUrl;
           job.fuente_url = realData.primaryOfficialPageUrl;
           enrichmentModifiedJob = true;
         }
 
-        const mergedRealDocs = [
-          ...realData.officialDocuments,
-          ...realData.officialPages
-        ];
-        if (mergedRealDocs.length > 0) {
-          job.official_documents = mergedRealDocs;
+        const existingNonSearchDocs = (job.official_documents || []).filter(
+          d => d?.url && !isCompetitorUrl(d.url) && !isGobSearchFallbackUrl(d.url)
+        );
+        const mergedRealDocs: { title: string; url: string; category?: string }[] = [...existingNonSearchDocs];
+        for (const item of [...realData.officialDocuments, ...realData.officialPages]) {
+          if (!item?.url || isCompetitorUrl(item.url)) continue;
+          if (!mergedRealDocs.some(x => x.url.toLowerCase() === item.url.toLowerCase())) {
+            mergedRealDocs.push(item);
+          }
+        }
+        const hasRealNonSearch = mergedRealDocs.some(d => !isGobSearchFallbackUrl(d.url));
+        const finalMergedDocs = hasRealNonSearch
+          ? mergedRealDocs.filter(d => !isGobSearchFallbackUrl(d.url))
+          : mergedRealDocs;
+        if (finalMergedDocs.length > 0) {
+          job.official_documents = finalMergedDocs;
           enrichmentModifiedJob = true;
         }
 
@@ -3426,18 +3462,34 @@ export async function getJobPostingBySlug(
     }
 
     // SANITIZACIÓN ESTRICTA: NUNCA enviar al usuario a computrabajo, convocatoriasdetrabajo, portaltrabajos, bumeran, etc.
+    // Además, nunca degradar enlaces oficiales reales (p.ej. convocas.pge.gob.pe) a gob.pe/busquedas
     const fallbackPortal = getOfficialEntityPortalUrl(job.entity_name, job.sector_type);
-    const rawBases = (job.bases_pdf_url && !isCompetitorUrl(job.bases_pdf_url) && !isGenericPublicationUrl(job.bases_pdf_url) && !isDeadOrBrokenUrl(job.bases_pdf_url)) ? job.bases_pdf_url : undefined;
+    const rawBases = (job.bases_pdf_url && !isCompetitorUrl(job.bases_pdf_url) && !isGenericPublicationUrl(job.bases_pdf_url) && !isGobSearchFallbackUrl(job.bases_pdf_url) && !isDeadOrBrokenUrl(job.bases_pdf_url)) ? job.bases_pdf_url : undefined;
     const safeTarget = rawBases || 
-                       (!isCompetitorUrl(job.resultados_url) && !isGenericPublicationUrl(job.resultados_url) && !isDeadOrBrokenUrl(job.resultados_url) && job.resultados_url) || 
+                       (!isCompetitorUrl(job.resultados_url) && !isGenericPublicationUrl(job.resultados_url) && !isGobSearchFallbackUrl(job.resultados_url) && !isDeadOrBrokenUrl(job.resultados_url) && job.resultados_url) || 
                        fallbackPortal;
 
     job.apply_url = sanitizeOfficialUrl(job.apply_url, safeTarget, job.entity_name, job.sector_type);
-    if (job.bases_pdf_url && (isCompetitorUrl(job.bases_pdf_url) || isGenericPublicationUrl(job.bases_pdf_url) || isDeadOrBrokenUrl(job.bases_pdf_url))) {
+    if (job.bases_pdf_url && (isCompetitorUrl(job.bases_pdf_url) || isGenericPublicationUrl(job.bases_pdf_url) || isGobSearchFallbackUrl(job.bases_pdf_url) || isDeadOrBrokenUrl(job.bases_pdf_url))) {
       job.bases_pdf_url = rawBases ? sanitizeOfficialUrl(rawBases, job.apply_url, job.entity_name, job.sector_type) : undefined;
     }
-    if (job.fuente_url && (isCompetitorUrl(job.fuente_url) || isGenericPublicationUrl(job.fuente_url) || isDeadOrBrokenUrl(job.fuente_url))) {
+    if (job.fuente_url && (isCompetitorUrl(job.fuente_url) || isGenericPublicationUrl(job.fuente_url) || isGobSearchFallbackUrl(job.fuente_url) || isDeadOrBrokenUrl(job.fuente_url))) {
       job.fuente_url = job.resultados_url || job.bases_pdf_url || job.apply_url;
+    }
+    if (job.official_documents && job.official_documents.length > 0) {
+      const cleanedDocs = job.official_documents
+        .filter(d => d?.url && !isCompetitorUrl(d.url) && !isDeadOrBrokenUrl(d.url))
+        .map(d => ({ ...d, url: d.url.trim() }));
+      const hasRealOfficial = cleanedDocs.some(d => !isGobSearchFallbackUrl(d.url));
+      job.official_documents = hasRealOfficial
+        ? cleanedDocs.filter(d => !isGobSearchFallbackUrl(d.url))
+        : (isGobSearchFallbackUrl(job.apply_url) ? cleanedDocs : [
+            {
+              title: `Portal Oficial de Convocatorias — ${job.official_portal_name || job.entity_name}`,
+              url: job.apply_url,
+              category: 'Portal Oficial de Convocatoria'
+            }
+          ]);
     }
     if (job.cuadro_plazas_url && (isCompetitorUrl(job.cuadro_plazas_url) || isGenericPublicationUrl(job.cuadro_plazas_url) || isDeadOrBrokenUrl(job.cuadro_plazas_url))) job.cuadro_plazas_url = undefined;
     if (job.cronograma_url && (isCompetitorUrl(job.cronograma_url) || isGenericPublicationUrl(job.cronograma_url) || isDeadOrBrokenUrl(job.cronograma_url))) job.cronograma_url = undefined;
