@@ -9,6 +9,8 @@ import {
   CheckCircle2,
   Copy,
   Crown,
+  DatabaseBackup,
+  Download,
   Edit3,
   ExternalLink,
   KeyRound,
@@ -28,9 +30,12 @@ import {
   X,
 } from 'lucide-react';
 import {
+  createRestoCajaBackupAction,
   createRestoCajaTenantAction,
   deleteRestoCajaTenantAction,
+  fetchRestoCajaBackupsAction,
   fetchRestoCajaOverviewAction,
+  RestoCajaBackupSummary,
   RestoCajaOverviewSnapshot,
   RestoTenantOverview,
   RestoTenantStatus,
@@ -39,6 +44,7 @@ import {
 } from './actions';
 
 const PUBLIC_RESTO_ORIGIN = 'https://caja.atpdev.dev';
+const PUBLIC_APK_URL = 'https://caja.atpdev.dev/app.apk';
 
 const BRAND_SWATCHES = [
   { label: 'Índigo Pro', primary: '#4F46E5', accent: '#16A34A' },
@@ -87,10 +93,15 @@ function getTenantUrl(slug: string, portal: 'admin' | 'mesero'): string {
 
 export default function RestoCajaAdminClient({
   initialOverview,
+  initialBackups,
 }: {
   initialOverview: RestoCajaOverviewSnapshot;
+  initialBackups: RestoCajaBackupSummary;
 }) {
   const [overview, setOverview] = useState<RestoCajaOverviewSnapshot>(initialOverview);
+  const [backups, setBackups] = useState<RestoCajaBackupSummary>(initialBackups);
+  const [creatingBackup, setCreatingBackup] = useState(false);
+  const [copiedApkLink, setCopiedApkLink] = useState(false);
   const [activeTab, setActiveTab] = useState<'tenants' | 'settings'>('tenants');
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [busySlug, setBusySlug] = useState('');
@@ -160,14 +171,33 @@ export default function RestoCajaAdminClient({
   async function refreshOverview() {
     setIsRefreshing(true);
     try {
-      const next = await fetchRestoCajaOverviewAction();
+      const [next, nextBackups] = await Promise.all([
+        fetchRestoCajaOverviewAction(),
+        fetchRestoCajaBackupsAction(),
+      ]);
       setOverview(next);
+      setBackups(nextBackups);
       if (next.online) {
         setCfgProviderName(next.providerName);
         setCfgSupportWa(next.supportWhatsapp);
       }
     } finally {
       setIsRefreshing(false);
+    }
+  }
+
+  async function handleRunBackupNow() {
+    setCreatingBackup(true);
+    try {
+      const res = await createRestoCajaBackupAction();
+      if (!res.ok) {
+        notify(res.error, 'error');
+        return;
+      }
+      setBackups(res.summary);
+      notify(`Backup creado: ${res.created.filename} (${res.created.tenantsCount} locales)`);
+    } finally {
+      setCreatingBackup(false);
     }
   }
 
@@ -185,6 +215,7 @@ export default function RestoCajaAdminClient({
       `🔑 *PIN de Administrador:* ${h.adminPin}`,
       `🛡️ *Panel Admin (Dueño):* ${adminUrl}`,
       `🍽️ *Portal Meseros / Cajeros:* ${waiterUrl}`,
+      `📲 *Descargar App Android (APK):* ${PUBLIC_APK_URL}`,
       `📱 *Código de local (App Android):* ${h.slug}`,
       h.expiresAt ? `📅 *Vigencia:* hasta ${h.expiresAt} (${h.planName})` : '',
       '',
@@ -455,6 +486,14 @@ export default function RestoCajaAdminClient({
             <RefreshCw size={14} className={isRefreshing ? 'animate-spin' : ''} />
             <span>Sincronizar</span>
           </button>
+          <a
+            href={PUBLIC_APK_URL}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs transition shadow-lg shadow-indigo-500/20"
+            title="Descargar APK firmado de producción"
+          >
+            <Download size={14} />
+            <span>APK Android</span>
+          </a>
           <a
             href={PUBLIC_RESTO_ORIGIN}
             target="_blank"
@@ -1366,21 +1405,71 @@ export default function RestoCajaAdminClient({
             </button>
           </form>
 
-          <div className="rounded-2xl bg-[#111622] border border-emerald-500/30 p-5 space-y-3">
-            <div className="flex items-center gap-2 text-emerald-300">
-              <ShieldCheck size={18} />
-              <h3 className="text-sm font-black text-white">Seguridad Centralizada en ATP DEV</h3>
+          <div className="rounded-2xl bg-[#111622] border border-emerald-500/30 p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-emerald-300">
+                <DatabaseBackup size={18} />
+                <h3 className="text-sm font-black text-white">Respaldos Automáticos & APK Directo</h3>
+              </div>
+              <button
+                type="button"
+                disabled={creatingBackup}
+                onClick={() => void handleRunBackupNow()}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-white disabled:opacity-50 cursor-pointer"
+              >
+                <DatabaseBackup size={13} />
+                <span>{creatingBackup ? 'Respaldando...' : 'Crear Backup Ahora'}</span>
+              </button>
             </div>
-            <p className="text-xs text-slate-300 leading-relaxed">
-              Toda la administración Multi-Restaurante funciona exclusivamente desde{' '}
-              <strong className="text-white">admin.atpdev.dev</strong> mediante un puente interno cifrado por{' '}
-              <code className="rounded bg-[#0b0f19] px-1.5 py-0.5 text-emerald-300">127.0.0.1:3014</code>.
-            </p>
-            <ul className="space-y-1.5 text-xs text-slate-400">
-              <li>• La ruta pública <code className="text-slate-300">caja.atpdev.dev/superadmin</code> está desactivada y redirige al inicio.</li>
-              <li>• Ningún cliente o tercero puede acceder a la API de gestión multi-local desde internet.</li>
-              <li>• Cada restaurante alquilado opera con su propia base de datos, tokens y caché offline aislados.</li>
-            </ul>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-xs">
+              <div className="rounded-xl bg-[#0b0f19] border border-gray-800 p-3 space-y-1">
+                <p className="text-[10px] font-bold uppercase text-slate-400">Backups Diarios (retención 30 días)</p>
+                <p className="font-bold text-white">
+                  {backups.totalCount} {backups.totalCount === 1 ? 'copia guardada' : 'copias guardadas'} (
+                  {(backups.totalSizeBytes / 1024).toFixed(1)} KB)
+                </p>
+                <p className="truncate text-[11px] text-emerald-400">
+                  {backups.latest ? `Último: ${backups.latest.filename}` : 'Se generará automáticamente'}
+                </p>
+              </div>
+              <div className="rounded-xl bg-[#0b0f19] border border-gray-800 p-3 space-y-1">
+                <p className="text-[10px] font-bold uppercase text-slate-400">Enlace Directo APK Android</p>
+                <p className="font-bold text-indigo-300 truncate">{PUBLIC_APK_URL}</p>
+                <div className="flex items-center gap-2 pt-0.5">
+                  <span className="text-[11px] text-slate-400">
+                    {backups.apkAvailable
+                      ? `Listo (${(backups.apkSizeBytes / 1048576).toFixed(1)} MB)`
+                      : 'Pendiente de subir'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      void navigator.clipboard.writeText(PUBLIC_APK_URL);
+                      setCopiedApkLink(true);
+                      setTimeout(() => setCopiedApkLink(false), 2000);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-lg bg-slate-800 px-2 py-0.5 text-[10px] font-bold text-slate-200 hover:text-white cursor-pointer"
+                  >
+                    {copiedApkLink ? <Check size={10} className="text-emerald-400" /> : <Copy size={10} />}
+                    <span>{copiedApkLink ? 'Copiado' : 'Copiar link'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-xl bg-[#0b0f19]/80 border border-gray-800 p-3 text-[11px] text-slate-400 space-y-1">
+              <p className="font-bold text-emerald-300 flex items-center gap-1.5">
+                <ShieldCheck size={14} />
+                Seguridad Centralizada en ATP DEV
+              </p>
+              <p>
+                • La ruta pública <code className="text-slate-300">caja.atpdev.dev/superadmin</code> está desactivada (302 → /).
+              </p>
+              <p>
+                • Gestión multi-local exclusiva por puente interno <code className="text-slate-300">127.0.0.1:3014</code>.
+              </p>
+            </div>
           </div>
         </div>
       )}

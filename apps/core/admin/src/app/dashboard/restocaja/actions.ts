@@ -284,18 +284,65 @@ export async function saveRestoCajaPlatformSettingsAction(payload: {
   }
 }
 
-export async function changeRestoCajaMasterPinAction(currentPin: string, newPin: string) {
+export interface RestoCajaBackupSummary {
+  backups: Array<{
+    filename: string;
+    sizeBytes: number;
+    createdAt: string;
+  }>;
+  latest: {
+    filename: string;
+    sizeBytes: number;
+    createdAt: string;
+  } | null;
+  totalCount: number;
+  totalSizeBytes: number;
+  apkAvailable: boolean;
+  apkSizeBytes: number;
+  apkUpdatedAt: string;
+}
+
+export async function fetchRestoCajaBackupsAction(): Promise<RestoCajaBackupSummary> {
   try {
     await assertAdminSession();
-    await callRestoCajaSuperAdmin<{ ok: boolean }>('/api/superadmin/auth/change-pin', {
-      method: 'POST',
-      body: JSON.stringify({ currentPin, newPin }),
-    });
-    return { ok: true as const };
+    return await callRestoCajaSuperAdmin<RestoCajaBackupSummary>('/api/superadmin/backups');
+  } catch {
+    return {
+      backups: [],
+      latest: null,
+      totalCount: 0,
+      totalSizeBytes: 0,
+      apkAvailable: false,
+      apkSizeBytes: 0,
+      apkUpdatedAt: '',
+    };
+  }
+}
+
+export async function createRestoCajaBackupAction() {
+  try {
+    await assertAdminSession();
+    const res = await callRestoCajaSuperAdmin<
+      RestoCajaBackupSummary & { ok: boolean; created: { filename: string; sizeBytes: number; tenantsCount: number } }
+    >('/api/superadmin/backups', { method: 'POST' });
+    revalidatePath('/dashboard/restocaja');
+    return {
+      ok: true as const,
+      summary: {
+        backups: res.backups,
+        latest: res.latest,
+        totalCount: res.totalCount,
+        totalSizeBytes: res.totalSizeBytes,
+        apkAvailable: res.apkAvailable,
+        apkSizeBytes: res.apkSizeBytes,
+        apkUpdatedAt: res.apkUpdatedAt,
+      },
+      created: res.created,
+    };
   } catch (err) {
     return {
       ok: false as const,
-      error: err instanceof Error ? err.message : 'No se pudo actualizar el PIN Maestro',
+      error: err instanceof Error ? err.message : 'No se pudo generar el backup',
     };
   }
 }
