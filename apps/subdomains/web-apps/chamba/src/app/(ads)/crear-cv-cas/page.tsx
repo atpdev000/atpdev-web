@@ -194,46 +194,29 @@ export default function CrearCvCasPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      <div className="max-w-[1600px] mx-auto px-3 sm:px-6 lg:px-8 pt-6 pb-12 sm:pt-8 sm:pb-16 space-y-6 sm:space-y-8">
-        {/* Breadcrumb Navigation */}
-        <nav aria-label="Ruta de navegación" className="print:hidden flex items-center justify-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
-          <Link href="/" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Inicio</Link>
-          <ChevronRight size={12} className="text-slate-400" />
-          <Link href="/empleos" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Herramientas</Link>
-          <ChevronRight size={12} className="text-slate-400" />
-          <span className="text-slate-800 dark:text-slate-200 font-semibold">Generador de CV SERVIR CAS</span>
-        </nav>
-
-        {/* Centered Hero Header */}
-        <header className="print:hidden text-center space-y-3.5 max-w-4xl mx-auto">
-          {/* Centered Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-mono font-semibold shadow-sm">
-            <ShieldCheck size={14} className="text-emerald-600 dark:text-emerald-400" />
-            <span>Formatos Oficiales SERVIR CAS & Sector Privado</span>
+      <div className="max-w-[1520px] mx-auto px-3 sm:px-6 lg:px-8 pt-5 pb-14 sm:pt-7 sm:pb-16 space-y-5 sm:space-y-6">
+        {/* Clean Compact Header */}
+        <header className="print:hidden flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
+          <div className="space-y-1.5">
+            <nav aria-label="Ruta de navegación" className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+              <Link href="/" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">Inicio</Link>
+              <ChevronRight size={12} className="text-slate-400" />
+              <span className="text-slate-700 dark:text-slate-200 font-medium">Generador de CV</span>
+            </nav>
+            <h1 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 dark:text-white tracking-tight leading-tight">
+              Generador de CV formato SERVIR y ATS
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl">
+              Llena tus datos en 6 pasos, elige tu diseño y descarga tu hoja de vida en PDF A4 o Word editable. 100% gratis y sin registro.
+            </p>
           </div>
-
-          {/* Centered H1 Title */}
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold font-display text-slate-900 dark:text-white tracking-tight leading-tight">
-            Generador de CV Formato SERVIR y ATS
-          </h1>
-
-          {/* Centered Short Subtitle */}
-          <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-            Diseña y descarga gratis tu hoja de vida en <strong>PDF A4 exacto</strong> o <strong>Word (.DOC) editable</strong> con las plantillas oficiales exigidas por el Estado y empresas.
-          </p>
-
-          {/* Centered Trust Pills */}
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-1 text-xs font-mono text-slate-600 dark:text-slate-300">
-            <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-emerald-700 dark:text-emerald-300 flex items-center gap-1.5 shadow-sm">
-              ✓ Ficha Resumen SERVIR
-            </span>
-            <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sky-700 dark:text-sky-300 flex items-center gap-1.5 shadow-sm">
-              ✓ Formato Harvard ATS
-            </span>
-            <span className="px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 flex items-center gap-1.5 shadow-sm">
-              ✓ 100% Gratuito y Privado
-            </span>
-          </div>
+          <Link
+            href="/match-cv"
+            className="self-start sm:self-auto text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline inline-flex items-center gap-1 shrink-0"
+          >
+            <span>¿Ya tienes un CV? Evaluarlo con convocatorias</span>
+            <ArrowRight size={13} />
+          </Link>
         </header>
 
         {/* Interactive Pro Generator Studio */}

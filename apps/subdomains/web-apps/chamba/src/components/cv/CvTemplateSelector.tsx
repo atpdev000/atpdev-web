@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Landmark, Briefcase, FileText, Code2, CheckCircle2 } from 'lucide-react';
+import { Landmark, Briefcase, FileText, Code2, Check } from 'lucide-react';
 import { CvTemplateId } from './types';
 import { TEMPLATES_META } from './sampleData';
 
@@ -10,72 +10,66 @@ interface Props {
   onSelect: (id: CvTemplateId) => void;
 }
 
-const TEMPLATE_ICONS: Record<CvTemplateId, React.ReactNode> = {
-  'servir-cas': <Landmark size={18} className="text-emerald-400" />,
-  'modern-executive': <Briefcase size={18} className="text-blue-400" />,
-  'minimal-ats': <FileText size={18} className="text-slate-300" />,
-  'tech-creative': <Code2 size={18} className="text-teal-400" />,
+const TEMPLATE_ICONS: Record<CvTemplateId, React.ElementType> = {
+  'servir-cas': Landmark,
+  'modern-executive': Briefcase,
+  'minimal-ats': FileText,
+  'tech-creative': Code2,
 };
 
 export function CvTemplateSelector({ selectedId, onSelect }: Props) {
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-mono text-slate-300 font-bold uppercase tracking-wider flex items-center gap-1.5 text-[11px]">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-          <span>Plantilla de CV Seleccionada:</span>
-        </span>
-        <span className="text-[11px] text-slate-400 font-mono hidden sm:inline">
-          4 modelos profesionales calibrados
-        </span>
-      </div>
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+      {TEMPLATES_META.map((t) => {
+        const isSelected = selectedId === t.id;
+        const Icon = TEMPLATE_ICONS[t.id];
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-2.5">
-        {TEMPLATES_META.map((t) => {
-          const isSelected = selectedId === t.id;
-
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => onSelect(t.id)}
-              className={`p-2.5 sm:p-3 rounded-2xl text-left transition-all duration-200 relative flex items-center justify-between gap-2.5 border cursor-pointer group ${
-                isSelected
-                  ? 'bg-slate-800/95 border-emerald-500 shadow-[0_0_20px_rgba(16,185,129,0.25)] ring-1 ring-emerald-500/50 scale-[1.01]'
-                  : 'bg-slate-900/60 border-white/10 hover:border-white/25 hover:bg-slate-800/70'
-              }`}
-            >
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className={`p-2 rounded-xl border shrink-0 transition-colors ${
-                  isSelected ? 'bg-emerald-500/20 border-emerald-500/40' : 'bg-slate-950/80 border-white/10 group-hover:border-white/20'
-                }`}>
-                  {TEMPLATE_ICONS[t.id]}
+        return (
+          <button
+            key={t.id}
+            type="button"
+            onClick={() => onSelect(t.id)}
+            aria-pressed={isSelected}
+            className={`px-3 py-2.5 rounded-xl text-left transition-all flex items-center justify-between gap-2 border cursor-pointer ${
+              isSelected
+                ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-600 dark:border-emerald-500 ring-1 ring-emerald-600/20'
+                : 'bg-slate-50/70 dark:bg-slate-950/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:bg-white dark:hover:bg-slate-800/70'
+            }`}
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div
+                className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                  isSelected
+                    ? 'bg-emerald-700 text-white'
+                    : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
+                }`}
+              >
+                <Icon size={15} />
+              </div>
+              <div className="min-w-0">
+                <div className="font-semibold text-xs sm:text-[13px] text-slate-900 dark:text-white truncate">
+                  {t.name}
                 </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <h4 className="font-bold text-xs sm:text-sm text-white font-display truncate">
-                      {t.name}
-                    </h4>
-                  </div>
-                  <span className={`text-[9.5px] font-mono font-semibold truncate block ${
-                    isSelected ? 'text-emerald-400' : 'text-slate-400'
-                  }`}>
-                    {t.tag}
-                  </span>
+                <div
+                  className={`text-[11px] truncate ${
+                    isSelected
+                      ? 'text-emerald-700 dark:text-emerald-400 font-medium'
+                      : 'text-slate-500 dark:text-slate-400'
+                  }`}
+                >
+                  {t.tag}
                 </div>
               </div>
+            </div>
 
-              {isSelected ? (
-                <div className="shrink-0 p-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
-                  <CheckCircle2 size={15} />
-                </div>
-              ) : (
-                <div className="w-4 h-4 rounded-full border border-white/20 shrink-0 group-hover:border-white/40" />
-              )}
-            </button>
-          );
-        })}
-      </div>
+            {isSelected && (
+              <span className="w-5 h-5 rounded-full bg-emerald-700 text-white flex items-center justify-center shrink-0">
+                <Check size={12} className="stroke-[3]" />
+              </span>
+            )}
+          </button>
+        );
+      })}
     </div>
   );
 }

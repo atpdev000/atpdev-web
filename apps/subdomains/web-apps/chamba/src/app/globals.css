@@ -1417,3 +1417,115 @@ ins.adsbygoogle[data-anchor-status="displayed"] ~ #mobile-job-cta,
 body:has(ins.adsbygoogle[data-anchor-status="displayed"]) #mobile-job-cta {
   bottom: calc(env(safe-area-inset-bottom, 0px) + 60px) !important;
 }
+
+/* ============================================================
+   A4 CV PREVIEW ISOLATION (PRESERVE TRUE TEMPLATE COLORS IN LIGHT MODE)
+   Prevents global html.light slate-900/800 overrides from erasing
+   dark sidebars or white text inside the A4 CV sheet preview.
+   ============================================================ */
+.cv-desk-mat {
+  background-color: #eef2f6 !important;
+}
+html.dark .cv-desk-mat {
+  background-color: #0b1120 !important;
+}
+
+html.light #cv-print-area aside.bg-slate-900,
+html.light #cv-print-area aside[class*="bg-slate-900"] {
+  background-color: #0f172a !important;
+  border-color: #1e293b !important;
+  color: #f1f5f9 !important;
+  box-shadow: none !important;
+}
+html.light #cv-print-area aside .text-slate-100,
+html.light #cv-print-area aside .text-slate-200,
+html.light #cv-print-area aside .text-white {
+  color: #f1f5f9 !important;
+}
+html.light #cv-print-area aside .text-slate-300 {
+  color: #cbd5e1 !important;
+}
+html.light #cv-print-area aside .text-slate-400 {
+  color: #94a3b8 !important;
+}
+html.light #cv-print-area aside .text-emerald-400 {
+  color: #34d399 !important;
+}
+html.light #cv-print-area aside .bg-slate-800,
+html.light #cv-print-area aside [class*="bg-slate-800"] {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+html.light #cv-print-area aside .bg-slate-800 span,
+html.light #cv-print-area aside [class*="bg-slate-800"] span {
+  color: #e2e8f0 !important;
+}
+html.light #cv-print-area .bg-slate-50 {
+  background-color: #f8fafc !important;
+}
+
+/* ============================================================
+   CV SCANNER & MATCHING ANIMATIONS (GPU-ACCELERATED)
+   ============================================================ */
+@keyframes cv-scan-sweep {
+  0% {
+    transform: translateY(-8px);
+    opacity: 0.7;
+  }
+  15% {
+    opacity: 1;
+  }
+  50% {
+    transform: translateY(118px);
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-8px);
+    opacity: 0.7;
+  }
+}
+
+@keyframes cv-line-glow {
+  0%, 100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.85;
+  }
+}
+
+@keyframes cv-card-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-cv-scan {
+  animation: cv-scan-sweep 2.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-cv-line {
+  animation: cv-line-glow 1.8s ease-in-out infinite;
+}
+
+.animate-cv-card-enter {
+  animation: cv-card-enter 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-cv-scan,
+  .animate-cv-line,
+  .animate-cv-card-enter {
+    animation: none !important;
+  }
+}

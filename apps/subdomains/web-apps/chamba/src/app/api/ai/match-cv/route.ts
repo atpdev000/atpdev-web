@@ -145,44 +145,66 @@ export async function POST(req: Request) {
       if (parsed > 0 && parsed <= 40) experienceYears = parsed;
     }
 
-    // 4. Detectar Región en el CV (o usar la preferida)
+    // 4. Detectar Región en el CV (solo si el usuario no eligió explícitamente una región)
     let candidateRegion = preferredRegion || 'Lima';
-    for (const reg of REGIONS_LIST) {
-      const cleanReg = reg.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-      if (normCv.includes(cleanReg)) {
-        candidateRegion = reg;
-        break;
+    if (!preferredRegion) {
+      for (const reg of REGIONS_LIST) {
+        const cleanReg = reg.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (normCv.includes(cleanReg)) {
+          candidateRegion = reg;
+          break;
+        }
       }
     }
 
-    // 5. Cargar todas las convocatorias activas
+    // 5. Cargar todas las convocatorias vigentes (excluye finalizadas y fechas pasadas en hora de Perú)
     const allJobs = await getJobPostings();
+    const todayLima = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
+    const activeJobs = allJobs.filter((job) => {
+      if (job.status === 'Finalizado') return false;
+      if (job.end_date && /^\d{4}-\d{2}-\d{2}$/.test(job.end_date) && job.end_date < todayLima) {
+        return false;
+      }
+      return true;
+    });
     const recommendations: MatchedRecommendation[] = [];
 
-    for (const job of allJobs) {
-      // Ignorar finalizadas para recomendación directa
-      if (job.status === 'Finalizado') continue;
+    const normPreferredRegion = preferredRegion
+      ? String(preferredRegion).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      : '';
+
+    for (const job of activeJobs) {
+      // Si el usuario eligió explícitamente un régimen laboral, filtrar estrictamente
+      if (preferredSector && job.sector_type !== preferredSector) continue;
+
+      const normJobRegion = (job.region || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      const isNationalOrRemote = normJobRegion.includes('nacional') || normJobRegion.includes('remoto');
+
+      // Si el usuario eligió explícitamente una región, filtrar a esa región o Nacional/Remoto
+      if (normPreferredRegion && !isNationalOrRemote && !normJobRegion.includes(normPreferredRegion)) {
+        continue;
+      }
 
       let score = 0;
       const reasons: string[] = [];
 
-      // A. Evaluación de Nivel Académico (hasta 30 pts)
+      // A. Evaluación de Nivel Académico (hasta 25 pts)
       const requiredRank = EDUCATION_RANKS[job.education_level] || 3;
       let educationFit: 'Cumple' | 'Parcial' | 'No especificado' = 'Parcial';
 
       if (candidateDegreeRank >= requiredRank) {
-        score += 30;
+        score += 25;
         educationFit = 'Cumple';
-        reasons.push(`Tu nivel académico (${candidateDegree}) cumple o supera el requisito (${job.education_level})`);
+        reasons.push(`Tu nivel académico (${candidateDegree}) cumple el requisito (${job.education_level})`);
       } else if (candidateDegreeRank === requiredRank - 1) {
-        score += 15;
+        score += 12;
         educationFit = 'Parcial';
         reasons.push(`Nivel requerido cercano (${job.education_level})`);
       } else {
-        score += 5;
+        score += 3;
       }
 
-      // B. Evaluación de Carrera y Palabras Clave (hasta 45 pts)
+      // B. Evaluación de Carrera y Palabras Clave (hasta 50 pts)
       const jobText = `${job.title} ${job.category} ${job.description} ${(job.requirements || []).join(' ')} ${(job.plazas || []).map(p => p.title).join(' ')}`.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
       let careerMatched = false;
@@ -196,59 +218,63 @@ export async function POST(req: Request) {
         }
       }
 
-      if (kwHits >= 2 || jobText.includes(detectedCareer.toLowerCase().split(' ')[0])) {
-        score += 40;
-        careerMatched = true;
-        reasons.push(`Afinidad con tu especialidad en ${detectedCareer}`);
-      } else if (kwHits === 1) {
-        score += 25;
-        careerMatched = true;
-        reasons.push(`Coincidencia parcial con tus competencias de ${detectedCareer}`);
-      } else {
-        // Palabras detectadas sueltas del CV
-        let looseHits = 0;
-        for (const kw of detectedKeywords) {
-          if (jobText.includes(kw.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) {
-            looseHits++;
-          }
-        }
-        if (looseHits > 0) {
-          score += Math.min(20, looseHits * 8);
-          reasons.push(`Coincidencia con habilidades clave de tu perfil`);
+      let looseHits = 0;
+      for (const kw of detectedKeywords) {
+        if (jobText.includes(kw.normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) {
+          looseHits++;
         }
       }
 
-      // C. Evaluación de Ubicación / Región (hasta 15 pts)
+      const careerLeadWord = detectedCareer.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[,\s]+/)[0];
+
+      if (kwHits >= 3) {
+        score += 50;
+        careerMatched = true;
+        reasons.push(`Alta afinidad técnica con tu especialidad (${detectedCareer})`);
+      } else if (kwHits === 2 || (careerLeadWord.length >= 4 && jobText.includes(careerLeadWord))) {
+        score += 42;
+        careerMatched = true;
+        reasons.push(`Afinidad con tu especialidad en ${detectedCareer}`);
+      } else if (kwHits === 1) {
+        score += 28;
+        careerMatched = true;
+        reasons.push(`Coincidencia con competencias de ${detectedCareer}`);
+      } else if (looseHits > 0) {
+        score += Math.min(22, looseHits * 9);
+        reasons.push(`Coincidencia con palabras clave de tu perfil`);
+      }
+
+      // Descartar plazas que no tienen ninguna relación con la carrera ni palabras clave del CV
+      if (!careerMatched && looseHits === 0) {
+        continue;
+      }
+
+      // C. Evaluación de Ubicación / Región (hasta 18 pts)
       let regionMatched = false;
-      const normJobRegion = (job.region || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
       const normCandidateRegion = candidateRegion.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-      if (normJobRegion.includes('nacional') || normJobRegion.includes('remoto')) {
+      if (isNationalOrRemote) {
         score += 15;
         regionMatched = true;
         reasons.push(`Modalidad Nacional o Remota disponible`);
       } else if (normJobRegion.includes(normCandidateRegion) || normCandidateRegion.includes(normJobRegion)) {
-        score += 15;
+        score += 18;
         regionMatched = true;
-        reasons.push(`Convocatoria ubicada en tu región (${job.region})`);
-      } else if (preferredRegion && normJobRegion.includes(preferredRegion.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''))) {
-        score += 15;
-        regionMatched = true;
-        reasons.push(`Ubicada en tu región de preferencia`);
+        reasons.push(`Ubicada en tu región (${job.region})`);
+      } else {
+        score += 2;
+      }
+
+      // D. Evaluación de Régimen preferido (hasta 7 pts)
+      if (preferredSector && job.sector_type === preferredSector) {
+        score += 7;
+        reasons.push(`Coincide con tu régimen (${job.sector_type})`);
       } else {
         score += 3;
       }
 
-      // D. Evaluación de Régimen preferido (hasta 10 pts)
-      if (preferredSector && job.sector_type === preferredSector) {
-        score += 10;
-        reasons.push(`Coincide con tu régimen preferido (${job.sector_type})`);
-      } else {
-        score += 5;
-      }
-
       // Limitar y redondear
-      const finalScore = Math.min(98, Math.max(25, Math.round(score)));
+      const finalScore = Math.min(98, Math.max(30, Math.round(score)));
 
       if (finalScore >= minScore) {
         recommendations.push({
@@ -267,6 +293,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
+      totalEvaluated: activeJobs.length,
       totalMatched: recommendations.length,
       candidateProfile: {
         educationLevel: candidateDegree,
@@ -275,7 +302,7 @@ export async function POST(req: Request) {
         detectedRegion: candidateRegion,
         topKeywords: detectedKeywords
       },
-      recommendations: recommendations.slice(0, 30)
+      recommendations: recommendations.slice(0, 36)
     });
   } catch (err: any) {
     console.error('Error in /api/ai/match-cv:', err);

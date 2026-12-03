@@ -4,13 +4,14 @@ import React, { useState } from 'react';
 import { 
   User, GraduationCap, Briefcase, BookOpen, Award, Plus, Trash2, 
   Upload, X, Languages, AlertCircle, CheckCircle2, ArrowLeft, ArrowRight,
-  Check, FileText, ChevronRight
+  Check, FileText, ChevronRight, Search
 } from 'lucide-react';
 import { CvData, EducationItem, ExperienceItem, CourseItem, LanguageItem } from './types';
 
 interface Props {
   data: CvData;
   onChange: (updated: CvData) => void;
+  onSearchJobs?: () => void;
 }
 
 type SectionId = 'personal' | 'profile' | 'education' | 'experience' | 'courses' | 'skills';
@@ -24,7 +25,7 @@ const SECTIONS: { id: SectionId; label: string; icon: React.ElementType }[] = [
   { id: 'skills', label: '6. Skills & Idiomas', icon: Languages },
 ];
 
-export function CvForm({ data, onChange }: Props) {
+export function CvForm({ data, onChange, onSearchJobs }: Props) {
   const [activeSection, setActiveSection] = useState<SectionId>('personal');
   const [newSkillInput, setNewSkillInput] = useState('');
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -310,123 +311,106 @@ export function CvForm({ data, onChange }: Props) {
 
   return (
     <div className="space-y-4">
-      {/* Studio Progress Metric Bar */}
-      <div className="px-3.5 sm:px-4 py-2.5 rounded-2xl bg-slate-900/90 backdrop-blur-md border border-white/10 flex items-center justify-between gap-3 shadow-md">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div
-            className={`w-2.5 h-2.5 rounded-full shrink-0 ${
+      {/* Compact Unified Stepper & Progress Bar */}
+      <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs">
+            <span className="font-semibold text-slate-900 dark:text-white">
+              Paso {currentSectionIdx + 1} de 6
+            </span>
+            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <span className="text-slate-500 dark:text-slate-400">
+              {completedSectionsCount} de 6 secciones completas
+            </span>
+          </div>
+          <span
+            className={`text-xs font-bold tabular-nums ${
               completionPercent === 100
-                ? 'bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.8)] animate-pulse'
-                : 'bg-amber-400 animate-pulse'
+                ? 'text-emerald-700 dark:text-emerald-400'
+                : 'text-amber-700 dark:text-amber-400'
             }`}
+          >
+            {completionPercent}%
+          </span>
+        </div>
+
+        <div className="h-1.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+          <div
+            className="h-full rounded-full bg-emerald-600 transition-all duration-300"
+            style={{ width: `${completionPercent}%` }}
           />
-          <div className="min-w-0">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-bold text-white font-display">
-                Completitud del CV:
-              </span>
-              <span
-                className={`font-mono text-xs font-black ${
-                  completionPercent === 100 ? 'text-emerald-400' : 'text-amber-400'
+        </div>
+
+        {/* Clean 6-Step Grid */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-0.5 text-xs">
+          {SECTIONS.map((sec) => {
+            const Icon = sec.icon;
+            const isActive = activeSection === sec.id;
+
+            let pendingCount = 0;
+            let totalCount = 0;
+            if (sec.id === 'personal') {
+              pendingCount = pendingPersonalCount;
+              totalCount = 1;
+            } else if (sec.id === 'profile') {
+              pendingCount = pendingProfileCount;
+              totalCount = 1;
+            } else if (sec.id === 'education') {
+              pendingCount = pendingEducationCount;
+              totalCount = data.education.length;
+            } else if (sec.id === 'experience') {
+              pendingCount = pendingExperienceCount;
+              totalCount = data.experiences.length;
+            } else if (sec.id === 'courses') {
+              pendingCount = pendingCourseCount;
+              totalCount = data.courses.length;
+            } else if (sec.id === 'skills') {
+              pendingCount = pendingSkillsSectionCount;
+              totalCount = data.skills.length + data.languages.length;
+            }
+
+            return (
+              <button
+                key={sec.id}
+                type="button"
+                onClick={() => setActiveSection(sec.id)}
+                className={`px-2.5 py-2 rounded-xl font-medium transition-colors flex items-center justify-between gap-1.5 cursor-pointer ${
+                  isActive
+                    ? 'bg-emerald-700 text-white font-semibold shadow-xs'
+                    : 'bg-slate-50 dark:bg-slate-950/60 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-800'
                 }`}
               >
-                {completionPercent}%
-              </span>
-              <span className="text-[10px] text-slate-400 font-mono hidden sm:inline">
-                ({completedSectionsCount} de 6 secciones listas)
-              </span>
-            </div>
-          </div>
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <Icon
+                    size={13}
+                    className={`shrink-0 ${
+                      isActive ? 'text-white' : 'text-slate-500 dark:text-slate-400'
+                    }`}
+                  />
+                  <span className="truncate text-[11.5px]">{sec.label}</span>
+                </div>
+
+                {pendingCount > 0 ? (
+                  <span
+                    className={`w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center shrink-0 ${
+                      isActive ? 'bg-white/25 text-white' : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'
+                    }`}
+                    title={`${pendingCount} campo(s) pendiente(s)`}
+                  >
+                    !
+                  </span>
+                ) : totalCount > 0 ? (
+                  <Check
+                    size={13}
+                    className={`shrink-0 ${
+                      isActive ? 'text-white' : 'text-emerald-600 dark:text-emerald-400'
+                    }`}
+                  />
+                ) : null}
+              </button>
+            );
+          })}
         </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="w-20 sm:w-28 h-2 rounded-full bg-slate-950 border border-white/10 overflow-hidden">
-            <div
-              className={`h-full transition-all duration-500 rounded-full ${
-                completionPercent === 100
-                  ? 'bg-gradient-to-r from-emerald-500 to-teal-400'
-                  : 'bg-gradient-to-r from-amber-500 to-emerald-400'
-              }`}
-              style={{ width: `${completionPercent}%` }}
-            />
-          </div>
-          {completionPercent === 100 ? (
-            <span className="text-[10px] font-bold text-emerald-400 font-mono hidden md:inline">
-              ✓ 100% Listo
-            </span>
-          ) : (
-            <span className="text-[10px] font-mono text-amber-300 hidden md:inline">
-              En edición
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Navigation tabs with executive badges in structured responsive grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 p-1.5 bg-slate-900/90 backdrop-blur-md rounded-2xl border border-white/10 text-xs shadow-lg">
-        {SECTIONS.map((sec) => {
-          const Icon = sec.icon;
-          const isActive = activeSection === sec.id;
-
-          // Check pending alert for this tab
-          let pendingCount = 0;
-          let totalCount = 0;
-          if (sec.id === 'personal') {
-            pendingCount = pendingPersonalCount;
-            totalCount = 1;
-          } else if (sec.id === 'profile') {
-            pendingCount = pendingProfileCount;
-            totalCount = 1;
-          } else if (sec.id === 'education') {
-            pendingCount = pendingEducationCount;
-            totalCount = data.education.length;
-          } else if (sec.id === 'experience') {
-            pendingCount = pendingExperienceCount;
-            totalCount = data.experiences.length;
-          } else if (sec.id === 'courses') {
-            pendingCount = pendingCourseCount;
-            totalCount = data.courses.length;
-          } else if (sec.id === 'skills') {
-            pendingCount = pendingSkillsSectionCount;
-            totalCount = data.skills.length + data.languages.length;
-          }
-
-          return (
-            <button
-              key={sec.id}
-              type="button"
-              onClick={() => setActiveSection(sec.id)}
-              className={`px-3 py-2 rounded-xl font-medium transition-all flex items-center justify-between gap-1.5 cursor-pointer relative ${
-                isActive
-                  ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 font-bold shadow-md shadow-emerald-950/40 scale-[1.01]'
-                  : 'text-slate-300 hover:text-white hover:bg-slate-800/80'
-              }`}
-            >
-              <div className="flex items-center gap-1.5 min-w-0">
-                <Icon size={14} className={`shrink-0 ${isActive ? 'text-slate-950' : 'text-slate-400'}`} />
-                <span className="font-semibold whitespace-nowrap text-[11.5px]">{sec.label}</span>
-              </div>
-
-              {/* Counter / Alert Badge */}
-              {pendingCount > 0 ? (
-                <span
-                  className="px-1.5 py-0.2 text-[10px] font-mono font-bold rounded-full bg-rose-500 text-white shadow-sm shadow-rose-950 animate-pulse shrink-0"
-                  title={`${pendingCount} registro(s) pendiente(s) de llenar`}
-                >
-                  !
-                </span>
-              ) : totalCount > 0 ? (
-                <span
-                  className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full shrink-0 ${
-                    isActive ? 'bg-black/20 text-slate-950' : 'bg-slate-800 text-emerald-400 border border-emerald-500/30'
-                  }`}
-                >
-                  {totalCount}
-                </span>
-              ) : null}
-            </button>
-          );
-        })}
       </div>
 
       {/* SECCIÓN 1: DATOS PERSONALES */}
@@ -454,41 +438,41 @@ export function CvForm({ data, onChange }: Props) {
           </div>
 
           {/* Foto de perfil opcional */}
-          <div className="p-4 rounded-2xl bg-slate-950/80 border border-white/10 flex items-center gap-4">
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800 flex items-center gap-4">
             <div className="relative">
               {data.personal.photoUrl ? (
                 <div className="relative group">
                   <img
                     src={data.personal.photoUrl}
                     alt="Foto de perfil"
-                    className="w-16 h-16 rounded-2xl object-cover border-2 border-emerald-500 shadow-md shadow-emerald-950/50"
+                    className="w-16 h-16 rounded-xl object-cover border border-slate-200 dark:border-slate-700"
                   />
                   <button
                     type="button"
                     onClick={removePhoto}
-                    className="absolute -top-1.5 -right-1.5 bg-rose-500 text-white rounded-full p-1 shadow hover:bg-rose-600 transition-colors cursor-pointer"
+                    className="absolute -top-1.5 -right-1.5 bg-rose-600 text-white rounded-full p-1 shadow hover:bg-rose-700 transition-colors cursor-pointer"
                     title="Eliminar foto"
                   >
-                    <X size={12} />
+                    <X size={11} />
                   </button>
                 </div>
               ) : (
-                <div className="w-16 h-16 rounded-2xl bg-slate-900 border border-dashed border-white/20 flex items-center justify-center text-slate-500">
-                  <User size={24} />
+                <div className="w-16 h-16 rounded-xl bg-white dark:bg-slate-900 border border-dashed border-slate-300 dark:border-slate-700 flex items-center justify-center text-slate-400">
+                  <User size={22} />
                 </div>
               )}
             </div>
 
-            <div className="space-y-1 flex-1">
-              <label className="text-xs font-bold text-slate-200 block">
-                Foto de Perfil (Opcional)
+            <div className="space-y-1.5 flex-1">
+              <label className="text-xs font-semibold text-slate-900 dark:text-slate-100 block">
+                Foto de perfil (opcional)
               </label>
-              <p className="text-[11px] text-slate-400">
-                Visible en las 4 plantillas (en CAS / Estado como Foto Carné oficial, en Ejecutiva, ATS y Tech). Formatos JPG, PNG o WebP.
+              <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                Se adapta a las 4 plantillas (incluye formato carné SERVIR). JPG, PNG o WebP.
               </p>
-              <label className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-mono font-semibold cursor-pointer border border-white/10 transition-colors shadow-sm">
-                <Upload size={13} className="text-emerald-400" />
-                <span>{data.personal.photoUrl ? 'Cambiar Foto' : 'Subir Foto'}</span>
+              <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer border border-slate-300 dark:border-slate-700 transition-colors">
+                <Upload size={13} className="text-emerald-700 dark:text-emerald-400" />
+                <span>{data.personal.photoUrl ? 'Cambiar foto' : 'Subir foto'}</span>
                 <input
                   type="file"
                   accept="image/png, image/jpeg, image/webp"
@@ -497,7 +481,7 @@ export function CvForm({ data, onChange }: Props) {
                 />
               </label>
               {photoError && (
-                <p role="alert" className="text-[11px] font-medium text-rose-400 pt-1">
+                <p role="alert" className="text-[11px] font-medium text-rose-600 dark:text-rose-400 pt-1">
                   {photoError}
                 </p>
               )}
@@ -671,7 +655,7 @@ export function CvForm({ data, onChange }: Props) {
             <button
               type="button"
               onClick={goToNextSection}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-950/40 transition-all cursor-pointer hover:scale-[1.02] active:scale-98"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
             >
               <span>Continuar a Perfil</span>
               <ArrowRight size={14} className="stroke-[3]" />
@@ -746,7 +730,7 @@ export function CvForm({ data, onChange }: Props) {
             <button
               type="button"
               onClick={goToNextSection}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-950/40 transition-all cursor-pointer hover:scale-[1.02] active:scale-98"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
             >
               <span>Continuar a Educación</span>
               <ArrowRight size={14} className="stroke-[3]" />
@@ -773,7 +757,7 @@ export function CvForm({ data, onChange }: Props) {
             <button
               type="button"
               onClick={addEducation}
-              className="group relative inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:from-emerald-500 hover:via-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-xs tracking-wide shadow-md shadow-emerald-950/40 hover:shadow-[0_4px_20px_rgba(16,185,129,0.35)] border border-emerald-300/40 active:scale-95 transition-all duration-200 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
             >
               <span className="p-0.5 rounded-md bg-black/15 group-hover:rotate-90 transition-transform duration-300">
                 <Plus size={14} className="stroke-[3]" />
@@ -793,7 +777,7 @@ export function CvForm({ data, onChange }: Props) {
                 <button
                   type="button"
                   onClick={addEducation}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-950/40 transition-all cursor-pointer hover:scale-[1.02] active:scale-98"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
                 >
                   <Plus size={14} className="stroke-[3]" />
                   <span>+ Agregar Primer Grado</span>
@@ -924,7 +908,7 @@ export function CvForm({ data, onChange }: Props) {
             <button
               type="button"
               onClick={goToNextSection}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-950/40 transition-all cursor-pointer hover:scale-[1.02] active:scale-98"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
             >
               <span>Continuar a Experiencia</span>
               <ArrowRight size={14} className="stroke-[3]" />
@@ -951,7 +935,7 @@ export function CvForm({ data, onChange }: Props) {
             <button
               type="button"
               onClick={addExperience}
-              className="group relative inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:from-emerald-500 hover:via-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-xs tracking-wide shadow-md shadow-emerald-950/40 hover:shadow-[0_4px_20px_rgba(16,185,129,0.35)] border border-emerald-300/40 active:scale-95 transition-all duration-200 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
             >
               <span className="p-0.5 rounded-md bg-black/15 group-hover:rotate-90 transition-transform duration-300">
                 <Plus size={14} className="stroke-[3]" />
@@ -971,7 +955,7 @@ export function CvForm({ data, onChange }: Props) {
                 <button
                   type="button"
                   onClick={addExperience}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-950/40 transition-all cursor-pointer hover:scale-[1.02] active:scale-98"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
                 >
                   <Plus size={14} className="stroke-[3]" />
                   <span>+ Agregar Primer Empleo</span>
@@ -1136,7 +1120,7 @@ export function CvForm({ data, onChange }: Props) {
             <button
               type="button"
               onClick={goToNextSection}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-950/40 transition-all cursor-pointer hover:scale-[1.02] active:scale-98"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
             >
               <span>Continuar a Cursos</span>
               <ArrowRight size={14} className="stroke-[3]" />
@@ -1163,7 +1147,7 @@ export function CvForm({ data, onChange }: Props) {
             <button
               type="button"
               onClick={addCourse}
-              className="group relative inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:from-emerald-500 hover:via-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-xs tracking-wide shadow-md shadow-emerald-950/40 hover:shadow-[0_4px_20px_rgba(16,185,129,0.35)] border border-emerald-300/40 active:scale-95 transition-all duration-200 cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
             >
               <span className="p-0.5 rounded-md bg-black/15 group-hover:rotate-90 transition-transform duration-300">
                 <Plus size={14} className="stroke-[3]" />
@@ -1183,7 +1167,7 @@ export function CvForm({ data, onChange }: Props) {
                 <button
                   type="button"
                   onClick={addCourse}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-950/40 transition-all cursor-pointer hover:scale-[1.02] active:scale-98"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
                 >
                   <Plus size={14} className="stroke-[3]" />
                   <span>+ Agregar Primer Curso</span>
@@ -1296,7 +1280,7 @@ export function CvForm({ data, onChange }: Props) {
             <button
               type="button"
               onClick={goToNextSection}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 font-extrabold text-xs shadow-md shadow-emerald-950/40 transition-all cursor-pointer hover:scale-[1.02] active:scale-98"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
             >
               <span>Continuar a Skills & Idiomas</span>
               <ArrowRight size={14} className="stroke-[3]" />
@@ -1356,7 +1340,7 @@ export function CvForm({ data, onChange }: Props) {
               <button
                 type="button"
                 onClick={handleAddSkill}
-                className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:from-emerald-500 hover:to-teal-400 text-slate-950 font-extrabold text-xs tracking-wide shadow-md shadow-emerald-950/40 border border-emerald-400/40 transition-all hover:scale-[1.02] active:scale-98 cursor-pointer shrink-0"
+                className="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer shrink-0"
               >
                 + Añadir Skill
               </button>
@@ -1411,7 +1395,7 @@ export function CvForm({ data, onChange }: Props) {
               <button
                 type="button"
                 onClick={addLanguage}
-                className="group relative inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 via-emerald-500 to-teal-500 hover:from-emerald-500 hover:via-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-xs tracking-wide shadow-md shadow-emerald-950/40 hover:shadow-[0_4px_20px_rgba(16,185,129,0.35)] border border-emerald-300/40 active:scale-95 transition-all duration-200 cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs shadow-xs transition-colors cursor-pointer"
               >
                 <span className="p-0.5 rounded-md bg-black/15 group-hover:rotate-90 transition-transform duration-300">
                   <Plus size={13} className="stroke-[3]" />
@@ -1469,19 +1453,31 @@ export function CvForm({ data, onChange }: Props) {
           </div>
 
           {/* Bottom step navigation */}
-          <div className="flex items-center justify-between pt-4 border-t border-white/10 mt-6 flex-wrap gap-2">
+          <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-slate-800 mt-6 flex-wrap gap-2">
             <button
               type="button"
               onClick={goToPrevSection}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-white/10 text-xs font-semibold transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold transition-colors cursor-pointer"
             >
               <ArrowLeft size={14} />
               <span>Volver a Cursos</span>
             </button>
-            <div className="flex items-center gap-2 text-emerald-400 font-mono text-xs font-bold bg-emerald-500/10 px-3.5 py-2 rounded-xl border border-emerald-500/20">
-              <CheckCircle2 size={16} />
-              <span>¡Todo listo! Revisa tu vista previa a la derecha y descarga en PDF o Word.</span>
-            </div>
+            {onSearchJobs ? (
+              <button
+                type="button"
+                onClick={onSearchJobs}
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold transition-colors shadow-xs cursor-pointer"
+              >
+                <Search size={14} />
+                <span>Buscar convocatorias con mi CV</span>
+                <ArrowRight size={14} />
+              </button>
+            ) : (
+              <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/40 px-3.5 py-2 rounded-xl border border-emerald-200 dark:border-emerald-800">
+                <CheckCircle2 size={15} />
+                <span>¡Listo! Ya puedes descargar tu CV en PDF o Word.</span>
+              </div>
+            )}
           </div>
         </div>
       )}
