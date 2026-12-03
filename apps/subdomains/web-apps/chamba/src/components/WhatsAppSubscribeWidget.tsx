@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Send, BellRing, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+import { Send, BellRing, CheckCircle2, AlertCircle, Loader2, MessageCircle } from 'lucide-react';
 
 interface WhatsAppSubscribeWidgetProps {
   whatsappEnabled?: boolean;
@@ -138,8 +138,9 @@ export default function WhatsAppSubscribeWidget({
               <button
                 type="button"
                 onClick={handleJoinWhatsApp}
-                className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
+                <MessageCircle size={14} />
                 <span>Canal WhatsApp</span>
               </button>
             )}
@@ -147,7 +148,7 @@ export default function WhatsAppSubscribeWidget({
               <button
                 type="button"
                 onClick={handleJoinTelegram}
-                className="px-4 py-2.5 bg-sky-700 hover:bg-sky-800 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+                className="px-4 py-2.5 bg-sky-700 hover:bg-sky-800 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Send size={13} />
                 <span>Canal Telegram</span>
@@ -219,7 +220,7 @@ export default function WhatsAppSubscribeWidget({
             <button
               type="submit"
               disabled={status === 'loading'}
-              className="w-full h-full px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white font-bold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full h-full px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
             >
               {status === 'loading' ? (
                 <Loader2 size={14} className="animate-spin" />

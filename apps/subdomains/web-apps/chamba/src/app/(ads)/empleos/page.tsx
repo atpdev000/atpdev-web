@@ -234,8 +234,8 @@ export default async function EmpleosPage({
 
       {/* Main Grid: Filters Sidebar + Job Listings */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 lg:gap-8 items-start">
-        {/* Interactive Filter Sidebar */}
-        <div className="lg:col-span-1 space-y-6 lg:sticky lg:top-20">
+        {/* Interactive Filter Sidebar (Independent Sticky Scroll on Desktop) */}
+        <aside className="lg:col-span-1 space-y-6 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto sidebar-scroll lg:pr-1">
           <div className="p-4 sm:p-5 rounded-2xl space-y-5 bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/8">
             <JobFilterClient
               initialQ={q}
@@ -250,7 +250,7 @@ export default async function EmpleosPage({
           </div>
 
           <AdBannerSlot type="sidebar" />
-        </div>
+        </aside>
 
         {/* Results Container */}
         <div className="lg:col-span-3 space-y-5">
@@ -339,8 +339,16 @@ export default async function EmpleosPage({
       <WhatsAppSubscribeWidget 
         whatsappEnabled={config.modules?.whatsapp_channel_enabled ?? true}
         telegramEnabled={config.modules?.telegram_channel_enabled ?? true}
-        whatsappUrl={config.contact?.whatsapp_channel_url || (config.contact?.whatsapp ? `https://wa.me/${config.contact.whatsapp.replace(/[^0-9]/g, '')}` : undefined)}
-        telegramUrl={config.contact?.telegram_channel_url || 'https://t.me/chambapro_peru'}
+        whatsappUrl={
+          process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL ||
+          config.contact?.whatsapp_channel_url ||
+          (config.contact?.whatsapp ? `https://wa.me/${config.contact.whatsapp.replace(/[^0-9]/g, '')}` : undefined)
+        }
+        telegramUrl={
+          process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_URL ||
+          config.contact?.telegram_channel_url ||
+          'https://t.me/chambapro_peru'
+        }
       />
     </div>
   );

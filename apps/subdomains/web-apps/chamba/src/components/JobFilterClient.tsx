@@ -15,6 +15,9 @@ interface JobFilterClientProps {
   initialHideExpired?: boolean;
 }
 
+const LAST_SEARCH_KEY = "chamba_last_search_qs";
+const FROM_JOB_DETAIL_KEY = "chamba_from_job_detail";
+
 export function JobFilterClient({
   initialQ,
   initialRegion,
@@ -37,6 +40,60 @@ export function JobFilterClient({
   const [sort, setSort] = useState(initialSort);
   const [hideExpired, setHideExpired] = useState(initialHideExpired);
 
+  const buildQueryString = (values: {
+    q: string;
+    region: string;
+    regimen: string;
+    categoria: string;
+    educacion: string;
+    sueldo: string;
+    sort: string;
+    hideExpired: boolean;
+  }) => {
+    const params = new URLSearchParams();
+    if (values.q.trim()) params.set("q", values.q.trim());
+    if (values.region) params.set("region", values.region);
+    if (values.regimen) params.set("regimen", values.regimen);
+    if (values.categoria) params.set("categoria", values.categoria);
+    if (values.educacion) params.set("educacion", values.educacion);
+    if (values.sueldo) params.set("sueldo", values.sueldo);
+    if (values.sort && values.sort !== "ending_soon") params.set("sort", values.sort);
+    if (!values.hideExpired) params.set("hide_expired", "false");
+    return params.toString();
+  };
+
+  // Persistir filtros activos en sessionStorage y restaurarlos automáticamente al volver desde una convocatoria
+  useEffect(() => {
+    try {
+      const currentQs = buildQueryString({
+        q: initialQ,
+        region: initialRegion,
+        regimen: initialRegimen,
+        categoria: initialCategoria,
+        educacion: initialEducacion,
+        sueldo: initialSueldo,
+        sort: initialSort,
+        hideExpired: initialHideExpired,
+      });
+
+      if (currentQs) {
+        sessionStorage.setItem(LAST_SEARCH_KEY, currentQs);
+        sessionStorage.removeItem(FROM_JOB_DETAIL_KEY);
+      } else {
+        const returningFromJob = sessionStorage.getItem(FROM_JOB_DETAIL_KEY) === "1";
+        const savedQs = sessionStorage.getItem(LAST_SEARCH_KEY);
+        sessionStorage.removeItem(FROM_JOB_DETAIL_KEY);
+        if (returningFromJob && savedQs) {
+          startTransition(() => {
+            router.replace(`/empleos?${savedQs}`);
+          });
+        }
+      }
+    } catch {
+      // sessionStorage no disponible
+    }
+  }, [initialQ, initialRegion, initialRegimen, initialCategoria, initialEducacion, initialSueldo, initialSort, initialHideExpired, router]);
+
   // Synchronize state if props change from URL navigation (skip initial mount)
   const isInitialPropsSync = useRef(true);
   useEffect(() => {
@@ -55,7 +112,6 @@ export function JobFilterClient({
   }, [initialQ, initialRegion, initialRegimen, initialCategoria, initialEducacion, initialSueldo, initialSort, initialHideExpired]);
 
   const applyFilters = (customParams?: Record<string, string>) => {
-    const params = new URLSearchParams();
     const currentQ = customParams?.q !== undefined ? customParams.q : q;
     const currentRegion = customParams?.region !== undefined ? customParams.region : region;
     const currentRegimen = customParams?.regimen !== undefined ? customParams.regimen : regimen;
@@ -63,19 +119,30 @@ export function JobFilterClient({
     const currentEducacion = customParams?.educacion !== undefined ? customParams.educacion : educacion;
     const currentSueldo = customParams?.sueldo !== undefined ? customParams.sueldo : sueldo;
     const currentSort = customParams?.sort !== undefined ? customParams.sort : sort;
-    const currentHide = customParams?.hide_expired !== undefined ? customParams.hide_expired : String(hideExpired);
+    const currentHide = customParams?.hide_expired !== undefined ? customParams.hide_expired !== "false" : hideExpired;
 
-    if (currentQ.trim()) params.set("q", currentQ.trim());
-    if (currentRegion) params.set("region", currentRegion);
-    if (currentRegimen) params.set("regimen", currentRegimen);
-    if (currentCategoria) params.set("categoria", currentCategoria);
-    if (currentEducacion) params.set("educacion", currentEducacion);
-    if (currentSueldo) params.set("sueldo", currentSueldo);
-    if (currentSort && currentSort !== "ending_soon") params.set("sort", currentSort);
-    if (currentHide === "false") params.set("hide_expired", "false");
+    const qs = buildQueryString({
+      q: currentQ,
+      region: currentRegion,
+      regimen: currentRegimen,
+      categoria: currentCategoria,
+      educacion: currentEducacion,
+      sueldo: currentSueldo,
+      sort: currentSort,
+      hideExpired: currentHide,
+    });
+
+    try {
+      if (qs) {
+        sessionStorage.setItem(LAST_SEARCH_KEY, qs);
+      } else {
+        sessionStorage.removeItem(LAST_SEARCH_KEY);
+      }
+      sessionStorage.removeItem(FROM_JOB_DETAIL_KEY);
+    } catch {}
 
     startTransition(() => {
-      router.push(`/empleos?${params.toString()}`);
+      router.push(qs ? `/empleos?${qs}` : "/empleos");
     });
   };
 
@@ -103,6 +170,10 @@ export function JobFilterClient({
     setSueldo("");
     setSort("ending_soon");
     setHideExpired(true);
+    try {
+      sessionStorage.removeItem(LAST_SEARCH_KEY);
+      sessionStorage.removeItem(FROM_JOB_DETAIL_KEY);
+    } catch {}
     startTransition(() => {
       router.push("/empleos");
     });
@@ -213,14 +284,17 @@ export function JobFilterClient({
           <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{isPending ? "Actualizando resultados..." : "Filtro dinámico activo"}</span>
         </span>
-        {isPending && <span className="animate-spin text-xs">⏳</span>}
       </div>
 
       {/* Text Query Filter (Debounced) */}
       <div className="space-y-1.5">
         <label className="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300 flex items-center justify-between">
           <span>Palabra Clave</span>
-          {q && <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono font-bold">Buscando</span>}
+          {isPending ? (
+            <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-mono font-bold">Buscando...</span>
+          ) : q ? (
+            <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-mono font-semibold">Activo</span>
+          ) : null}
         </label>
         <div className="flex items-center gap-2.5 px-3.5 py-2.5 bg-slate-50 dark:bg-slate-950/80 rounded-xl border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus-within:border-emerald-500/50 focus-within:ring-2 focus-within:ring-emerald-500/20 transition-all">
           <Search size={16} className="text-slate-400 shrink-0" />
@@ -238,11 +312,13 @@ export function JobFilterClient({
           />
           {q && (
             <button
+              type="button"
               onClick={() => {
                 setQ("");
                 applyFilters({ q: "" });
               }}
-              className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-0.5"
+              aria-label="Borrar búsqueda"
+              className="text-slate-400 hover:text-slate-900 dark:hover:text-white p-0.5 cursor-pointer"
             >
               <X size={14} />
             </button>
@@ -295,15 +371,15 @@ export function JobFilterClient({
             }}
             className="w-full p-2.5 bg-slate-50 dark:bg-slate-950/80 text-xs text-slate-800 dark:text-slate-200 rounded-xl border border-slate-200 dark:border-white/10 focus:outline-none focus:border-emerald-500/50 focus:ring-2 focus:ring-emerald-500/20 cursor-pointer transition-all"
           >
-            <option value="ending_soon" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">🕒 Próximas a cerrar (Urgentes)</option>
-            <option value="recent" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">🚀 Más recientes (Nuevas)</option>
-            <option value="salary_desc" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">💰 Mayor salario (Sueldo alto)</option>
-            <option value="vacancies_desc" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">👥 Convocatorias masivas (Más vacantes)</option>
+            <option value="ending_soon" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Próximas a cerrar (Urgentes)</option>
+            <option value="recent" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Más recientes (Nuevas)</option>
+            <option value="salary_desc" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Mayor salario (Sueldo alto)</option>
+            <option value="vacancies_desc" className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">Convocatorias masivas (Más vacantes)</option>
           </select>
         </div>
 
         {/* Toggle Ocultar Convocatorias Finalizadas (Instant Auto-Apply) */}
-        <label 
+        <label
           htmlFor="hide-expired-chk"
           className="bg-slate-50 dark:bg-slate-950/80 p-3 rounded-xl border border-slate-200 dark:border-white/10 flex items-center justify-between gap-3 cursor-pointer hover:border-slate-300 dark:hover:border-white/20 transition-all"
         >
@@ -324,11 +400,11 @@ export function JobFilterClient({
               setHideExpired(checked);
               applyFilters({ hide_expired: checked ? "true" : "false" });
             }}
-            className="w-4 h-4 rounded border-gray-400 dark:border-gray-700 bg-white dark:bg-slate-800 text-emerald-500 focus:ring-emerald-500/20 cursor-pointer accent-emerald-500"
+            className="w-4 h-4 rounded border-gray-400 dark:border-gray-700 bg-white dark:bg-slate-800 text-emerald-500 focus:ring-emerald-500/20 cursor-pointer accent-emerald-600"
           />
         </label>
 
-        {/* Régimen Laboral Filter (Instant Auto-Apply) */}
+        {/* Régimen Laboral Filter */}
         <div className="space-y-1.5">
           <label htmlFor="regimen-select" className="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
             <Award size={14} className="text-amber-600 dark:text-amber-400" />
@@ -355,7 +431,7 @@ export function JobFilterClient({
           </select>
         </div>
 
-        {/* Especialidad / Categoría Filter (Instant Auto-Apply) */}
+        {/* Especialidad / Categoría Filter */}
         <div className="space-y-1.5">
           <label htmlFor="categoria-select" className="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
             <Briefcase size={14} className="text-emerald-600 dark:text-emerald-400" />
@@ -387,7 +463,7 @@ export function JobFilterClient({
           </select>
         </div>
 
-        {/* Región Filter (Instant Auto-Apply) */}
+        {/* Región Filter */}
         <div className="space-y-1.5">
           <label htmlFor="region-filter-select" className="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
             <MapPin size={14} className="text-purple-600 dark:text-purple-400" />
@@ -434,7 +510,7 @@ export function JobFilterClient({
           </select>
         </div>
 
-        {/* Nivel Educativo Filter (Instant Auto-Apply) */}
+        {/* Nivel Educativo Filter */}
         <div className="space-y-1.5">
           <label htmlFor="educacion-select" className="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
             <GraduationCap size={14} className="text-cyan-600 dark:text-cyan-400" />
@@ -461,7 +537,7 @@ export function JobFilterClient({
           </select>
         </div>
 
-        {/* Rango de Sueldo Filter (Instant Auto-Apply) */}
+        {/* Rango de Sueldo Filter */}
         <div className="space-y-1.5">
           <label htmlFor="sueldo-select" className="text-xs font-mono font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
             <span className="text-emerald-600 dark:text-emerald-400 font-bold font-mono">S/</span>
@@ -489,6 +565,7 @@ export function JobFilterClient({
       {/* Action Footer: Reset */}
       {hasActiveFilters && (
         <button
+          type="button"
           onClick={handleReset}
           className="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white font-semibold font-display text-xs transition-all border border-slate-200 dark:border-white/15 hover:border-amber-500/40 cursor-pointer flex items-center justify-center gap-2 shadow-sm"
         >

@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { NextResponse } from 'next/server';
+import { sendWhatsAppWelcome } from '@/lib/broadcastEngine';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -172,16 +173,18 @@ export async function POST(request: Request) {
     );
 
     let alreadySubscribed = false;
+    let savedRecord: ChambaAlertSubscriber;
     if (existingIdx !== -1) {
       alreadySubscribed = true;
-      subscribers[existingIdx] = {
+      savedRecord = {
         ...subscribers[existingIdx],
         region,
         career,
         updatedAt: nowIso,
       };
+      subscribers[existingIdx] = savedRecord;
     } else {
-      subscribers.unshift({
+      savedRecord = {
         id: `sub-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
         channel: validation.channel,
         contact: validation.normalized,
@@ -190,10 +193,15 @@ export async function POST(request: Request) {
         createdAt: nowIso,
         updatedAt: nowIso,
         source: 'chamba-web-widget',
-      });
+      };
+      subscribers.unshift(savedRecord);
     }
 
     saveSubscribers(filePath, subscribers);
+
+    if (savedRecord.channel === 'whatsapp') {
+      sendWhatsAppWelcome(savedRecord).catch(() => null);
+    }
 
     return NextResponse.json({
       ok: true,

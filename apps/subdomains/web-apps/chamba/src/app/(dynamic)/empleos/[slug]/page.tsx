@@ -13,6 +13,7 @@ import { AdBannerSlot } from "@/components/AdBannerSlot";
 import { PlazasList } from "@/components/PlazasList";
 import { JobCountdownClock } from "@/components/JobCountdownClock";
 import { AiBasesResolver } from "@/components/AiBasesResolver";
+import { BackToSearchBreadcrumb } from "@/components/BackToSearchBreadcrumb";
 import { ChambaAdSense } from "@/components/ChambaAdSense";
 import { getChambaAdsenseSettings } from "@/lib/adsenseConfig";
 import { isEnrichedJobPosting } from "@/lib/jobQuality";
@@ -479,14 +480,8 @@ export default async function JobDetailPage({
       />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 pb-24 sm:pb-8">
-        {/* Breadcrumb Bar */}
-        <nav className="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400">
-          <Link href="/" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Inicio</Link>
-          <ChevronRight size={12} />
-          <Link href="/empleos" className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Convocatorias</Link>
-          <ChevronRight size={12} />
-          <span className="text-slate-800 dark:text-slate-200 truncate max-w-[250px] sm:max-w-[400px] font-semibold">{job.title}</span>
-        </nav>
+        {/* Breadcrumb Bar + Preserved Filter Return Link */}
+        <BackToSearchBreadcrumb jobTitle={job.title} />
 
         {/* Banner de Revisión Editorial si la convocatoria aún está pendiente */}
         {job.status === 'Pendiente' && (
