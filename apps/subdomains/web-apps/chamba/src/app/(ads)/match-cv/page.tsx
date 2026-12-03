@@ -119,6 +119,7 @@ export default function MatchCvPage() {
   const [scanStage, setScanStage] = useState(0);
   const [activeFileName, setActiveFileName] = useState<string | null>(null);
   const [sourceBanner, setSourceBanner] = useState<string | null>(null);
+  const [scanNotice, setScanNotice] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [showTextEditor, setShowTextEditor] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -130,9 +131,21 @@ export default function MatchCvPage() {
 
   const resultsRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
   const hasAutoImportedRef = useRef(false);
 
+  const MAX_FILE_SIZE_MB = 10;
+  const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
   const isScanning = extractingFile || loading;
+
+  const handleCancelScan = () => {
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+    setExtractingFile(false);
+    setLoading(false);
+    setScanStage(0);
+    setErrorMsg('Análisis cancelado. Puedes subir un CV más ligero (máx. 10 MB) o pegar tu perfil abajo.');
+  };
 
   const runAnalysis = useCallback(
     async (
@@ -246,14 +259,47 @@ export default function MatchCvPage() {
   const processFile = async (file: File) => {
     setErrorMsg(null);
     setSourceBanner(null);
+    setScanNotice(null);
+
+    const lowerName = file.name.toLowerCase();
+    if (
+      !lowerName.endsWith('.pdf') &&
+      !lowerName.endsWith('.docx') &&
+      !lowerName.endsWith('.txt')
+    ) {
+      if (lowerName.endsWith('.doc')) {
+        setErrorMsg(
+          'El formato .doc antiguo no es compatible. Guárdalo como PDF o Word (.docx) de hasta 10 MB, o pega el texto abajo.'
+        );
+      } else {
+        setErrorMsg(
+          `Formato no compatible (${file.name}). Solo se admiten archivos PDF, Word (.docx) o Texto (.txt) de hasta ${MAX_FILE_SIZE_MB} MB.`
+        );
+      }
+      return;
+    }
+
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+      setErrorMsg(
+        `Tu archivo pesa ${sizeMb} MB y supera el límite de ${MAX_FILE_SIZE_MB} MB. Si es un CV documentado con certificados escaneados, sube solo las primeras páginas de tu Hoja de Vida / Ficha Resumen, o pega el texto abajo.`
+      );
+      setShowTextEditor(true);
+      return;
+    }
+
     setActiveFileName(file.name);
     setExtractingFile(true);
     setScanStage(0);
 
+    const controller = new AbortController();
+    abortControllerRef.current = controller;
+    const timeoutId = window.setTimeout(() => controller.abort(), 25000);
+
     try {
       let extractedText = '';
 
-      if (file.name.toLowerCase().endsWith('.txt')) {
+      if (lowerName.endsWith('.txt')) {
         extractedText = (await file.text()).trim();
       } else {
         const formPayload = new FormData();
@@ -262,15 +308,38 @@ export default function MatchCvPage() {
         const res = await fetch('/api/ai/extract-cv-text', {
           method: 'POST',
           body: formPayload,
+          signal: controller.signal,
         });
 
-        const data = await res.json();
+        let data: {
+          success?: boolean;
+          text?: string;
+          error?: string;
+          totalPages?: number;
+          pagesScanned?: number;
+          truncated?: boolean;
+        } = {};
+        try {
+          data = await res.json();
+        } catch {
+          if (res.status === 413) {
+            throw new Error(
+              `El archivo supera el tamaño permitido (${MAX_FILE_SIZE_MB} MB). Sube solo tu CV resumen sin certificados escaneados.`
+            );
+          }
+          throw new Error('El servidor tardó demasiado en leer el documento.');
+        }
 
         if (!res.ok || !data.success) {
           throw new Error(data.error || 'No se pudo leer el contenido del archivo.');
         }
 
         extractedText = (data.text || '').trim();
+        if (data.truncated && data.totalPages && data.pagesScanned) {
+          setScanNotice(
+            `Detectamos un documento extenso (${data.totalPages} páginas). Para mayor rapidez analizamos las primeras ${data.pagesScanned} páginas donde figura tu perfil y experiencia.`
+          );
+        }
       }
 
       if (extractedText.length < 15) {
@@ -288,11 +357,20 @@ export default function MatchCvPage() {
         startFromStage: 1,
       });
     } catch (err: unknown) {
-      console.error('Error al procesar archivo:', err);
-      const msg = err instanceof Error ? err.message : 'Error al procesar el archivo.';
-      setErrorMsg(`${msg} También puedes pegar tu trayectoria manualmente.`);
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setErrorMsg(
+          'La lectura del documento tomó demasiado tiempo (posiblemente muchas hojas o imágenes pesadas). Sube solo tu CV resumen (1 a 8 páginas, máx. 10 MB) o pega el texto abajo.'
+        );
+      } else {
+        console.error('Error al procesar archivo:', err);
+        const msg = err instanceof Error ? err.message : 'Error al procesar el archivo.';
+        setErrorMsg(`${msg} También puedes pegar tu trayectoria manualmente.`);
+      }
       setShowTextEditor(true);
       setExtractingFile(false);
+    } finally {
+      window.clearTimeout(timeoutId);
+      abortControllerRef.current = null;
     }
   };
 
@@ -348,8 +426,8 @@ export default function MatchCvPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 pb-24 sm:pb-14">
-      {/* Clean Editorial Header */}
-      <header className="text-center space-y-3 max-w-2xl mx-auto">
+      {/* Clean Editorial Header (div avoids globals.css light-mode site-header box override) */}
+      <div className="text-center space-y-3 max-w-2xl mx-auto">
         <h1 className="text-2xl sm:text-4xl font-bold font-display text-slate-900 dark:text-white tracking-tight leading-tight">
           Busca convocatorias compatibles con tu CV
         </h1>
@@ -366,7 +444,7 @@ export default function MatchCvPage() {
             <ArrowRight size={14} />
           </Link>
         </div>
-      </header>
+      </div>
 
       {/* Incoming CV Builder Banner */}
       {sourceBanner && (
@@ -431,9 +509,18 @@ export default function MatchCvPage() {
                     <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 truncate">
                       {activeFileName || 'Analizando tu perfil profesional'}
                     </span>
-                    <span className="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400 shrink-0">
-                      {progressPercent}%
-                    </span>
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <span className="text-xs font-mono font-semibold text-slate-500 dark:text-slate-400">
+                        {progressPercent}%
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleCancelScan}
+                        className="text-[11px] font-medium text-slate-500 hover:text-rose-600 dark:text-slate-400 dark:hover:text-rose-400 transition-colors cursor-pointer"
+                      >
+                        Cancelar
+                      </button>
+                    </div>
                   </div>
                   <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
                     <div
@@ -509,7 +596,7 @@ export default function MatchCvPage() {
               <input
                 ref={fileInputRef}
                 type="file"
-                accept=".pdf,.doc,.docx,.txt"
+                accept=".pdf,.docx,.txt"
                 onChange={handleFileInputChange}
                 className="hidden"
               />
@@ -522,8 +609,13 @@ export default function MatchCvPage() {
                     Sube tu CV en PDF o Word para buscar al instante
                   </p>
                   <p className="text-xs text-slate-500 dark:text-slate-400">
-                    Haz clic o arrastra tu archivo aquí (.pdf, .docx, .txt) — la búsqueda comienza automáticamente.
+                    Haz clic o arrastra tu archivo aquí — la búsqueda comienza automáticamente.
                   </p>
+                </div>
+                <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400 pt-0.5">
+                  <span>Formatos: <strong>PDF, Word (.docx), TXT</strong></span>
+                  <span className="text-slate-300 dark:text-slate-700">·</span>
+                  <span>Máximo <strong>{MAX_FILE_SIZE_MB} MB</strong> (recomendado: CV resumen de 1 a 10 páginas)</span>
                 </div>
                 {activeFileName && profile && (
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-medium">
@@ -676,6 +768,12 @@ export default function MatchCvPage() {
       {/* Results Section */}
       {profile && !isScanning && (
         <div ref={resultsRef} className="space-y-6 pt-2 scroll-mt-24">
+          {scanNotice && (
+            <div className="px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 text-xs text-amber-900 dark:text-amber-200 flex items-start gap-2">
+              <FileText size={15} className="text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" />
+              <span>{scanNotice}</span>
+            </div>
+          )}
           {/* Detected Profile Bar */}
           <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
