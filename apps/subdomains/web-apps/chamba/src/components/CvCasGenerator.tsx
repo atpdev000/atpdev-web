@@ -21,11 +21,13 @@ import {
   Search,
   MoreHorizontal,
   ChevronDown,
+  Mic,
 } from 'lucide-react';
 import { CvData, CvTemplateId } from './cv/types';
 import { SAMPLE_CV_DATA } from './cv/sampleData';
 import { CvTemplateSelector } from './cv/CvTemplateSelector';
 import { CvForm } from './cv/CvForm';
+import { CvVoiceAssistantModal } from './cv/CvVoiceAssistantModal';
 import { TemplateServirCas } from './cv/templates/TemplateServirCas';
 import { TemplateModernExecutive } from './cv/templates/TemplateModernExecutive';
 import { TemplateMinimalAts } from './cv/templates/TemplateMinimalAts';
@@ -55,6 +57,7 @@ export function CvCasGenerator() {
   const [mobileTab, setMobileTab] = useState<'editor' | 'preview'>('editor');
   const [showClearModal, setShowClearModal] = useState(false);
   const [showExampleModal, setShowExampleModal] = useState(false);
+  const [showVoiceModal, setShowVoiceModal] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [toast, setToast] = useState<{ message: string } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -368,8 +371,17 @@ export function CvCasGenerator() {
             </div>
           </div>
 
-          {/* Right: 3 Clear Labeled Primary Actions */}
+          {/* Right: Clear Labeled Primary Actions */}
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setShowVoiceModal(true)}
+              className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:hover:bg-white text-white dark:text-slate-900 font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs"
+            >
+              <Mic size={14} />
+              <span>Llenar con voz o texto</span>
+            </button>
+
             <button
               type="button"
               onClick={handleFindMatchingJobs}
@@ -547,25 +559,35 @@ export function CvCasGenerator() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs print:hidden">
           <div className="flex items-center gap-3">
             <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
-              <FileText size={18} />
+              <Mic size={18} />
             </div>
             <div>
               <p className="font-bold text-slate-900 dark:text-white text-sm">
-                ¿Prefieres ver un ejemplo lleno primero?
+                ¿Prefieres dictar tu CV en 30 segundos?
               </p>
               <p className="text-slate-500 dark:text-slate-400 text-xs mt-0.5">
-                Carga un CV completo con experiencia CAS y capacitaciones para ver cómo quedan las 4 plantillas.
+                Habla por micrófono, escribe tu experiencia libremente o importa tu PDF anterior y llenamos los 6 pasos por ti.
               </p>
             </div>
           </div>
-          <button
-            type="button"
-            onClick={handleLoadFilledExample}
-            className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
-          >
-            <Eye size={14} />
-            <span>Cargar ejemplo</span>
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setShowVoiceModal(true)}
+              className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <Mic size={14} />
+              <span>Dictar o pegar CV</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleLoadFilledExample}
+              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer"
+            >
+              <Eye size={14} />
+              <span>Ver ejemplo</span>
+            </button>
+          </div>
         </div>
       )}
 
@@ -750,8 +772,17 @@ export function CvCasGenerator() {
         <div className="flex items-center gap-1.5">
           <button
             type="button"
+            onClick={() => setShowVoiceModal(true)}
+            className="px-2.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+            title="Llenar CV con voz o texto"
+          >
+            <Mic size={13} />
+            <span>Voz</span>
+          </button>
+          <button
+            type="button"
             onClick={handleFindMatchingJobs}
-            className="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+            className="px-2.5 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700 text-xs font-semibold flex items-center gap-1 cursor-pointer"
           >
             <Search size={13} />
             <span>Empleos</span>
@@ -759,7 +790,7 @@ export function CvCasGenerator() {
           <button
             type="button"
             onClick={handlePrint}
-            className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer"
+            className="px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer"
           >
             <Printer size={13} />
             <span>PDF</span>
@@ -826,6 +857,23 @@ export function CvCasGenerator() {
           </div>
         </div>
       )}
+
+      {/* Voice & Free-Text Smart CV Filler Modal */}
+      <CvVoiceAssistantModal
+        isOpen={showVoiceModal}
+        onClose={() => setShowVoiceModal(false)}
+        templateId={templateId}
+        templateLabel={TEMPLATE_LABELS[templateId]}
+        currentData={data}
+        isUsingSampleData={
+          data.personal.fullName === SAMPLE_CV_DATA.personal.fullName &&
+          data.personal.dni === SAMPLE_CV_DATA.personal.dni
+        }
+        onApplyData={(updated, summaryMessage) => {
+          handleDataChange(updated);
+          showToast(summaryMessage);
+        }}
+      />
 
       {/* Clean Micro-Toast */}
       {toast && (
