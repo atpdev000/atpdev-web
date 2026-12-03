@@ -59,7 +59,7 @@ export default async function OrganizacionesPage() {
       '@type': 'ListItem',
       position: idx + 1,
       name: org.name,
-      url: `${SITE_URL}/empleos?q=${encodeURIComponent(org.name)}`,
+      url: `${SITE_URL}/entidad/${org.slug}`,
     })),
   };
 

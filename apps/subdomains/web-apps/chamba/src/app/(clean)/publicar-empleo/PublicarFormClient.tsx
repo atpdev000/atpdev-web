@@ -851,10 +851,10 @@ export default function PublicarFormClient() {
           <div 
             className={`h-full transition-all duration-500 rounded-full ${
               formProgress === 100 
-                ? 'bg-gradient-to-r from-emerald-500 to-teal-400 shadow-[0_0_12px_rgba(16,185,129,0.5)]' 
+                ? 'bg-emerald-600' 
                 : formProgress > 50 
-                ? 'bg-gradient-to-r from-teal-500 to-emerald-400' 
-                : 'bg-gradient-to-r from-amber-500 to-emerald-500'
+                ? 'bg-emerald-500' 
+                : 'bg-amber-500'
             }`}
             style={{ width: `${formProgress}%` }}
           />
@@ -1253,7 +1253,7 @@ export default function PublicarFormClient() {
                 <button
                   type="button"
                   onClick={() => handleAutoCaptureLogo()}
-                  className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-400 hover:from-emerald-400 hover:to-teal-300 text-slate-950 font-bold text-xs font-display flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_0_15px_rgba(16,185,129,0.3)] shrink-0"
+                  className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs font-display flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs shrink-0"
                 >
                   <ImageIcon size={14} />
                   <span>Capturar Logo HD (1 Clic)</span>

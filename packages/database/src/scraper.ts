@@ -2517,7 +2517,7 @@ export async function runFullJobScraper(options?: { forceRefresh?: boolean }): P
     // Esperar a que termine cualquier flush pendiente, enriquecer bases PDF oficiales de nuevas ofertas y compactar disco + Supabase + submissions (>7d)
     await cdFlushQueue.catch(() => {});
     if (forceRefresh) {
-      await enrichActiveCdJobsInBatch({ limit: 40, concurrency: 5 }).catch((e) =>
+      await enrichActiveCdJobsInBatch({ limit: 150, concurrency: 6 }).catch((e) =>
         console.warn('⚠️ [Batch Enrich] Error parcial enriqueciendo bases:', e)
       );
     }

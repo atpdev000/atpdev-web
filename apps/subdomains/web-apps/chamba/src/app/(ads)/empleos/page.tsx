@@ -70,7 +70,7 @@ export default async function EmpleosPage({
   const hideExpired = params.hide_expired !== "false"; // Por defecto true para no mostrar ofertas vencidas
   const parsedPage = Number.parseInt(params.page || "1", 10);
   const currentPageRaw = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
-  const PAGE_SIZE = 24;
+  const PAGE_SIZE = 18;
 
   const [allJobs, config] = await Promise.all([
     getJobPostings(),
@@ -200,9 +200,9 @@ export default async function EmpleosPage({
     name: "Convocatorias y Empleos Vigentes en Perú",
     description: "Lista de convocatorias de trabajo en el Estado (CAS, 728, 276) y sector privado.",
     numberOfItems: filteredJobs.length,
-    itemListElement: filteredJobs.slice(0, 30).map((job, idx) => ({
+    itemListElement: paginatedJobs.map((job, idx) => ({
       "@type": "ListItem",
-      position: idx + 1,
+      position: startIndex + idx + 1,
       name: `${job.title} — ${job.entity_name}`,
       url: `${SITE_URL}/empleos/${job.slug}`,
     })),

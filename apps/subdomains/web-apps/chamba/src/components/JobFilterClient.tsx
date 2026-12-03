@@ -279,7 +279,7 @@ export function JobFilterClient({
       </div>
 
       {/* Instant Feedback Banner */}
-      <div className="flex items-center justify-between px-3.5 py-2 bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent border border-emerald-500/25 rounded-xl text-[11px] font-mono text-emerald-800 dark:text-emerald-300 shadow-sm">
+      <div className="flex items-center justify-between px-3.5 py-2 bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/40 rounded-xl text-[11px] font-mono text-emerald-800 dark:text-emerald-300">
         <span className="flex items-center gap-2">
           <CheckCircle2 size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
           <span>{isPending ? "Actualizando resultados..." : "Filtro dinámico activo"}</span>

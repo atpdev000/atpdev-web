@@ -165,8 +165,7 @@ export default function OrganizationsClient({ initialOrganizations }: Props) {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {visibleOrgs.map((org, idx) => {
-            const queryTarget = org.shortName || org.name;
-            const searchUrl = `/empleos?q=${encodeURIComponent(queryTarget)}`;
+            const entityUrl = `/entidad/${encodeURIComponent(org.slug)}`;
 
             return (
               <div
@@ -249,7 +248,7 @@ export default function OrganizationsClient({ initialOrganizations }: Props) {
                   </div>
 
                   <Link
-                    href={searchUrl}
+                    href={entityUrl}
                     className="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-emerald-700 hover:text-white dark:bg-slate-800 dark:hover:bg-emerald-700 dark:hover:text-white text-slate-700 dark:text-slate-300 text-xs font-semibold font-display transition-colors flex items-center gap-1.5 border border-slate-200 dark:border-slate-700"
                   >
                     <span>Ver</span>

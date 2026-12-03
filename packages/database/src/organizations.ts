@@ -301,15 +301,92 @@ function makeSlug(text: string): string {
     .replace(/-+/g, '-');
 }
 
+const CANONICAL_SHORT_SLUGS: Record<string, string> = {
+  'SUPERINTENDENCIA NACIONAL DE ADUANAS Y DE ADMINISTRACIÓN TRIBUTARIA - SUNAT': 'sunat',
+  'MINISTERIO DE EDUCACIÓN': 'minedu',
+  'MINISTERIO PÚBLICO - FISCALÍA DE LA NACIÓN': 'fiscalia',
+  'SEGURO SOCIAL DE SALUD - ESSALUD': 'essalud',
+  'INSTITUTO NACIONAL DE ESTADÍSTICA E INFORMÁTICA - INEI': 'inei',
+  'OFICINA NACIONAL DE PROCESOS ELECTORALES': 'onpe',
+  'JURADO NACIONAL DE ELECCIONES - JNE': 'jne',
+  'UNIVERSIDAD NACIONAL JOSÉ MARÍA ARGUEDAS - UNAJMA': 'unajma',
+  'PODER JUDICIAL': 'poder-judicial',
+  'SUPERINTENDENCIA DE TRANSPORTE TERRESTRE DE PERSONAS, CARGA Y MERCANCÍAS - SUTRAN': 'sutran',
+  'SUPERINTENDENCIA NACIONAL DE LOS REGISTROS PÚBLICOS - SUNARP': 'sunarp',
+  'SUPERINTENDENCIA NACIONAL DE FISCALIZACIÓN LABORAL - SUNAFIL': 'sunafil',
+  'INSTITUTO NACIONAL DE DEFENSA DE LA COMPETENCIA Y DE LA PROTECCIÓN DE LA PROPIEDAD INTELECTUAL - INDECOPI': 'indecopi',
+  'ORGANISMO DE SUPERVISIÓN DE LOS RECURSOS FORESTALES Y DE FAUNA SILVESTRE - OSINFOR': 'osinfor',
+  'REGISTRO NACIONAL DE IDENTIFICACIÓN Y ESTADO CIVIL - RENIEC': 'reniec',
+  'MINISTERIO DE SALUD - MINSA': 'minsa',
+  'PROGRAMA NACIONAL DE BECAS Y CRÉDITO EDUCATIVO - PRONABEC': 'pronabec',
+  'SUPERINTENDENCIA NACIONAL DE MIGRACIONES': 'migraciones',
+  'CONTRALORÍA GENERAL DE LA REPÚBLICA': 'contraloria',
+  'SERVICIO NACIONAL DE SANIDAD AGRARIA - SENASA': 'senasa',
+  'MINISTERIO DE DESARROLLO E INCLUSIÓN SOCIAL - MIDIS': 'midis',
+  'MINISTERIO DE TRANSPORTES Y COMUNICACIONES - MTC': 'mtc',
+  'MINISTERIO DE ECONOMÍA Y FINANZAS - MEF': 'mef',
+  'SEGURO INTEGRAL DE SALUD - SIS': 'sis',
+  'DEFENSORÍA DEL PUEBLO': 'defensoria-del-pueblo',
+  'BANCO DE LA NACIÓN': 'banco-de-la-nacion',
+};
+
+export function resolveCanonicalOrganizationKey(rawEntityName: string): string {
+  const rawName = (rawEntityName || 'Estado Peruano').trim();
+  const upperName = rawName.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  if (upperName.includes('SUNAT')) return 'SUPERINTENDENCIA NACIONAL DE ADUANAS Y DE ADMINISTRACIÓN TRIBUTARIA - SUNAT';
+  if (upperName.includes('MINEDU') || upperName === 'MINISTERIO DE EDUCACION') return 'MINISTERIO DE EDUCACIÓN';
+  if (upperName.includes('FISCALIA') || upperName.includes('MINISTERIO PUBLICO')) return 'MINISTERIO PÚBLICO - FISCALÍA DE LA NACIÓN';
+  if (upperName.includes('ESSALUD')) return 'SEGURO SOCIAL DE SALUD - ESSALUD';
+  if (upperName.includes('INEI')) return 'INSTITUTO NACIONAL DE ESTADÍSTICA E INFORMÁTICA - INEI';
+  if (upperName.includes('ONPE') || upperName.includes('OFICINA NACIONAL DE PROCESOS ELECTORALES')) return 'OFICINA NACIONAL DE PROCESOS ELECTORALES';
+  if (upperName.includes('JURADO NACIONAL DE ELECCIONES') || /\bJNE\b/.test(upperName)) return 'JURADO NACIONAL DE ELECCIONES - JNE';
+  if (upperName.includes('UNAJMA')) return 'UNIVERSIDAD NACIONAL JOSÉ MARÍA ARGUEDAS - UNAJMA';
+  if (upperName === 'PODER JUDICIAL' || upperName.startsWith('PODER JUDICIAL') || upperName.includes('CORTE SUPERIOR DE JUSTICIA')) return 'PODER JUDICIAL';
+  if (upperName.includes('SUTRAN')) return 'SUPERINTENDENCIA DE TRANSPORTE TERRESTRE DE PERSONAS, CARGA Y MERCANCÍAS - SUTRAN';
+  if (upperName.includes('SUNARP')) return 'SUPERINTENDENCIA NACIONAL DE LOS REGISTROS PÚBLICOS - SUNARP';
+  if (upperName.includes('SUNAFIL')) return 'SUPERINTENDENCIA NACIONAL DE FISCALIZACIÓN LABORAL - SUNAFIL';
+  if (upperName.includes('INDECOPI')) return 'INSTITUTO NACIONAL DE DEFENSA DE LA COMPETENCIA Y DE LA PROTECCIÓN DE LA PROPIEDAD INTELECTUAL - INDECOPI';
+  if (upperName.includes('OSINFOR')) return 'ORGANISMO DE SUPERVISIÓN DE LOS RECURSOS FORESTALES Y DE FAUNA SILVESTRE - OSINFOR';
+  if (upperName.includes('RENIEC')) return 'REGISTRO NACIONAL DE IDENTIFICACIÓN Y ESTADO CIVIL - RENIEC';
+  if (upperName === 'MINSA' || upperName.includes('MINISTERIO DE SALUD')) return 'MINISTERIO DE SALUD - MINSA';
+  if (upperName.includes('PRONABEC')) return 'PROGRAMA NACIONAL DE BECAS Y CRÉDITO EDUCATIVO - PRONABEC';
+  if (upperName.includes('MIGRACIONES')) return 'SUPERINTENDENCIA NACIONAL DE MIGRACIONES';
+  if (upperName.includes('CONTRALORIA GENERAL')) return 'CONTRALORÍA GENERAL DE LA REPÚBLICA';
+  if (upperName.includes('SENASA')) return 'SERVICIO NACIONAL DE SANIDAD AGRARIA - SENASA';
+  if (upperName.includes('MIDIS') || upperName.includes('DESARROLLO E INCLUSION SOCIAL')) return 'MINISTERIO DE DESARROLLO E INCLUSIÓN SOCIAL - MIDIS';
+  if (upperName === 'MTC' || upperName.includes('MINISTERIO DE TRANSPORTES')) return 'MINISTERIO DE TRANSPORTES Y COMUNICACIONES - MTC';
+  if (upperName === 'MEF' || upperName.includes('MINISTERIO DE ECONOMIA Y FINANZAS')) return 'MINISTERIO DE ECONOMÍA Y FINANZAS - MEF';
+  if (upperName.includes('SEGURO INTEGRAL DE SALUD') || /\bSIS\b/.test(upperName)) return 'SEGURO INTEGRAL DE SALUD - SIS';
+  if (upperName.includes('DEFENSORIA DEL PUEBLO')) return 'DEFENSORÍA DEL PUEBLO';
+  if (upperName.includes('BANCO DE LA NACION')) return 'BANCO DE LA NACIÓN';
+
+  return rawName;
+}
+
+export function resolveOrganizationSlug(canonicalKey: string, shortName?: string): string {
+  if (CANONICAL_SHORT_SLUGS[canonicalKey]) {
+    return CANONICAL_SHORT_SLUGS[canonicalKey];
+  }
+  const base = makeSlug(canonicalKey);
+  if (base.length <= 56) return base;
+  return makeSlug(shortName || canonicalKey).slice(0, 56).replace(/-+$/, '');
+}
+
 let cachedOrganizations: OrganizationItem[] | null = null;
 let lastCacheTimestamp = 0;
 
 export async function getOrganizations(): Promise<OrganizationItem[]> {
-  if (cachedOrganizations && Date.now() - lastCacheTimestamp < 1000 * 60 * 30) {
+  if (cachedOrganizations && Date.now() - lastCacheTimestamp < 1000 * 60 * 15) {
     return cachedOrganizations;
   }
 
   const jobs = await getJobPostings();
+  const todayLima = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
+  const activeJobs = jobs.filter(
+    (j) => j.status === 'Vigente' && (!j.end_date || j.end_date >= todayLima)
+  );
+
   const orgsMap = new Map<string, {
     name: string;
     shortName: string;
@@ -324,32 +401,14 @@ export async function getOrganizations(): Promise<OrganizationItem[]> {
     featured: boolean;
   }>();
 
-  for (const job of jobs) {
+  for (const job of activeJobs) {
     const rawName = (job.entity_name || 'Estado Peruano').trim();
-    const upperName = rawName.toUpperCase();
-
-    // Normalizar clave para agrupar variantes (ej: "SUNAT" y "SUPERINTENDENCIA NACIONAL...")
-    let canonicalKey = rawName;
-    if (upperName.includes('SUNAT')) canonicalKey = 'SUPERINTENDENCIA NACIONAL DE ADUANAS Y DE ADMINISTRACIÓN TRIBUTARIA - SUNAT';
-    else if (upperName.includes('MINEDU') || upperName === 'MINISTERIO DE EDUCACION') canonicalKey = 'MINISTERIO DE EDUCACIÓN';
-    else if (upperName.includes('FISCALÍA') || upperName.includes('MINISTERIO PUBLICO')) canonicalKey = 'MINISTERIO PÚBLICO - FISCALÍA DE LA NACIÓN';
-    else if (upperName.includes('ESSALUD')) canonicalKey = 'SEGURO SOCIAL DE SALUD - ESSALUD';
-    else if (upperName.includes('INEI')) canonicalKey = 'INSTITUTO NACIONAL DE ESTADÍSTICA E INFORMÁTICA - INEI';
-    else if (upperName.includes('ONPE')) canonicalKey = 'OFICINA NACIONAL DE PROCESOS ELECTORALES';
-    else if (upperName.includes('JNE')) canonicalKey = 'JURADO NACIONAL DE ELECCIONES - JNE';
-    else if (upperName.includes('UNAJMA')) canonicalKey = 'UNIVERSIDAD NACIONAL JOSÉ MARÍA ARGUEDAS - UNAJMA';
-    else if (upperName === 'PODER JUDICIAL' || upperName.startsWith('PODER JUDICIAL')) canonicalKey = 'PODER JUDICIAL';
-    else if (upperName.includes('SUTRAN')) canonicalKey = 'SUPERINTENDENCIA DE TRANSPORTE TERRESTRE DE PERSONAS, CARGA Y MERCANCÍAS - SUTRAN';
-    else if (upperName.includes('SUNARP')) canonicalKey = 'SUPERINTENDENCIA NACIONAL DE LOS REGISTROS PÚBLICOS - SUNARP';
-    else if (upperName.includes('SUNAFIL')) canonicalKey = 'SUPERINTENDENCIA NACIONAL DE FISCALIZACIÓN LABORAL - SUNAFIL';
-    else if (upperName.includes('INDECOPI')) canonicalKey = 'INSTITUTO NACIONAL DE DEFENSA DE LA COMPETENCIA Y DE LA PROTECCIÓN DE LA PROPIEDAD INTELECTUAL - INDECOPI';
-    else if (upperName.includes('OSINFOR')) canonicalKey = 'ORGANISMO DE SUPERVISIÓN DE LOS RECURSOS FORESTALES Y DE FAUNA SILVESTRE - OSINFOR';
-    else if (upperName.includes('RENIEC')) canonicalKey = 'REGISTRO NACIONAL DE IDENTIFICACIÓN Y ESTADO CIVIL - RENIEC';
+    const canonicalKey = resolveCanonicalOrganizationKey(rawName);
 
     const meta = KNOWN_ORGANIZATIONS_METADATA[canonicalKey] || KNOWN_ORGANIZATIONS_METADATA[rawName];
     const shortName = meta?.shortName || inferShortName(canonicalKey);
     const category = meta?.category || inferCategory(canonicalKey.toUpperCase());
-    const slug = makeSlug(shortName ? `${shortName}-${canonicalKey}` : canonicalKey);
+    const slug = resolveOrganizationSlug(canonicalKey, shortName);
 
     const existing = orgsMap.get(slug);
 
@@ -367,7 +426,9 @@ export async function getOrganizations(): Promise<OrganizationItem[]> {
         vacanciesCount: job.vacancies_count || 1,
         regions: new Set(job.region ? [job.region] : []),
         sectors: new Set(job.sector_type ? [job.sector_type] : []),
-        featured: !!job.featured || ['ONPE', 'INEI', 'JNE', 'ESSALUD', 'SUNAT', 'MINEDU', 'PODER JUDICIAL', 'FISCALÍA', 'SUTRAN'].includes(shortName)
+        featured:
+          !!job.featured ||
+          Boolean(CANONICAL_SHORT_SLUGS[canonicalKey])
       });
     } else {
       existing.jobCount++;
@@ -411,6 +472,56 @@ export async function getOrganizations(): Promise<OrganizationItem[]> {
 export async function getOrganizationBySlug(slug: string): Promise<OrganizationItem | null> {
   const orgs = await getOrganizations();
   const normSlug = slug.toLowerCase().trim();
-  const found = orgs.find(o => o.slug === normSlug || o.slug.includes(normSlug) || normSlug.includes(o.slug));
-  return found || null;
+  const exact = orgs.find(o => o.slug === normSlug);
+  if (exact) return exact;
+  const partial = orgs.find(
+    o => o.slug.includes(normSlug) || normSlug.includes(o.slug) || makeSlug(o.shortName) === normSlug
+  );
+  if (partial) return partial;
+
+  // Respaldo para entidades emblemáticas del Estado (ej. ESSALUD, SUNAT, ONPE) si temporalmente tienen 0 plazas hoy
+  for (const [canonicalKey, shortSlug] of Object.entries(CANONICAL_SHORT_SLUGS)) {
+    if (shortSlug === normSlug) {
+      const meta = KNOWN_ORGANIZATIONS_METADATA[canonicalKey];
+      return {
+        id: `org-${shortSlug}`,
+        name: canonicalKey,
+        shortName: meta?.shortName || shortSlug.toUpperCase().replace(/-/g, ' '),
+        slug: shortSlug,
+        category: meta?.category || inferCategory(canonicalKey.toUpperCase()),
+        logo: meta?.logo,
+        officialUrl: meta?.officialUrl,
+        jobCount: 0,
+        vacanciesCount: 0,
+        regions: ['Nacional'],
+        sectors: ['CAS 1057'],
+        featured: true,
+      };
+    }
+  }
+  return null;
+}
+
+export async function getJobsByOrganizationSlug(slug: string): Promise<{
+  organization: OrganizationItem | null;
+  jobs: JobPosting[];
+}> {
+  const organization = await getOrganizationBySlug(slug);
+  if (!organization) {
+    return { organization: null, jobs: [] };
+  }
+  const allJobs = await getJobPostings();
+  const todayLima = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
+  const matched = allJobs.filter((job) => {
+    if (job.status !== 'Vigente') return false;
+    if (job.end_date && job.end_date < todayLima) return false;
+    const canonicalKey = resolveCanonicalOrganizationKey(job.entity_name || '');
+    const meta = KNOWN_ORGANIZATIONS_METADATA[canonicalKey] || KNOWN_ORGANIZATIONS_METADATA[job.entity_name || ''];
+    const shortName = meta?.shortName || inferShortName(canonicalKey);
+    const jobOrgSlug = resolveOrganizationSlug(canonicalKey, shortName);
+    return jobOrgSlug === organization.slug;
+  });
+
+  matched.sort((a, b) => (a.end_date || '9999').localeCompare(b.end_date || '9999'));
+  return { organization, jobs: matched };
 }

@@ -2875,7 +2875,15 @@ function mergeSubmissionsIntoJobs(baseJobs: JobPosting[], diskSubmissions: JobPo
 export async function getJobPostings(): Promise<JobPosting[]> {
   const diskSubmissions = loadPersistedSubmissions();
 
-  if (GLOBAL_JOBS_CACHE && (Date.now() - GLOBAL_JOBS_TIMESTAMP < GLOBAL_CACHE_TTL)) {
+  if (GLOBAL_JOBS_CACHE) {
+    const isFresh = Date.now() - GLOBAL_JOBS_TIMESTAMP < GLOBAL_CACHE_TTL;
+    if (isFresh) {
+      return mergeSubmissionsIntoJobs(GLOBAL_JOBS_CACHE, diskSubmissions);
+    }
+    // Stale-While-Revalidate: devolver 0ms al instante y refrescar en segundo plano sin bloquear SSR
+    if (!GLOBAL_JOBS_IN_FLIGHT) {
+      void refreshGlobalJobsCache(diskSubmissions);
+    }
     return mergeSubmissionsIntoJobs(GLOBAL_JOBS_CACHE, diskSubmissions);
   }
 
@@ -2884,6 +2892,10 @@ export async function getJobPostings(): Promise<JobPosting[]> {
     return mergeSubmissionsIntoJobs(shared, diskSubmissions);
   }
 
+  return refreshGlobalJobsCache(diskSubmissions);
+}
+
+function refreshGlobalJobsCache(diskSubmissions: JobPosting[]): Promise<JobPosting[]> {
   GLOBAL_JOBS_IN_FLIGHT = (async () => {
   try {
   const jobsMap = new Map<string, JobPosting>();
@@ -2929,33 +2941,41 @@ export async function getJobPostings(): Promise<JobPosting[]> {
     process.env?.NEXT_PHASE === 'phase-production-build';
 
   if (!isBuildPhase) {
-    // 4-6. Cargar ingestas en vivo en paralelo con límite máximo de espera (3.5s) para nunca bloquear el SSR ni PageSpeed Insights
-    const withTimeout = <T>(p: Promise<T>, ms: number, fallback: T): Promise<T> =>
-      Promise.race([
-        p.catch(() => fallback),
-        new Promise<T>(resolve => setTimeout(() => resolve(fallback), ms))
+    // Arranque instantáneo (<15ms) si el caché en disco de CD ya está poblado por el cron cada 6h;
+    // nunca bloquear a un visitante esperando 3.5s por scrapers HTTP externos.
+    const cachedCd = getCachedCdJobsList();
+    if (cachedCd && cachedCd.length > 0) {
+      cachedCd.forEach(j => {
+        if (!jobsMap.has(j.slug)) jobsMap.set(j.slug, j);
+      });
+    } else {
+      const withTimeout = <T>(p: Promise<T>, ms: number, fallback: T): Promise<T> =>
+        Promise.race([
+          p.catch(() => fallback),
+          new Promise<T>(resolve => setTimeout(() => resolve(fallback), ms))
+        ]);
+
+      const [liveFeed, cdJobs, servirJobs] = await Promise.all([
+        withTimeout(scrapeLiveConvocatoriasFeed(), 2500, []),
+        withTimeout(scrapeConvocatoriasDeTrabajo(), 2500, cachedCd),
+        withTimeout(scrapeServirOfertas(), 2000, [])
       ]);
 
-    const [liveFeed, cdJobs, servirJobs] = await Promise.all([
-      withTimeout(scrapeLiveConvocatoriasFeed(), 3500, []),
-      withTimeout(scrapeConvocatoriasDeTrabajo(), 3500, getCachedCdJobsList()),
-      withTimeout(scrapeServirOfertas(), 2500, [])
-    ]);
-
-    if (liveFeed && liveFeed.length > 0) {
-      liveFeed.forEach(j => {
-        if (!jobsMap.has(j.slug)) jobsMap.set(j.slug, j);
-      });
-    }
-    if (cdJobs && cdJobs.length > 0) {
-      cdJobs.forEach(j => {
-        if (!jobsMap.has(j.slug)) jobsMap.set(j.slug, j);
-      });
-    }
-    if (servirJobs && servirJobs.length > 0) {
-      servirJobs.forEach(j => {
-        if (!jobsMap.has(j.slug)) jobsMap.set(j.slug, j);
-      });
+      if (liveFeed && liveFeed.length > 0) {
+        liveFeed.forEach(j => {
+          if (!jobsMap.has(j.slug)) jobsMap.set(j.slug, j);
+        });
+      }
+      if (cdJobs && cdJobs.length > 0) {
+        cdJobs.forEach(j => {
+          if (!jobsMap.has(j.slug)) jobsMap.set(j.slug, j);
+        });
+      }
+      if (servirJobs && servirJobs.length > 0) {
+        servirJobs.forEach(j => {
+          if (!jobsMap.has(j.slug)) jobsMap.set(j.slug, j);
+        });
+      }
     }
   } else {
     // En next build, leer el caché síncrono en disco sin peticiones HTTP externas para evitar sitemaps o páginas ISR vacías/noindex

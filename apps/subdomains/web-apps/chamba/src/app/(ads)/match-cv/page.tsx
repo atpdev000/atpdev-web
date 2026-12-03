@@ -662,7 +662,7 @@ export default function MatchCvPage() {
                 <ShieldCheck size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>
                   Tu archivo se procesa en memoria y no se guarda en nuestros servidores (Ley N° 29733 ·{' '}
-                  <Link href="/privacidad" className="underline hover:text-emerald-700 dark:hover:text-emerald-400">
+                  <Link href="/politica-de-privacidad" className="underline hover:text-emerald-700 dark:hover:text-emerald-400">
                     Privacidad
                   </Link>
                   ).

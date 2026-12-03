@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { getJobPostings } from '@atpdev/database';
+import { getJobPostings, getOrganizations } from '@atpdev/database';
 import { SITE_URL } from '@/lib/siteConfig';
 import { getAllGuias } from '@/data/guias';
 import { isEnrichedJobPosting } from '@/lib/jobQuality';
@@ -53,7 +53,10 @@ function normalizeText(value: string): string {
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const jobs = await getJobPostings();
+  const [jobs, organizations] = await Promise.all([
+    getJobPostings(),
+    getOrganizations(),
+  ]);
   const guias = getAllGuias();
   const baseUrl = SITE_URL;
 
@@ -134,6 +137,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.85,
     }));
 
+  const entityUrls = organizations
+    .filter((org) => org.slug && (org.featured || org.jobCount >= 2))
+    .slice(0, 60)
+    .map((org) => ({
+      url: `${baseUrl}/entidad/${org.slug}`,
+      lastModified: new Date(),
+      changeFrequency: 'daily' as const,
+      priority: 0.88,
+    }));
+
   return [
     {
       url: baseUrl,
@@ -145,6 +158,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...guiasUrls,
     ...regionUrls,
     ...categoriaUrls,
+    ...entityUrls,
     ...jobUrls,
   ];
 }
