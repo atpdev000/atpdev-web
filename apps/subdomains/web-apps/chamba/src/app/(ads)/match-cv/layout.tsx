@@ -16,11 +16,11 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/match-cv`,
   },
   openGraph: {
-    title: 'Evaluador de Perfil Curricular para Convocatorias del Estado | chamba pro',
+    title: 'Evaluador de Perfil Curricular para Convocatorias del Estado | Convocatorias Perú',
     description:
       'Verifica si tu CV cumple el perfil mínimo y experiencia exigida en las Bases CAS, 728 y 276 antes de enviar tu expediente.',
     url: `${SITE_URL}/match-cv`,
-    siteName: 'chamba pro',
+    siteName: 'Convocatorias Perú',
     locale: 'es_PE',
     type: 'website',
     images: [`${SITE_URL}/opengraph-image`],

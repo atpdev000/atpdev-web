@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/simulador-entrevista-ia`,
   },
   openGraph: {
-    title: 'Simulador de Entrevista Técnica y Examen Oral CAS 2026 | chamba pro',
+    title: 'Simulador de Entrevista Técnica y Examen Oral CAS 2026 | Convocatorias Perú',
     description: 'Entrena tu entrevista personal y evaluación técnica CAS con balotarios oficiales.',
     url: `${SITE_URL}/simulador-entrevista-ia`,
     type: 'website',
@@ -45,7 +45,7 @@ const faqSchema = {
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "¿Cómo evalúa el simulador de entrevista de Chamba Pro?",
+      "name": "¿Cómo evalúa el simulador de entrevista de Convocatorias Perú?",
       "acceptedAnswer": {
         "@type": "Answer",
         "text": "El simulador evalúa competencias técnicas, coherencia comunicativa, ética pública y dominio normativo según los estándares de evaluación de SERVIR y el marco de contrataciones del Estado Peruano."

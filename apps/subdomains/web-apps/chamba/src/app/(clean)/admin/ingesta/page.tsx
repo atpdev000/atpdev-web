@@ -92,7 +92,7 @@ export default function AdminIngestaPage() {
               ✨ Asistente de IA para Carga Rápida
             </div>
             <h1 className="text-3xl font-extrabold text-white tracking-tight">
-              Panel de Ingesta Nivel Dios <span className="text-emerald-400">Chamba Pro</span>
+              Panel de Ingesta Nivel Dios <span className="text-emerald-400">Convocatorias Perú</span>
             </h1>
             <p className="text-sm text-slate-400 mt-1">
               Reduce la publicación de convocatorias complejas (ONPE, MINEDU, Poder Judicial) de 10 minutos a 3 segundos.
@@ -125,7 +125,7 @@ export default function AdminIngestaPage() {
             <div>
               <span className="font-bold">🎉 ¡Convocatoria Publicada en Vivo!</span>
               <p className="text-xs text-emerald-400/80 mt-0.5">
-                "{publishSuccess}" ya está disponible y visible para miles de postulantes en Chamba Pro.
+                "{publishSuccess}" ya está disponible y visible para miles de postulantes en Convocatorias Perú.
               </p>
             </div>
             <Link

@@ -42,7 +42,7 @@ export async function GET() {
       <pubDate>${pubDate}</pubDate>
       <description>${escapeXml(job.description)}</description>
       <category>${escapeXml(job.sector_type)}</category>
-      <author>contacto@atpdev.dev (chamba pro)</author>
+      <author>contacto@atpdev.dev (Convocatorias Perú)</author>
     </item>`;
     })
     .join('');
@@ -50,7 +50,7 @@ export async function GET() {
   const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>chamba pro — Convocatorias y Empleos Oficiales Perú 2026</title>
+    <title>Convocatorias Perú — Convocatorias y Empleos Oficiales Perú 2026</title>
     <link>${baseUrl}</link>
     <description>Feed RSS oficial de convocatorias CAS 1057, D.L. 728, 276 y Sector Privado en Perú.</description>
     <language>es-PE</language>

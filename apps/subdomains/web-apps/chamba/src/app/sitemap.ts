@@ -87,6 +87,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // High-depth editorial & Pillar tool routes
   const toolUrls = [
     '/empleos',
+    '/trabajo-remoto',
     '/guias',
     '/calculadora-sueldo',
     '/crear-cv-cas',

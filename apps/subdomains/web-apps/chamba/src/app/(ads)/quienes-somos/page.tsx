@@ -8,13 +8,13 @@ import { SITE_URL } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
   title: 'Quiénes Somos & Garantía de Transparencia',
-  description: 'Misión de Chamba Pro: agregador nacional de empleo en Perú con enlace directo a fuentes oficiales del Estado, sin cobros y con total transparencia.',
+  description: 'Misión de Convocatorias Perú: agregador nacional de empleo en Perú con enlace directo a fuentes oficiales del Estado, sin cobros y con total transparencia.',
   alternates: {
     canonical: `${SITE_URL}/quienes-somos`,
   },
   openGraph: {
-    title: 'Quiénes Somos & Garantía de Transparencia — Chamba Pro',
-    description: 'Conoce la misión y valores de transparencia de Chamba Pro.',
+    title: 'Quiénes Somos & Garantía de Transparencia — Convocatorias Perú',
+    description: 'Conoce la misión y valores de transparencia de Convocatorias Perú.',
     url: `${SITE_URL}/quienes-somos`,
     type: 'website',
   },
@@ -45,12 +45,12 @@ export default async function QuienesSomosPage() {
   const aboutPageJsonLd = {
     '@context': 'https://schema.org',
     '@type': 'AboutPage',
-    name: 'Quiénes Somos — Chamba Pro',
+    name: 'Quiénes Somos — Convocatorias Perú',
     url: `${SITE_URL}/quienes-somos`,
     description: 'Manifiesto de transparencia, misión editorial y lucha contra el fraude laboral en convocatorias en Perú.',
     mainEntity: {
       '@type': 'Organization',
-      name: 'chamba pro',
+      name: 'Convocatorias Perú',
       legalName: 'ATP DEV',
       url: SITE_URL,
       foundingLocation: 'Perú',
@@ -80,7 +80,7 @@ export default async function QuienesSomosPage() {
             Conectando el Talento Profesional con el <span className="text-emerald-600 dark:text-emerald-400">Sector Público y Privado</span>
           </h1>
           <p className="text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-            <strong>Chamba Pro</strong> nace con un propósito claro: eliminar las estafas laborales, los enlaces caídos y la falta de información clara en el mercado laboral peruano. Agregamos y verificamos convocatorias de las 25 regiones del país con acceso 100% libre, gratuito y sin intermediarios.
+            <strong>Convocatorias Perú</strong> nace con un propósito claro: eliminar las estafas laborales, los enlaces caídos y la falta de información clara en el mercado laboral peruano. Agregamos y verificamos convocatorias de las 25 regiones del país con acceso 100% libre, gratuito y sin intermediarios.
           </p>
         </div>
 
@@ -93,7 +93,7 @@ export default async function QuienesSomosPage() {
             </div>
             <h3 className="text-xl font-bold text-slate-900 dark:text-white">100% Enlaces Directos a Portales Oficiales</h3>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-              En Chamba Pro jamás intermediamos postulaciones ni cobramos por ver las bases. Cada convocatoria incluye enlaces verificados directamente al portal institucional correspondiente (SUNAT, ONPE, RENIEC, MINEDU, BCRP, Gobiernos Regionales y Ministerios).
+              En Convocatorias Perú jamás intermediamos postulaciones ni cobramos por ver las bases. Cada convocatoria incluye enlaces verificados directamente al portal institucional correspondiente (SUNAT, ONPE, RENIEC, MINEDU, BCRP, Gobiernos Regionales y Ministerios).
             </p>
           </div>
 
@@ -134,7 +134,7 @@ export default async function QuienesSomosPage() {
           <Award size={48} className="text-emerald-400 mx-auto" />
           <h2 className="text-2xl sm:text-3xl font-bold font-display text-white">Compromiso con la Meritocracia y el Servicio Civil</h2>
           <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
-            Chamba Pro es una iniciativa informativa independiente desarrollada por el equipo de ingeniería de ATP DEV en Lima, Perú, alineada con las buenas prácticas de transparencia del Servicio Civil (SERVIR), la Autoridad Nacional de Protección de Datos Personales (Ley N° 29733) y la normativa laboral peruana vigente (D.L. 1057 CAS, D.L. 728, D.L. 276 y Ley N° 30057). Además de nuestro directorio actualizado de convocatorias, ponemos a disposición de todos los profesionales peruanos calculadoras salariales gratuitas de quinta categoría, plantillas de anexos verificadas, guías de entrevista y herramientas de formato curricular sin registros forzosos ni cobros ocultos.
+            Convocatorias Perú es una iniciativa informativa independiente desarrollada por el equipo de ingeniería de ATP DEV en Lima, Perú, alineada con las buenas prácticas de transparencia del Servicio Civil (SERVIR), la Autoridad Nacional de Protección de Datos Personales (Ley N° 29733) y la normativa laboral peruana vigente (D.L. 1057 CAS, D.L. 728, D.L. 276 y Ley N° 30057). Además de nuestro directorio actualizado de convocatorias, ponemos a disposición de todos los profesionales peruanos calculadoras salariales gratuitas de quinta categoría, plantillas de anexos verificadas, guías de entrevista y herramientas de formato curricular sin registros forzosos ni cobros ocultos.
           </p>
 
           <div className="pt-2 flex flex-wrap items-center justify-center gap-4">

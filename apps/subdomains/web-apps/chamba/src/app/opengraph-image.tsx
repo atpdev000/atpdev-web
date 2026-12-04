@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 
 export const runtime = 'edge';
-export const alt = 'chamba pro — Buscador de Empleos y Convocatorias Perú';
+export const alt = 'Convocatorias Perú — Buscador de Empleos y Convocatorias Oficiales';
 export const size = {
   width: 1200,
   height: 630,
@@ -55,10 +55,10 @@ export default async function Image() {
                 color: '#0b0f19',
               }}
             >
-              ch
+              CP
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '32px', fontWeight: 900, letterSpacing: '-1px' }}>
-              chamba <span style={{ color: '#10b981' }}>PRO</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '32px', fontWeight: 900, letterSpacing: '-1px' }}>
+              convocatorias<span style={{ color: '#10b981' }}>pe</span>
             </div>
           </div>
 

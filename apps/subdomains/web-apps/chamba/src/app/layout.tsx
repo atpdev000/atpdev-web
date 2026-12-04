@@ -42,12 +42,16 @@ const ibmPlexMono = IBM_Plex_Mono({
 
 export async function generateMetadata(): Promise<Metadata> {
   const config = getSubdomainConfig("chamba");
+  const rawDbTitle = config.seo?.meta_title || "";
   const defaultTitle =
-    config.seo?.meta_title ||
-    "chamba pro — Convocatorias de Trabajo y Empleos Perú 2026";
+    rawDbTitle && !/chamba\s*pro/i.test(rawDbTitle)
+      ? rawDbTitle
+      : "Convocatorias Perú — Convocatorias CAS 2026, Empleos del Estado y Remoto";
+  const rawDbDesc = config.seo?.meta_description || "";
   const defaultDescription =
-    config.seo?.meta_description ||
-    "Convocatorias de trabajo y chamba en Perú 2026: plazas CAS 1057, 728 y sector privado. Bases oficiales, requisitos y salarios en portales del Estado.";
+    rawDbDesc && !/chamba\s*pro/i.test(rawDbDesc)
+      ? rawDbDesc
+      : "Convocatorias de trabajo en Perú 2026: plazas CAS 1057, D.L. 728, prácticas, sector privado y empleo remoto internacional. Bases oficiales en PDF y herramientas gratuitas.";
   const customKeywords = Array.isArray(config.seo?.keywords) && config.seo.keywords.length > 0
     ? config.seo.keywords
     : [];
@@ -66,7 +70,7 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITE_URL),
     title: {
       default: defaultTitle,
-      template: "%s | chamba pro",
+      template: "%s | Convocatorias Perú",
     },
     description: defaultDescription,
     keywords: [
@@ -92,7 +96,8 @@ export async function generateMetadata(): Promise<Metadata> {
         "trabajo lima",
         "trabajo remoto peru",
         "ofertas laborales peru",
-        "chamba pro",
+        "convocatorias peru",
+        "convocatoriaspe",
       ]),
     ],
     alternates: {
@@ -109,7 +114,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: defaultTitle,
       description: defaultDescription,
       url: SITE_URL,
-      siteName: "chamba pro",
+      siteName: "Convocatorias Perú",
       locale: "es_PE",
       type: "website",
       images: [
@@ -117,7 +122,7 @@ export async function generateMetadata(): Promise<Metadata> {
           url: `${SITE_URL}/opengraph-image`,
           width: 1200,
           height: 630,
-          alt: "chamba pro — Convocatorias de Trabajo, Empleos y Chamba en Perú",
+          alt: "Convocatorias Perú — Convocatorias CAS 2026, Empleos del Estado y Remoto",
         },
       ],
     },
@@ -264,8 +269,8 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "WebSite",
-              name: "chamba pro",
-              alternateName: "Chamba Pro Perú",
+              name: "Convocatorias Perú",
+              alternateName: "ConvocatoriasPE",
               url: SITE_URL,
               description: "Buscador de convocatorias CAS 1057, D.L. 728, 276 y sector privado en Perú con enlace directo a fuentes oficiales.",
               inLanguage: "es-PE",
@@ -287,8 +292,8 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": ["Organization", "EmploymentAgency"],
-              name: "chamba pro — Convocatorias de Trabajo y Empleos en Perú",
-              alternateName: ["Chamba Pro Perú", "ATP DEV Empleos"],
+              name: "Convocatorias Perú — Convocatorias de Trabajo y Empleos en Perú",
+              alternateName: ["ConvocatoriasPE", "Convocatorias Perú Oficial"],
               legalName: "ATP DEV",
               url: SITE_URL,
               logo: `${SITE_URL}/icon.svg`,
@@ -504,17 +509,24 @@ export default function RootLayout({
                 {/* Col 1: Brand & Transparencia */}
                 <div className="space-y-4 md:col-span-5">
                   <div className="flex items-center gap-2.5">
-                    <div suppressHydrationWarning className="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold font-display text-sm">
-                      ch
+                    <div suppressHydrationWarning className="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold font-display text-xs">
+                      CP
                     </div>
                     <div>
-                      <p className="text-slate-900 dark:text-slate-100 font-bold text-sm font-display">chamba pro</p>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">Buscador de Convocatorias Oficiales del Perú</p>
+                      <p className="text-slate-900 dark:text-slate-100 font-bold text-sm font-display">Convocatorias Perú</p>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400">Buscador de Convocatorias Oficiales y Empleo Remoto</p>
                     </div>
                   </div>
-                  <div>
-                    <p className="text-slate-900 dark:text-slate-100 font-bold text-sm font-display">chamba pro</p>
-                    <p className="text-[11px] text-slate-600 dark:text-slate-400">Buscador de Convocatorias Oficiales del Perú</p>
+                  <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed max-w-sm">
+                    Plataforma independiente desarrollada por <strong>ATP DEV</strong> para centralizar convocatorias públicas (CAS 1057, D.L. 728, D.L. 276), empleo formal y trabajo remoto internacional con enlace directo a fuentes oficiales, sin cobros ni intermediarios.
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 text-[11px] pt-1">
+                    <Link href="/convocatorias/cas" className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors font-medium">CAS 1057</Link>
+                    <Link href="/convocatorias/728" className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors font-medium">D.L. 728</Link>
+                    <Link href="/convocatorias/privado" className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors font-medium">Sector Privado</Link>
+                    <Link href="/convocatorias/practicas" className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors font-medium">Prácticas</Link>
+                    <Link href="/convocatorias/locacion" className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors font-medium">Locación</Link>
+                    <Link href="/trabajo-remoto" className="px-2.5 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 hover:border-emerald-500/60 transition-colors font-semibold">Remoto USD</Link>
                   </div>
                 </div>
 
@@ -693,10 +705,10 @@ export default function RootLayout({
               {/* Bottom Bar: Disclaimer Legal No Gubernamental */}
               <div className="border-t border-slate-200 dark:border-slate-900 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-400 font-medium text-center md:text-left">
                 <p>
-                  © {new Date().getFullYear()} <strong>chamba pro</strong> — Desarrollado por <a href="https://atpdev.dev" target="_blank" className="text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold">ATP DEV</a>. Todos los derechos reservados.
+                  © {new Date().getFullYear()} <strong>Convocatorias Perú</strong> — Desarrollado por <a href="https://atpdev.dev" target="_blank" className="text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold">ATP DEV</a>. Todos los derechos reservados.
                 </p>
                 <p className="max-w-md text-xs leading-relaxed text-pretty">
-                  <strong>Aviso Legal:</strong> Chamba Pro es un agregador privado e independiente de ofertas de empleo. No somos una entidad gubernamental ni representamos a SERVIR. Toda postulación se realiza de forma gratuita y directa en los portales oficiales de cada institución. Cumplimiento de la Ley&nbsp;N°&nbsp;29733.
+                  <strong>Aviso Legal:</strong> Convocatorias Perú es un portal privado e independiente de difusión laboral. No somos una entidad gubernamental ni representamos a SERVIR. Toda postulación se realiza de forma gratuita y directa en los portales oficiales de cada institución. Cumplimiento de la Ley&nbsp;N°&nbsp;29733.
                 </p>
               </div>
             </div>

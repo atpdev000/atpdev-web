@@ -2,7 +2,7 @@ import { ImageResponse } from 'next/og';
 import { getJobPostingBySlug } from '@atpdev/database';
 
 export const runtime = 'nodejs';
-export const alt = 'Convocatoria Laboral en Perú — chamba pro';
+export const alt = 'Convocatoria Laboral en Perú — Convocatorias Perú';
 export const size = {
   width: 1200,
   height: 630,
@@ -70,10 +70,10 @@ export default async function Image({
                 color: '#0b0f19',
               }}
             >
-              ch
+              CP
             </div>
             <div style={{ fontSize: '28px', fontWeight: 900, letterSpacing: '-0.5px' }}>
-              chamba <span style={{ color: '#10b981' }}>PRO</span>
+              convocatorias<span style={{ color: '#10b981' }}>pe</span>
             </div>
           </div>
 

@@ -624,7 +624,7 @@ export default function PublicarFormClient() {
 
     if (!acceptedTerms) {
       setShakeTrigger(prev => prev + 1);
-      setErrorMsg('Debes declarar la veracidad de la convocatoria y aceptar los Términos y Condiciones y la Política de Privacidad de Chamba Pro.');
+      setErrorMsg('Debes declarar la veracidad de la convocatoria y aceptar los Términos y Condiciones y la Política de Privacidad de Convocatorias Perú.');
       const termsEl = document.getElementById('field-accept-terms');
       if (termsEl) termsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
@@ -726,7 +726,7 @@ export default function PublicarFormClient() {
             ¡Solicitud de Publicación Recibida!
           </h2>
           <p className="text-sm text-slate-700 dark:text-slate-300 max-w-lg mx-auto leading-relaxed">
-            Tu convocatoria para <strong className="text-amber-700 dark:text-amber-400">{formData.title}</strong> ha ingresado a la cola de validación de <strong className="text-slate-900 dark:text-white">chamba pro</strong>.
+            Tu convocatoria para <strong className="text-amber-700 dark:text-amber-400">{formData.title}</strong> ha ingresado a la cola de validación de <strong className="text-slate-900 dark:text-white">Convocatorias Perú</strong>.
           </p>
           <p className="text-xs text-slate-400 max-w-lg mx-auto">
             Para garantizar la seguridad de miles de postulantes peruanos, nuestro equipo de moderación en <strong className="text-emerald-700 dark:text-emerald-400">ATPDev</strong> cotejará el RUC con SUNAT y comprobará el portal oficial antes de activarla en vivo.
@@ -1314,7 +1314,7 @@ export default function PublicarFormClient() {
                 </button>
               </div>
 
-              {/* Mockup del Banner de Convocatoria de Chamba Pro */}
+              {/* Mockup del Banner de Convocatoria de Convocatorias Perú */}
               <div className="w-full sm:max-w-md mx-auto h-28 rounded-xl bg-white p-3 flex items-center justify-center relative overflow-hidden shadow-md border border-slate-200">
                 <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-red-600 via-white to-red-600" />
                 <img
@@ -1330,14 +1330,14 @@ export default function PublicarFormClient() {
               </div>
 
               <p className="text-center text-[10px] text-slate-400 font-mono">
-                Este es el encabezado con el que se mostrará tu aviso en Chamba Pro al ser aprobado.
+                Este es el encabezado con el que se mostrará tu aviso en Convocatorias Perú al ser aprobado.
               </p>
             </div>
           ) : (
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200/80 dark:border-white/5 flex items-center gap-3 text-xs text-slate-400">
               <Info size={16} className="text-cyan-700 dark:text-cyan-400 shrink-0" />
               <span>
-                <strong>Nota:</strong> Si no adjuntas imagen, Chamba Pro vinculará automáticamente el escudo oficial o logo institucional registrado en nuestra base de datos.
+                <strong>Nota:</strong> Si no adjuntas imagen, Convocatorias Perú vinculará automáticamente el escudo oficial o logo institucional registrado en nuestra base de datos.
               </span>
             </div>
           )}
@@ -1974,7 +1974,7 @@ export default function PublicarFormClient() {
               <span>Indexación en Google Empleos</span>
             </div>
             <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
-              Tu oferta entra automáticamente al buscador de Chamba Pro y con datos estructurados para Google for Jobs.
+              Tu oferta entra automáticamente al buscador de Convocatorias Perú y con datos estructurados para Google for Jobs.
             </p>
           </div>
 
@@ -2000,7 +2000,7 @@ export default function PublicarFormClient() {
         </div>
 
         <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed bg-emerald-50/60 dark:bg-emerald-950/25 border border-emerald-200/80 dark:border-emerald-800/40 rounded-xl px-4 py-3">
-          <strong className="text-emerald-900 dark:text-emerald-300">Transparencia:</strong> Publicar y postular en Chamba Pro es <strong>100% gratuito</strong> para entidades públicas y empresas privadas. Sostenemos la plataforma únicamente mediante publicidad no intrusiva.
+          <strong className="text-emerald-900 dark:text-emerald-300">Transparencia:</strong> Publicar y postular en Convocatorias Perú es <strong>100% gratuito</strong> para entidades públicas y empresas privadas. Sostenemos la plataforma únicamente mediante publicidad no intrusiva.
         </p>
       </div>
 
@@ -2033,7 +2033,7 @@ export default function PublicarFormClient() {
               <Link href="/politica-de-privacidad" target="_blank" className="text-emerald-600 dark:text-emerald-400 font-bold hover:underline">
                 Política de Privacidad
               </Link>{' '}
-              de Chamba Pro.
+              de Convocatorias Perú.
             </p>
           </div>
         </label>

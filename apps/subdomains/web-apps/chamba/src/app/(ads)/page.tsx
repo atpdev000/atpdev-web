@@ -20,25 +20,26 @@ import {
   FileCheck2,
   BookmarkCheck,
   ChevronDown,
+  Globe,
 } from "lucide-react";
 import { SITE_URL } from "@/lib/siteConfig";
 import { getAllGuias } from "@/data/guias";
 
 export const metadata: Metadata = {
   title: {
-    absolute: "chamba pro — Convocatorias de Trabajo y Empleos Perú 2026",
+    absolute: "Convocatorias Perú — Convocatorias CAS 2026, Empleos del Estado y Remoto",
   },
   description:
-    "Convocatorias de trabajo y chamba en Perú 2026: plazas CAS 1057, 728 y sector privado. Bases oficiales, requisitos y salarios en portales del Estado.",
+    "Convocatorias de trabajo en Perú 2026: plazas CAS 1057, D.L. 728, sector privado y empleo remoto internacional en USD. Bases oficiales PDF, requisitos y sueldos.",
   alternates: {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: "chamba pro — Convocatorias de Trabajo y Empleos Perú 2026",
+    title: "Convocatorias Perú — Convocatorias CAS 2026, Empleos del Estado y Remoto",
     description:
-      "Convocatorias de trabajo y chamba en Perú 2026: plazas CAS 1057, 728 y sector privado. Bases oficiales, requisitos y salarios en portales del Estado.",
+      "Convocatorias de trabajo en Perú 2026: plazas CAS 1057, D.L. 728, sector privado y empleo remoto internacional en USD. Bases oficiales PDF, requisitos y sueldos.",
     url: SITE_URL,
-    siteName: "chamba pro",
+    siteName: "Convocatorias Perú",
     locale: "es_PE",
     type: "website",
     images: [
@@ -46,13 +47,13 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/opengraph-image`,
         width: 1200,
         height: 630,
-        alt: "chamba pro — Convocatorias de Trabajo y Empleos Perú 2026",
+        alt: "Convocatorias Perú — Convocatorias de Trabajo y Empleos Perú 2026",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "chamba pro — Convocatorias de Trabajo y Empleos Perú 2026",
+    title: "Convocatorias Perú — Convocatorias de Trabajo y Empleos Perú 2026",
     description:
       "Convocatorias de trabajo y chamba en Perú 2026: plazas CAS 1057, 728 y sector privado. Bases oficiales, requisitos y salarios en portales del Estado.",
     images: [`${SITE_URL}/opengraph-image`],
@@ -176,14 +177,14 @@ export default async function HomePage() {
   const FAQS = [
     {
       q: "¿Dónde encontrar convocatorias de trabajo y empleo formal en el Estado?",
-      a: "En Chamba Pro reunimos diariamente las convocatorias públicas vigentes reguladas por SERVIR, ministerios, municipalidades y gobiernos regionales, así como vacantes de empresas privadas verificadas, con acceso directo a las bases oficiales en PDF.",
+      a: "En Convocatorias Perú reunimos diariamente las convocatorias públicas vigentes reguladas por SERVIR, ministerios, municipalidades y gobiernos regionales, así como vacantes de empresas privadas verificadas, con acceso directo a las bases oficiales en PDF.",
     },
     {
       q: "¿Cuál es la diferencia entre un contrato CAS 1057 y D.L. 728?",
       a: "El régimen CAS (D.L. 1057) otorga aguinaldos fijos en julio y diciembre con cobertura EsSalud. El régimen D.L. 728 corresponde a planilla con gratificaciones completas (un sueldo en julio y diciembre) y depósito semestral de CTS.",
     },
     {
-      q: "¿Es gratuito postular a los empleos mostrados en Chamba Pro?",
+      q: "¿Es gratuito postular a los empleos mostrados en Convocatorias Perú?",
       a: "Sí, el acceso y la postulación son 100% gratuitos. No exigimos registros obligatorios ni cobramos comisiones; cada convocatoria enlaza directamente al portal institucional oficial de la entidad convocante.",
     },
     {
@@ -324,6 +325,39 @@ export default async function HomePage() {
           <RegionesGrid regionCounts={regionCounts} />
         </section>
 
+        {/* International Remote Jobs Banner (High-Value Global Talent Track) */}
+        <section className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/8 p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-sm">
+          <div className="flex items-start gap-4 max-w-2xl">
+            <div className="w-11 h-11 rounded-xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800/60 text-sky-700 dark:text-sky-400 flex items-center justify-center shrink-0">
+              <Globe size={22} />
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+                  Nuevo · Empleo Global desde Perú
+                </span>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 text-[10px] font-mono font-bold">
+                  100% Remoto · USD
+                </span>
+              </div>
+              <h2 className="text-lg sm:text-xl font-extrabold font-display text-slate-900 dark:text-white tracking-tight">
+                Trabajo Remoto Internacional abierto a talento de Perú y LATAM
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Vacantes verificadas en tecnología, diseño, soporte, marketing y finanzas de empresas globales que contratan en horario Perú (UTC-5).
+              </p>
+            </div>
+          </div>
+
+          <Link
+            href="/trabajo-remoto"
+            className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 border border-transparent dark:border-emerald-500/40 text-white text-xs sm:text-sm font-bold transition-colors shrink-0"
+          >
+            <span>Ver vacantes remotas</span>
+            <ArrowRight size={15} />
+          </Link>
+        </section>
+
         {/* Asymmetric Career Toolkit Section (Breaks Card-Kit Monotony) */}
         <section className="space-y-6">
           <div className="pb-3 border-b border-slate-200 dark:border-white/8">
@@ -355,7 +389,7 @@ export default async function HomePage() {
               <div className="space-y-3 pt-4 border-t border-white/10">
                 <Link
                   href="/match-cv"
-                  className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
+                  className="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 border border-transparent dark:border-emerald-500/40 text-white font-bold text-sm flex items-center justify-center gap-2 transition-colors"
                 >
                   <span>Evaluar mi CV gratis</span>
                   <ArrowRight size={15} />

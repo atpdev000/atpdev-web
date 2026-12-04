@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/comparador-regimenes`,
   },
   openGraph: {
-    title: 'Comparador de Regímenes Laborales Perú 2026 | chamba pro',
+    title: 'Comparador de Regímenes Laborales Perú 2026 | Convocatorias Perú',
     description: 'Compara derechos laborales, gratificaciones, CTS y vacaciones entre regímenes CAS 1057, D.L. 728 y 276.',
     url: `${SITE_URL}/comparador-regimenes`,
     type: 'website',

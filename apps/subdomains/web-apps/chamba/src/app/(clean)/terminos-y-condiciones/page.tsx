@@ -17,13 +17,13 @@ import { SITE_URL } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
   title: 'Términos y Condiciones de Uso Oficiales',
-  description: 'Términos y condiciones de uso de Chamba Pro. Descargo de responsabilidad, naturaleza informativa no gubernamental, descargo de IA, protección de datos y política de uso 100% gratuito.',
+  description: 'Términos y condiciones de uso de Convocatorias Perú. Descargo de responsabilidad, naturaleza informativa no gubernamental, descargo de IA, protección de datos y política de uso 100% gratuito.',
   alternates: {
     canonical: `${SITE_URL}/terminos-y-condiciones`,
   },
   openGraph: {
-    title: 'Términos y Condiciones de Uso — Chamba Pro',
-    description: 'Términos y condiciones de uso y descargo legal de la plataforma Chamba Pro.',
+    title: 'Términos y Condiciones de Uso — Convocatorias Perú',
+    description: 'Términos y condiciones de uso y descargo legal de la plataforma Convocatorias Perú.',
     url: `${SITE_URL}/terminos-y-condiciones`,
     type: 'website',
   },
@@ -63,7 +63,7 @@ export default function TerminosCondicionesPage() {
           className="inline-flex items-center gap-2 text-xs font-mono text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
         >
           <ArrowLeft size={14} />
-          <span>Volver al inicio de Chamba Pro</span>
+          <span>Volver al inicio de Convocatorias Perú</span>
         </Link>
 
         {/* Header Hero */}
@@ -76,7 +76,7 @@ export default function TerminosCondicionesPage() {
             Términos y Condiciones de Uso
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-3xl">
-            Bienvenido a <strong>Chamba Pro</strong>. Al acceder, navegar y utilizar los servicios, herramientas y simuladores provistos en este sitio web (incluidos <code>atpdev.dev</code> y <code>chamba.atpdev.dev</code>), aceptas los siguientes términos y condiciones de forma íntegra, consciente y sin reservas. Si no estás de acuerdo con alguna cláusula, debes abstenerte de utilizar la plataforma.
+            Bienvenido a <strong>Convocatorias Perú</strong>. Al acceder, navegar y utilizar los servicios, herramientas y simuladores provistos en este sitio web (incluidos <code>atpdev.dev</code> y <code>chamba.atpdev.dev</code>), aceptas los siguientes términos y condiciones de forma íntegra, consciente y sin reservas. Si no estás de acuerdo con alguna cláusula, debes abstenerte de utilizar la plataforma.
           </p>
           <p className="text-xs text-slate-400 font-mono">
             Última actualización: 28 de Octubre de 2026 | Versión 2.4 Oficial
@@ -93,7 +93,7 @@ export default function TerminosCondicionesPage() {
               <span>1. Descargo Expreso de No Afiliación Gubernamental (Disclaimer)</span>
             </h2>
             <p className="text-slate-700 dark:text-slate-300">
-              <strong>Chamba Pro es una iniciativa privada, independiente y estrictamente informativa.</strong> Este sitio web NO es un portal oficial del Estado Peruano, no representa a la Autoridad Nacional del Servicio Civil (SERVIR), ni a ningún ministerio, entidad pública o empresa privada.
+              <strong>Convocatorias Perú es una iniciativa privada, independiente y estrictamente informativa.</strong> Este sitio web NO es un portal oficial del Estado Peruano, no representa a la Autoridad Nacional del Servicio Civil (SERVIR), ni a ningún ministerio, entidad pública o empresa privada.
             </p>
             <p className="text-slate-700 dark:text-slate-300">
               Toda la información sobre convocatorias CAS (D.L. 1057), régimen 728, 276 o locación de servicios es recopilada de fuentes de acceso público oficial del Estado (portales de transparencia, diarios oficiales y páginas institucionales de convocatorias). La decisión final, evaluación, cronograma, publicación de bases y selección de personal corresponde con exclusividad e independencia a las entidades convocantes.
@@ -107,10 +107,10 @@ export default function TerminosCondicionesPage() {
               <span>2. Política de Gratuidad Total y Alerta Anti-Estafas</span>
             </h2>
             <p>
-              El acceso a Chamba Pro, la consulta de puestos laborales, la descarga de bases oficiales y el uso de nuestras herramientas (Calculadora de Sueldo, Generador de CV, Simulador de Entrevista Técnica, Evaluador Curricular de Perfiles) es <strong>100% gratuito</strong> para el postulante.
+              El acceso a Convocatorias Perú, la consulta de puestos laborales, la descarga de bases oficiales y el uso de nuestras herramientas (Calculadora de Sueldo, Generador de CV, Simulador de Entrevista Técnica, Evaluador Curricular de Perfiles) es <strong>100% gratuito</strong> para el postulante.
             </p>
             <p>
-              <strong>Advertencia al postulante:</strong> Ninguna institución pública del Estado Peruano cobra dinero por postular a un puesto de trabajo ni por &quot;asegurar una vacante&quot;. Si alguien te solicita pagos para tramitar tu postulación, estás frente a un intento de estafa. Chamba Pro promueve activamente la meritocracia, la transparencia y la honestidad en el empleo público y privado.
+              <strong>Advertencia al postulante:</strong> Ninguna institución pública del Estado Peruano cobra dinero por postular a un puesto de trabajo ni por &quot;asegurar una vacante&quot;. Si alguien te solicita pagos para tramitar tu postulación, estás frente a un intento de estafa. Convocatorias Perú promueve activamente la meritocracia, la transparencia y la honestidad en el empleo público y privado.
             </p>
           </section>
 
@@ -121,7 +121,7 @@ export default function TerminosCondicionesPage() {
               <span>3. Descargo sobre Algoritmos Automatizados y Análisis Tecnológico</span>
             </h2>
             <p>
-              Chamba Pro integra sistemas avanzados de procesamiento computacional y análisis automatizado de datos públicos para optimizar la experiencia de búsqueda laboral a través de:
+              Convocatorias Perú integra sistemas avanzados de procesamiento computacional y análisis automatizado de datos públicos para optimizar la experiencia de búsqueda laboral a través de:
             </p>
             <ul className="space-y-2 list-disc list-inside text-slate-600 dark:text-slate-300">
               <li>
@@ -135,7 +135,7 @@ export default function TerminosCondicionesPage() {
               </li>
             </ul>
             <p className="text-xs text-slate-500 italic">
-              Chamba Pro no asume responsabilidad civil, contractual o extracontractual por decisiones de postulación basadas exclusivamente en recomendaciones o clasificaciones técnicas automatizadas.
+              Convocatorias Perú no asume responsabilidad civil, contractual o extracontractual por decisiones de postulación basadas exclusivamente en recomendaciones o clasificaciones técnicas automatizadas.
             </p>
           </section>
 
@@ -155,7 +155,7 @@ export default function TerminosCondicionesPage() {
               <li>Proporcionar enlaces directos a sus portales de transparencia o correos institucionales oficiales.</li>
             </ul>
             <p>
-              Chamba Pro se reserva el derecho irrestricto de rechazar, moderar o dar de baja de forma inmediata cualquier publicación que infrinja estas directrices o que sea denunciada por la comunidad de postulantes.
+              Convocatorias Perú se reserva el derecho irrestricto de rechazar, moderar o dar de baja de forma inmediata cualquier publicación que infrinja estas directrices o que sea denunciada por la comunidad de postulantes.
             </p>
           </section>
 
@@ -169,7 +169,7 @@ export default function TerminosCondicionesPage() {
               En estricto cumplimiento de la Ley de Protección de Datos Personales (Ley N° 29733) de la República del Perú:
             </p>
             <p>
-              La información ingresada en el Generador de CV o en el analizador de documentos es procesada de forma privada en el navegador o en entornos seguros de inferencia temporal. Chamba Pro <strong>no vende, arrienda, comercializa ni cede bases de datos de hojas de vida</strong> a agencias de marketing ni a terceros con fines lucrativos.
+              La información ingresada en el Generador de CV o en el analizador de documentos es procesada de forma privada en el navegador o en entornos seguros de inferencia temporal. Convocatorias Perú <strong>no vende, arrienda, comercializa ni cede bases de datos de hojas de vida</strong> a agencias de marketing ni a terceros con fines lucrativos.
             </p>
             <p>
               Para conocer en detalle nuestros mecanismos de almacenamiento, cookies y derechos ARCO (Acceso, Rectificación, Cancelación y Oposición), revisa nuestra{' '}
@@ -208,7 +208,7 @@ export default function TerminosCondicionesPage() {
               Para financiar los costos de servidores, indexación y desarrollo continuo, el sitio exhibe publicidad suministrada por Google AdSense y redes asociadas, claramente identificadas como espacios patrocinados.
             </p>
             <p>
-              Chamba Pro no ejerce control editorial sobre los productos o servicios ofrecidos por anunciantes terceros ni sobre los portales externos a los que se redirige al postulante. El usuario asume su propia responsabilidad al navegar en plataformas de terceros.
+              Convocatorias Perú no ejerce control editorial sobre los productos o servicios ofrecidos por anunciantes terceros ni sobre los portales externos a los que se redirige al postulante. El usuario asume su propia responsabilidad al navegar en plataformas de terceros.
             </p>
           </section>
 
@@ -219,7 +219,7 @@ export default function TerminosCondicionesPage() {
               <span>8. Propiedad Intelectual y Restricciones de Uso</span>
             </h2>
             <p>
-              El código fuente, arquitectura, diseño gráfico, logotipos, compilaciones de datos e interfaces de usuario de Chamba Pro son propiedad exclusiva de ATP DEV y se encuentran protegidos por la legislación sobre derechos de autor y propiedad industrial.
+              El código fuente, arquitectura, diseño gráfico, logotipos, compilaciones de datos e interfaces de usuario de Convocatorias Perú son propiedad exclusiva de ATP DEV y se encuentran protegidos por la legislación sobre derechos de autor y propiedad industrial.
             </p>
             <p>
               Queda estrictamente prohibida la ingeniería inversa, extracción masiva abusiva mediante bots o scraping no autorizado que degrade la disponibilidad del servicio, así como la reproducción comercial no autorizada de la plataforma.

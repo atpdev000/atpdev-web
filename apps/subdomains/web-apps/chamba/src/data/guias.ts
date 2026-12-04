@@ -1,9 +1,11 @@
+import { GUIAS_EXTENDIDAS } from './guiasExtendidas';
+
 export interface GuiaLaboral {
   slug: string;
   title: string;
   metaTitle: string;
   description: string;
-  category: 'Convocatorias CAS' | 'Regímenes Laborales' | 'Hojas de Vida' | 'Entrevistas de Trabajo' | 'Derechos Laborales' | 'Contratación Pública';
+  category: 'Convocatorias CAS' | 'Regímenes Laborales' | 'Hojas de Vida' | 'Entrevistas de Trabajo' | 'Derechos Laborales' | 'Contratación Pública' | 'Trabajo Remoto';
   author: {
     name: string;
     role: string;
@@ -19,15 +21,15 @@ export interface GuiaLaboral {
   relatedTools: { label: string; href: string; description: string }[];
 }
 
-export const GUIAS_LABORALES: GuiaLaboral[] = [
+const GUIAS_BASE: GuiaLaboral[] = [
   {
     slug: 'guia-postulacion-cas-2026',
     title: 'Guía Completa para Postular y Ganar una Convocatoria CAS en Perú (2026)',
-    metaTitle: 'Cómo Postular y Ganar Convocatorias CAS 2026: Requisitos y Etapas | Chamba Pro',
+    metaTitle: 'Cómo Postular y Ganar Convocatorias CAS 2026: Requisitos y Etapas | Convocatorias Perú',
     description: 'Aprende paso a paso cómo postular con éxito a una convocatoria CAS en el Estado peruano. Requisitos obligatorios, etapas del cronograma, causas de descalificación y consejos prácticos.',
     category: 'Convocatorias CAS',
     author: {
-      name: 'Equipo Editorial Chamba Pro',
+      name: 'Equipo Editorial Convocatorias Perú',
       role: 'Especialistas en Empleo Público y SERVIR',
       avatar: '/icon.svg',
     },
@@ -129,11 +131,11 @@ Cerca del 70% de postulantes quedan en condición de **NO APTO** por errores for
   {
     slug: 'regimen-cas-vs-728-vs-276',
     title: 'Comparativa de Regímenes Laborales en Perú: CAS (1057), D.L. 728 y D.L. 276',
-    metaTitle: 'Diferencias entre Régimen CAS 1057, 728 y 276: Beneficios y Sueldos | Chamba Pro',
+    metaTitle: 'Diferencias entre Régimen CAS 1057, 728 y 276: Beneficios y Sueldos | Convocatorias Perú',
     description: 'Conoce las diferencias legales, salariales, de estabilidad y beneficios sociales entre los regímenes laborales del sector público peruano: CAS (1057), D.L. 728, D.L. 276 y Ley del Servicio Civil 30057.',
     category: 'Regímenes Laborales',
     author: {
-      name: 'Equipo Editorial Chamba Pro',
+      name: 'Equipo Editorial Convocatorias Perú',
       role: 'Especialistas en Derecho Laboral Público',
       avatar: '/icon.svg',
     },
@@ -212,11 +214,11 @@ Es el régimen histórico de los servidores nombrados del Estado. Sus sueldos b�
   {
     slug: 'como-armar-cv-formato-servir',
     title: 'Cómo Elaborar una Hoja de Vida bajo Estándares de SERVIR para el Estado',
-    metaTitle: 'Modelo de CV Formato SERVIR 2026: Estructura y Consejos | Chamba Pro',
+    metaTitle: 'Modelo de CV Formato SERVIR 2026: Estructura y Consejos | Convocatorias Perú',
     description: 'Aprende a redactar y estructurar tu Curriculum Vitae en formato SERVIR para convocatorias públicas en Perú. Orden cronológico, cálculo de experiencia y foliación correcta.',
     category: 'Hojas de Vida',
     author: {
-      name: 'Equipo Editorial Chamba Pro',
+      name: 'Equipo Editorial Convocatorias Perú',
       role: 'Especialistas en Talento Humano y SERVIR',
       avatar: '/icon.svg',
     },
@@ -303,11 +305,11 @@ Para que una experiencia laboral sea computada por el comité, debe estar respal
   {
     slug: 'preguntas-psicologicas-entrevistas-estado',
     title: 'Las 15 Preguntas Clave en Entrevistas Laborales del Sector Público y el Método STAR',
-    metaTitle: 'Preguntas y Respuestas para Entrevistas CAS 2026: Método STAR | Chamba Pro',
+    metaTitle: 'Preguntas y Respuestas para Entrevistas CAS 2026: Método STAR | Convocatorias Perú',
     description: 'Domina la entrevista personal en concursos públicos CAS y 728. Guía de respuestas con el Método STAR, preguntas de ética pública, integridad y manejo de conflictos.',
     category: 'Entrevistas de Trabajo',
     author: {
-      name: 'Equipo Editorial Chamba Pro',
+      name: 'Equipo Editorial Convocatorias Perú',
       role: 'Psicólogos Organizacionales y Evaluadores Públicos',
       avatar: '/icon.svg',
     },
@@ -373,11 +375,11 @@ El método STAR es la técnica avalada internacionalmente para responder pregunt
   {
     slug: 'contratacion-locacion-de-servicios-rnp',
     title: 'Locación de Servicios en el Estado y RNP: Guía Tributaria y Legal 2026',
-    metaTitle: 'Locación de Servicios en el Estado y Registro RNP: Todo lo que Debes Saber | Chamba Pro',
+    metaTitle: 'Locación de Servicios en el Estado y Registro RNP: Todo lo que Debes Saber | Convocatorias Perú',
     description: 'Guía completa sobre la contratación de terceros por Locación de Servicios en el Estado peruano. Registro Nacional de Proveedores (RNP), Recibos por Honorarios y diferencias con planilla.',
     category: 'Contratación Pública',
     author: {
-      name: 'Equipo Editorial Chamba Pro',
+      name: 'Equipo Editorial Convocatorias Perú',
       role: 'Especialistas en Contrataciones del Estado (OSCE)',
       avatar: '/icon.svg',
     },
@@ -435,11 +437,11 @@ El pago se procesa tras la emisión de la **Conformidad de Servicio** por parte 
   {
     slug: 'derechos-laborales-cas-gratificaciones-cts',
     title: 'Derechos Laborales del Trabajador CAS en 2026: Vacaciones, Aguinaldos y Subsidios',
-    metaTitle: 'Derechos del Trabajador CAS 2026: Vacaciones, Aguinaldos y CTS | Chamba Pro',
+    metaTitle: 'Derechos del Trabajador CAS 2026: Vacaciones, Aguinaldos y CTS | Convocatorias Perú',
     description: 'Guía legal sobre los derechos laborales vigentes para trabajadores CAS en Perú: 30 días de vacaciones, descansos médicos, subsidios de EsSalud y liquidación de beneficios.',
     category: 'Derechos Laborales',
     author: {
-      name: 'Equipo Editorial Chamba Pro',
+      name: 'Equipo Editorial Convocatorias Perú',
       role: 'Abogados Laboralistas del Sector Público',
       avatar: '/icon.svg',
     },
@@ -496,6 +498,8 @@ Si tu contrato CAS concluye por vencimiento de plazo, renuncia voluntaria o mutu
     ]
   }
 ];
+
+export const GUIAS_LABORALES: GuiaLaboral[] = [...GUIAS_BASE, ...GUIAS_EXTENDIDAS];
 
 export function getGuiaBySlug(slug: string): GuiaLaboral | undefined {
   return GUIAS_LABORALES.find((g) => g.slug === slug);

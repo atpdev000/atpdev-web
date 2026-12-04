@@ -22,13 +22,13 @@ export async function generateMetadata({
 
   let title = "Buscador de Convocatorias de Trabajo Perú 2026";
   if (q) {
-    title = `Convocatorias de "${q}" en Perú 2026 | chamba pro`;
+    title = `Convocatorias de "${q}" en Perú 2026 | Convocatorias Perú`;
   } else if (region && regimen) {
-    title = `Convocatorias ${regimen} en ${region} 2026 | chamba pro`;
+    title = `Convocatorias ${regimen} en ${region} 2026 | Convocatorias Perú`;
   } else if (region) {
-    title = `Convocatorias de Trabajo en ${region} 2026 | chamba pro`;
+    title = `Convocatorias de Trabajo en ${region} 2026 | Convocatorias Perú`;
   } else if (regimen) {
-    title = `Convocatorias ${regimen} Perú 2026 | chamba pro`;
+    title = `Convocatorias ${regimen} Perú 2026 | Convocatorias Perú`;
   }
 
   return {

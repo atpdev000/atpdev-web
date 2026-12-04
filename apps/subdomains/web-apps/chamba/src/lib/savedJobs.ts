@@ -190,7 +190,7 @@ export function buildGoogleCalendarReminderUrl(item: {
     `Entidad: ${item.entity_name}`,
     item.salary_text ? `Remuneración: ${item.salary_text}` : '',
     item.end_date ? `Fecha límite oficial: ${item.end_date}` : '',
-    `Ver bases y postular en Chamba Pro: https://chamba.atpdev.dev/empleos/${item.slug}`,
+    `Ver bases y postular en Convocatorias Perú: https://chamba.atpdev.dev/empleos/${item.slug}`,
   ]
     .filter(Boolean)
     .join('\n');

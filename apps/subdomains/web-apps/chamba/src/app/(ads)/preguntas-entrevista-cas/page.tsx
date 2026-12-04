@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/preguntas-entrevista-cas`,
   },
   openGraph: {
-    title: 'Banco de Preguntas & Examen de Entrevista CAS Perú 2026 | chamba pro',
+    title: 'Banco de Preguntas & Examen de Entrevista CAS Perú 2026 | Convocatorias Perú',
     description: 'Simulador gratuito de examen de conocimientos y entrevista de evaluación técnica CAS.',
     url: `${SITE_URL}/preguntas-entrevista-cas`,
     type: 'website',

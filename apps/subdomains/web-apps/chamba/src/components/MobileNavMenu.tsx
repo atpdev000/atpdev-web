@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import Link from 'next/link';
-import { Menu, X, Search, Award, Calculator, FileText, HelpCircle, ShieldCheck, PlusCircle, Briefcase, UserCheck, FileSpreadsheet, Scale, Lock, FileCheck2, Mail, Building2, BookOpen, Bookmark } from 'lucide-react';
+import { Menu, X, Search, Award, Calculator, FileText, HelpCircle, ShieldCheck, PlusCircle, Briefcase, UserCheck, FileSpreadsheet, Scale, Lock, FileCheck2, Mail, Building2, BookOpen, Bookmark, Globe } from 'lucide-react';
 import { ChambaThemeToggle } from './ChambaThemeToggle';
 import { getSavedJobs, SAVED_JOBS_EVENT } from '@/lib/savedJobs';
 
@@ -51,10 +51,10 @@ export function MobileNavMenu() {
           {/* Header */}
           <div className="flex items-center justify-between border-b border-slate-200 dark:border-white/10 drawer-divider pb-4">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-emerald-600 dark:bg-emerald-500/20 text-white dark:text-emerald-400 flex items-center justify-center font-bold font-display">
-                ch
+              <div className="w-8 h-8 rounded-lg bg-emerald-700 dark:bg-emerald-500/20 text-white dark:text-emerald-400 flex items-center justify-center font-bold font-display text-xs">
+                CP
               </div>
-              <span className="font-display font-black text-lg text-slate-900 dark:text-white drawer-title">chamba PRO</span>
+              <span className="font-display font-black text-base text-slate-900 dark:text-white drawer-title">convocatorias<span className="text-emerald-700 dark:text-emerald-400">pe</span></span>
             </div>
             <div className="flex items-center gap-2">
               <ChambaThemeToggle />
@@ -111,6 +111,20 @@ export function MobileNavMenu() {
               <div className="flex items-center gap-2">
                 <span className="font-bold">Evaluador Curricular</span>
                 <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-200/80 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-300 dark:border-emerald-700">Oficial</span>
+              </div>
+            </Link>
+
+            <Link
+              href="/trabajo-remoto"
+              onClick={() => setIsOpen(false)}
+              className="drawer-nav-item flex items-center gap-3 p-2.5 rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/40 hover:border-sky-400/50 text-sky-900 dark:text-sky-300 transition-colors"
+            >
+              <div className="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-700 dark:text-sky-400 border border-sky-500/25 flex items-center justify-center shrink-0">
+                <Globe size={18} />
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="font-bold">Trabajo Remoto USD</span>
+                <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-sky-100 dark:bg-sky-900/60 text-sky-800 dark:text-sky-300 font-bold">Global</span>
               </div>
             </Link>
 

@@ -21,19 +21,19 @@ export async function POST(req: Request) {
     const saved = await createLead({
       name: String(name).trim(),
       email: String(email).trim().toLowerCase(),
-      company: `Chamba Pro (${subjectLabel})`,
+      company: `Convocatorias Perú (${subjectLabel})`,
       phone: null,
       message: `[Asunto: ${subjectLabel}]\n\n${String(message).trim()}`,
     });
 
     return NextResponse.json({
       success: true,
-      message: "Tu consulta ha sido enviada al equipo de Chamba Pro.",
+      message: "Tu consulta ha sido enviada al equipo de Convocatorias Perú.",
       savedInDatabase: saved,
       timestamp: new Date().toISOString(),
     });
   } catch (err: any) {
-    console.error("Error en /api/contact Chamba Pro:", err);
+    console.error("Error en /api/contact Convocatorias Perú:", err);
     return NextResponse.json(
       { error: err?.message || "Error al procesar la solicitud." },
       { status: 500 }

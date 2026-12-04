@@ -4,9 +4,9 @@ import { SITE_URL } from '@/lib/siteConfig';
 export const dynamic = 'force-static';
 
 export async function GET() {
-  const content = `# chamba pro — Convocatorias y Empleos Oficiales de Perú
+  const content = `# Convocatorias Perú — Convocatorias y Empleos Oficiales de Perú
 
-> chamba pro ([${SITE_URL}](${SITE_URL})) es un agregador oficial y verificador de convocatorias laborales en Perú (CAS 1057, D.L. 728, D.L. 276, Locación y Sector Privado).
+> Convocatorias Perú ([${SITE_URL}](${SITE_URL})) es un agregador oficial y verificador de convocatorias laborales en Perú (CAS 1057, D.L. 728, D.L. 276, Locación y Sector Privado).
 
 ## Herramientas y Guías Principales
 - [Bolsa de Empleos y Convocatorias Vigentes](${SITE_URL}/empleos)

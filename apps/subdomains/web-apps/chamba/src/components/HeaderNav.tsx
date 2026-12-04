@@ -125,17 +125,17 @@ export function HeaderNav() {
           href="/"
           onClick={handleLogoClick}
           className="flex items-center gap-2.5 shrink-0 group"
-          title="Ir al inicio de Chamba Pro"
+          title="Ir al inicio de Convocatorias Perú"
         >
-          <div className="w-9 h-9 rounded-lg bg-emerald-700 dark:bg-emerald-600 text-white flex items-center justify-center transition-colors group-hover:bg-emerald-800 dark:group-hover:bg-emerald-500">
+          <div className="w-9 h-9 rounded-lg bg-emerald-700 dark:bg-emerald-700 text-white flex items-center justify-center transition-colors group-hover:bg-emerald-800 dark:group-hover:bg-emerald-600 border border-transparent dark:border-emerald-500/40">
             <Briefcase size={18} />
           </div>
           <div className="leading-tight">
-            <span className="font-display font-extrabold text-lg sm:text-xl tracking-tight text-slate-900 dark:text-white block">
-              chamba<span className="text-emerald-700 dark:text-emerald-400">pro</span>
+            <span className="font-display font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white block">
+              convocatorias<span className="text-emerald-700 dark:text-emerald-400">pe</span>
             </span>
             <span className="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">
-              Empleo y Convocatorias Perú
+              Convocatorias y Empleos del Perú
             </span>
           </div>
         </Link>
@@ -162,6 +162,17 @@ export function HeaderNav() {
             }`}
           >
             Evaluador CV
+          </Link>
+
+          <Link
+            href="/trabajo-remoto"
+            className={`px-3.5 py-2 rounded-lg transition-colors ${
+              pathname.startsWith('/trabajo-remoto')
+                ? 'bg-slate-100 dark:bg-white/10 text-slate-900 dark:text-white'
+                : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100/80 dark:hover:bg-white/5'
+            }`}
+          >
+            Remoto
           </Link>
 
           <Link

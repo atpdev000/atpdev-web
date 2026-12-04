@@ -5,7 +5,7 @@ import { MisPostulacionesClient } from '@/components/MisPostulacionesClient';
 import { SITE_URL } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
-  title: 'Mis Postulaciones y Checklist CAS — Chamba Pro',
+  title: 'Mis Postulaciones y Checklist CAS — Convocatorias Perú',
   description:
     'Organiza tus convocatorias guardadas del Estado Peruano, lleva tu checklist de documentos CAS, anota recordatorios en Google Calendar y evalúa tu CV.',
   alternates: {

@@ -11,10 +11,10 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/guias`,
   },
   openGraph: {
-    title: 'Guías Laborales y Convocatorias CAS 2026 | Chamba Pro',
+    title: 'Guías Laborales y Convocatorias CAS 2026 | Convocatorias Perú',
     description: 'Guías paso a paso para elaborar tu CV SERVIR, preparar entrevistas laborales y conocer tus derechos en el sector público.',
     url: `${SITE_URL}/guias`,
-    siteName: 'chamba pro',
+    siteName: 'Convocatorias Perú',
     type: 'website',
     images: [`${SITE_URL}/opengraph-image`],
   },
@@ -98,7 +98,7 @@ export default function GuiasIndexPage() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8 pt-8 border-t border-slate-200 dark:border-white/10 text-xs font-mono">
             <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/5 shadow-sm dark:shadow-none">
               <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Guías Especializadas</span>
-              <span className="text-lg font-bold text-slate-900 dark:text-white">6 Guías Exhaustivas</span>
+              <span className="text-lg font-bold text-slate-900 dark:text-white">{guias.length} Guías Exhaustivas</span>
             </div>
             <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/5 shadow-sm dark:shadow-none">
               <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Normatividad Aplicable</span>
@@ -179,7 +179,7 @@ export default function GuiasIndexPage() {
         <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800/40 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm relative overflow-hidden">
           <div className="max-w-2xl space-y-4 relative z-10">
             <span className="px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40 text-xs font-mono font-bold uppercase tracking-wider">
-              Compromiso Editorial Chamba Pro
+              Compromiso Editorial Convocatorias Perú
             </span>
             <h2 className="text-2xl sm:text-3xl font-bold font-display text-slate-900 dark:text-white">
               Información Verificada y Conforme a la Normatividad Peruana

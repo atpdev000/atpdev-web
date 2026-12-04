@@ -5,13 +5,13 @@ import { SITE_URL } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
   title: 'Política de Privacidad & Protección de Datos',
-  description: 'Política de privacidad de Chamba Pro conforme a la Ley 29733 de Protección de Datos Personales y políticas de cookies de terceros de Google AdSense.',
+  description: 'Política de privacidad de Convocatorias Perú conforme a la Ley 29733 de Protección de Datos Personales y políticas de cookies de terceros de Google AdSense.',
   alternates: {
     canonical: `${SITE_URL}/politica-de-privacidad`,
   },
   openGraph: {
-    title: 'Política de Privacidad & Protección de Datos — Chamba Pro',
-    description: 'Política de privacidad y cookies de Chamba Pro conforme a la Ley 29733.',
+    title: 'Política de Privacidad & Protección de Datos — Convocatorias Perú',
+    description: 'Política de privacidad y cookies de Convocatorias Perú conforme a la Ley 29733.',
     url: `${SITE_URL}/politica-de-privacidad`,
     type: 'website',
   },
@@ -51,7 +51,7 @@ export default function PoliticaPrivacidadPage() {
           className="inline-flex items-center gap-2 text-xs font-mono text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
         >
           <ArrowLeft size={14} />
-          <span>Volver al inicio de Chamba Pro</span>
+          <span>Volver al inicio de Convocatorias Perú</span>
         </Link>
 
         {/* Header Hero */}
@@ -64,7 +64,7 @@ export default function PoliticaPrivacidadPage() {
             Política de Privacidad & Tratamiento de Datos
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
-            Última actualización: Septiembre de 2026. Esta política describe cómo <strong>Chamba Pro</strong> (accesible desde <code>atpdev.dev</code> y <code>chamba.atpdev.dev</code>) gestiona la información, respeta la privacidad de los usuarios conforme a la legislación peruana y se adhiere a las directrices de publicación de <strong>Google AdSense</strong>.
+            Última actualización: Septiembre de 2026. Esta política describe cómo <strong>Convocatorias Perú</strong> (accesible desde <code>atpdev.dev</code> y <code>chamba.atpdev.dev</code>) gestiona la información, respeta la privacidad de los usuarios conforme a la legislación peruana y se adhiere a las directrices de publicación de <strong>Google AdSense</strong>.
           </p>
         </div>
 
@@ -78,10 +78,10 @@ export default function PoliticaPrivacidadPage() {
               <span>1. Marco Legal y Compromiso de Protección (Ley N° 29733 - Perú)</span>
             </h2>
             <p>
-              Chamba Pro opera bajo los principios de licitud, consentimiento, finalidad, proporcionalidad y seguridad establecidos en la <strong>Ley N° 29733 (Ley de Protección de Datos Personales de la República del Perú)</strong> y su Reglamento aprobado por D.S. 003-2013-JUS.
+              Convocatorias Perú opera bajo los principios de licitud, consentimiento, finalidad, proporcionalidad y seguridad establecidos en la <strong>Ley N° 29733 (Ley de Protección de Datos Personales de la República del Perú)</strong> y su Reglamento aprobado por D.S. 003-2013-JUS.
             </p>
             <p>
-              Chamba Pro <strong>NO solicita registros obligatorios, no vende bases de datos, no recopila contraseñas bancarias ni cobra a los postulantes</strong> por consultar convocatorias ni por postular a ofertas laborales del Estado (CAS 1057, D.L. 728, D.L. 276) o del sector privado.
+              Convocatorias Perú <strong>NO solicita registros obligatorios, no vende bases de datos, no recopila contraseñas bancarias ni cobra a los postulantes</strong> por consultar convocatorias ni por postular a ofertas laborales del Estado (CAS 1057, D.L. 728, D.L. 276) o del sector privado.
             </p>
           </section>
 
@@ -101,7 +101,7 @@ export default function PoliticaPrivacidadPage() {
                   <strong>Proveedores externos:</strong> Proveedores externos, incluido Google, utilizan cookies para publicar anuncios basados en las visitas anteriores del usuario a este sitio web o a otros sitios de Internet.
                 </li>
                 <li>
-                  <strong>Cookie de publicidad de Google (DART / DoubleClick):</strong> El uso de cookies publicitarias permite a Google y a sus socios mostrar anuncios a los usuarios en función de sus visitas a Chamba Pro y a otros sitios web de Internet.
+                  <strong>Cookie de publicidad de Google (DART / DoubleClick):</strong> El uso de cookies publicitarias permite a Google y a sus socios mostrar anuncios a los usuarios en función de sus visitas a Convocatorias Perú y a otros sitios web de Internet.
                 </li>
                 <li>
                   <strong>Inhabilitación de publicidad personalizada:</strong> Los usuarios pueden inhabilitar la publicidad personalizada consultando la sección de Preferencias de Anuncios de Google en{' '}
@@ -143,7 +143,7 @@ export default function PoliticaPrivacidadPage() {
               <span>3. Archivos de Registro (Log Files) y Métricas</span>
             </h2>
             <p>
-              Al igual que la mayoría de portales web de alto rendimiento, Chamba Pro genera archivos de registro de servidor con propósitos estrictos de seguridad, prevención de ataques de denegación de servicio (DDoS) y análisis estadístico. Estos registros pueden incluir direcciones IP anonimizadas, tipo de navegador, proveedor de servicios de Internet (ISP), fecha/hora de acceso y páginas visitadas. Ninguno de estos datos se vincula a identidades personales reconocibles.
+              Al igual que la mayoría de portales web de alto rendimiento, Convocatorias Perú genera archivos de registro de servidor con propósitos estrictos de seguridad, prevención de ataques de denegación de servicio (DDoS) y análisis estadístico. Estos registros pueden incluir direcciones IP anonimizadas, tipo de navegador, proveedor de servicios de Internet (ISP), fecha/hora de acceso y páginas visitadas. Ninguno de estos datos se vincula a identidades personales reconocibles.
             </p>
           </section>
 
@@ -165,7 +165,7 @@ export default function PoliticaPrivacidadPage() {
               <span>5. Enlaces a Fuentes Oficiales y Sitios Externos</span>
             </h2>
             <p>
-              Chamba Pro facilita enlaces directos hacia las fuentes institucionales oficiales de los convocantes (SERVIR, SUNAT, BCRP, ONPE, Poder Judicial, GOREs, etc.). Una vez que el usuario hace clic en <em>&quot;Ver Oferta Oficial&quot;</em> o <em>&quot;Descargar Bases PDF&quot;</em> y abandona nuestro dominio, rige la política de privacidad del respectivo portal gubernamental o privado.
+              Convocatorias Perú facilita enlaces directos hacia las fuentes institucionales oficiales de los convocantes (SERVIR, SUNAT, BCRP, ONPE, Poder Judicial, GOREs, etc.). Una vez que el usuario hace clic en <em>&quot;Ver Oferta Oficial&quot;</em> o <em>&quot;Descargar Bases PDF&quot;</em> y abandona nuestro dominio, rige la política de privacidad del respectivo portal gubernamental o privado.
             </p>
           </section>
 

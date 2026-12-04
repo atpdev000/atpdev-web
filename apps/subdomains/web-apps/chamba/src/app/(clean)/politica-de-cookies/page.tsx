@@ -4,15 +4,15 @@ import { ArrowLeft, Cookie, Settings, ShieldCheck } from 'lucide-react';
 import { SITE_URL } from '@/lib/siteConfig';
 
 export const metadata: Metadata = {
-  title: 'Política de Cookies — Chamba Pro',
+  title: 'Política de Cookies — Convocatorias Perú',
   description:
-    'Política oficial de cookies de Chamba Pro: cookies técnicas esenciales, Consent Mode v2, cookies publicitarias de Google AdSense y guía para gestionar preferencias.',
+    'Política oficial de cookies de Convocatorias Perú: cookies técnicas esenciales, Consent Mode v2, cookies publicitarias de Google AdSense y guía para gestionar preferencias.',
   alternates: {
     canonical: `${SITE_URL}/politica-de-cookies`,
   },
   openGraph: {
-    title: 'Política de Cookies — Chamba Pro',
-    description: 'Uso transparente de cookies técnicas y publicitarias en Chamba Pro.',
+    title: 'Política de Cookies — Convocatorias Perú',
+    description: 'Uso transparente de cookies técnicas y publicitarias en Convocatorias Perú.',
     url: `${SITE_URL}/politica-de-cookies`,
     type: 'website',
   },
@@ -27,7 +27,7 @@ export default function PoliticaCookiesPage() {
           className="inline-flex items-center gap-2 text-xs font-mono text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
         >
           <ArrowLeft size={14} />
-          <span>Volver al inicio de Chamba Pro</span>
+          <span>Volver al inicio de Convocatorias Perú</span>
         </Link>
 
         <header className="space-y-4 border-b border-slate-200 dark:border-slate-800 pb-8">
@@ -36,7 +36,7 @@ export default function PoliticaCookiesPage() {
             <span>Transparencia & Consent Mode v2</span>
           </div>
           <h1 className="text-3xl sm:text-4xl font-bold font-display text-slate-900 dark:text-white">
-            Política de Cookies de Chamba Pro
+            Política de Cookies de Convocatorias Perú
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
             Última actualización: 16 de noviembre de 2026 · Responsable: ATP DEV (Percy Acha Taipe) —{' '}
@@ -52,14 +52,14 @@ export default function PoliticaCookiesPage() {
               1. Qué son las cookies y para qué las utilizamos
             </h2>
             <p>
-              Las cookies y tecnologías de almacenamiento local son pequeños archivos guardados en tu navegador que permiten recordar tus preferencias de tema visual (claro u oscuro), filtros de búsqueda y la decisión registrada en nuestro banner de consentimiento. En Chamba Pro (<code>chamba.atpdev.dev</code>) minimizamos el almacenamiento de datos y no vendemos tu historial de búsqueda laboral a terceros.
+              Las cookies y tecnologías de almacenamiento local son pequeños archivos guardados en tu navegador que permiten recordar tus preferencias de tema visual (claro u oscuro), filtros de búsqueda y la decisión registrada en nuestro banner de consentimiento. En Convocatorias Perú (<code>chamba.atpdev.dev</code>) minimizamos el almacenamiento de datos y no vendemos tu historial de búsqueda laboral a terceros.
             </p>
           </section>
 
           <section className="p-6 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4">
             <h2 className="text-lg font-bold font-display text-slate-900 dark:text-white flex items-center gap-2">
               <ShieldCheck size={18} className="text-emerald-500" />
-              <span>2. Tipos de cookies presentes en Chamba Pro</span>
+              <span>2. Tipos de cookies presentes en Convocatorias Perú</span>
             </h2>
             <div className="space-y-3">
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1">

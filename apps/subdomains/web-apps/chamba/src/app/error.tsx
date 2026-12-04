@@ -12,7 +12,7 @@ export default function ErrorBoundary({
   reset: () => void;
 }) {
   useEffect(() => {
-    console.error('Unhandled runtime error in chamba pro:', error);
+    console.error('Unhandled runtime error in Convocatorias Perú:', error);
   }, [error]);
 
   return (

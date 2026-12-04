@@ -198,7 +198,7 @@ export async function generateMetadata({
       `convocatorias ${regionInfo.name.toLowerCase()} 2026`,
       `trabajo en el estado ${regionInfo.name.toLowerCase()}`,
       `convocatorias cas ${regionInfo.name.toLowerCase()}`,
-      "chamba pro",
+      "Convocatorias Perú",
     ],
     alternates: {
       canonical: canonicalUrl,
@@ -208,7 +208,7 @@ export async function generateMetadata({
       description,
       url: canonicalUrl,
       type: "website",
-      siteName: "chamba pro",
+      siteName: "Convocatorias Perú",
       locale: "es_PE",
       images: [
         {
@@ -322,7 +322,7 @@ export default async function RegionJobsPage({
         name: `¿Dónde encontrar convocatorias de trabajo vigentes en ${regionInfo.name}?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: `En Chamba Pro agrupamos diariamente las ofertas de empleo y convocatorias CAS en ${regionInfo.name} con bases oficiales de Gobiernos Regionales, municipalidades, DIRESA, UGELs y empresas privadas.`,
+          text: `En Convocatorias Perú agrupamos diariamente las ofertas de empleo y convocatorias CAS en ${regionInfo.name} con bases oficiales de Gobiernos Regionales, municipalidades, DIRESA, UGELs y empresas privadas.`,
         },
       },
       {
@@ -338,7 +338,7 @@ export default async function RegionJobsPage({
         name: `¿Cómo postular a empleos del Estado en ${regionInfo.name}?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: `Ingresa a la convocatoria de tu interés en Chamba Pro, descarga las bases en PDF con los requisitos y cronograma, y envía tu postulación a través de la mesa de partes digital o portal oficial de la entidad convocante.`,
+          text: `Ingresa a la convocatoria de tu interés en Convocatorias Perú, descarga las bases en PDF con los requisitos y cronograma, y envía tu postulación a través de la mesa de partes digital o portal oficial de la entidad convocante.`,
         },
       },
     ],

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Administración Interna — Chamba Pro',
+  title: 'Administración Interna — Convocatorias Perú',
   robots: {
     index: false,
     follow: false,

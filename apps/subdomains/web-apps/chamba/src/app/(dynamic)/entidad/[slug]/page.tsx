@@ -46,7 +46,7 @@ export async function generateMetadata({
 
   if (!organization) {
     return {
-      title: 'Entidad no encontrada | chamba pro',
+      title: 'Entidad no encontrada | Convocatorias Perú',
       robots: { index: false, follow: true },
     };
   }
@@ -70,10 +70,10 @@ export async function generateMetadata({
       follow: true,
     },
     openGraph: {
-      title: `${title} | chamba pro`,
+      title: `${title} | Convocatorias Perú`,
       description,
       url: canonicalUrl,
-      siteName: 'chamba pro',
+      siteName: 'Convocatorias Perú',
       locale: 'es_PE',
       type: 'website',
       images: [
@@ -87,7 +87,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} | chamba pro`,
+      title: `${title} | Convocatorias Perú`,
       description,
       images: [`${SITE_URL}/opengraph-image`],
     },

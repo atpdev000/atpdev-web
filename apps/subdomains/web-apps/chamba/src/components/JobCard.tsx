@@ -13,6 +13,7 @@ import {
   FileText,
   ShieldCheck,
   Star,
+  Calendar,
 } from "lucide-react";
 import { EntityLogo } from "@/components/EntityLogo";
 import { JobCountdownClock } from "@/components/JobCountdownClock";
@@ -101,6 +102,7 @@ export function JobCard({ job }: JobCardProps) {
                 >
                   {job.sector_type}
                 </span>
+                <JobCountdownClock endDate={job.end_date} status={job.status} size="chip" />
                 {isPaidFeatured && (
                   <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-500/20 text-amber-900 dark:text-amber-300 border border-amber-300 dark:border-amber-500/40">
                     <Star size={10} className="fill-current" />
@@ -172,9 +174,17 @@ export function JobCard({ job }: JobCardProps) {
         </div>
       </div>
 
-      {/* Footer: Countdown + Bases PDF + Clear CTA */}
+      {/* Footer: Closing Date + Bases PDF + Clear CTA */}
       <div className="pt-3.5 border-t border-slate-100 dark:border-white/8 flex items-center justify-between gap-2">
-        <JobCountdownClock endDate={job.end_date} status={job.status} size="sm" />
+        <span
+          className="inline-flex items-center gap-1.5 text-[11px] font-mono-num text-slate-600 dark:text-slate-400 truncate"
+          title={`Fecha oficial de cierre: ${job.end_date || "Según bases"}`}
+        >
+          <Calendar size={12} className="text-slate-400 shrink-0" />
+          <span className="truncate">
+            Cierre: <strong className="text-slate-800 dark:text-slate-200 font-semibold">{job.end_date || "Vigente"}</strong>
+          </span>
+        </span>
 
         <div className="flex items-center gap-1.5">
           <a

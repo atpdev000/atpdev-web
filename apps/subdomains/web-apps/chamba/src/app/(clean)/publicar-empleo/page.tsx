@@ -24,10 +24,10 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/publicar-empleo`,
   },
   openGraph: {
-    title: 'Publicar Convocatoria de Trabajo en Perú | chamba pro',
-    description: 'Difusión oficial para entidades públicas, municipalidades, ministerios y empresas en chamba pro.',
+    title: 'Publicar Convocatoria de Trabajo en Perú | Convocatorias Perú',
+    description: 'Difusión oficial para entidades públicas, municipalidades, ministerios y empresas en Convocatorias Perú.',
     url: `${SITE_URL}/publicar-empleo`,
-    siteName: 'chamba pro',
+    siteName: 'Convocatorias Perú',
     locale: 'es_PE',
     type: 'website',
   }
@@ -78,7 +78,7 @@ export default function PublicarEmpleoPage() {
             </div>
 
             <h1 className="text-3xl sm:text-4xl font-bold font-display tracking-tight text-slate-900 dark:text-white leading-tight">
-              Publica Convocatorias y Ofertas Laborales en <span className="text-emerald-600 dark:text-emerald-400">Chamba Pro</span>
+              Publica Convocatorias y Ofertas Laborales en <span className="text-emerald-600 dark:text-emerald-400">Convocatorias Perú</span>
             </h1>
 
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -174,7 +174,7 @@ export default function PublicarEmpleoPage() {
             <div className="bg-slate-50 dark:bg-slate-950/60 p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5">
               <h3 className="font-bold text-slate-900 dark:text-white">¿Cómo postulan los candidatos?</h3>
               <p className="text-slate-600 dark:text-slate-400">
-                Los postulantes son derivados mediante enlace oficial directo a la página web o mesa de partes virtual de su institución. Chamba Pro no cobra a los postulantes ni retiene expedientes.
+                Los postulantes son derivados mediante enlace oficial directo a la página web o mesa de partes virtual de su institución. Convocatorias Perú no cobra a los postulantes ni retiene expedientes.
               </p>
             </div>
 

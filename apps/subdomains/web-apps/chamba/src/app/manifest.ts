@@ -2,8 +2,8 @@ import type { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'chamba pro — Agregador de Convocatorias y Empleos Perú',
-    short_name: 'chamba PRO',
+    name: 'Convocatorias Perú — Buscador de Convocatorias y Empleos del Perú',
+    short_name: 'ConvocatoriasPE',
     description: 'Buscador profesional de convocatorias laborales CAS 1057, 728, 276 y Sector Privado en Perú con verificación oficial RUC.',
     start_url: '/',
     scope: '/',

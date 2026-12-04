@@ -11,18 +11,18 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/contacto`,
   },
   openGraph: {
-    title: 'Canal de Contacto & Soporte — Chamba Pro',
-    description: 'Comunícate con el equipo editorial de Chamba Pro. Atención de consultas sobre convocatorias y reporte de enlaces.',
+    title: 'Canal de Contacto & Soporte — Convocatorias Perú',
+    description: 'Comunícate con el equipo editorial de Convocatorias Perú. Atención de consultas sobre convocatorias y reporte de enlaces.',
     url: `${SITE_URL}/contacto`,
     type: 'website',
-    siteName: 'chamba pro',
+    siteName: 'Convocatorias Perú',
     locale: 'es_PE',
     images: [`${SITE_URL}/opengraph-image`],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Canal de Contacto & Soporte — Chamba Pro',
-    description: 'Atención a usuarios, reportes y alianzas institucionales en Chamba Pro.',
+    title: 'Canal de Contacto & Soporte — Convocatorias Perú',
+    description: 'Atención a usuarios, reportes y alianzas institucionales en Convocatorias Perú.',
     images: [`${SITE_URL}/opengraph-image`],
   },
 };
@@ -49,12 +49,12 @@ const breadcrumbJsonLd = {
 const contactPageJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ContactPage',
-  name: 'Contacto Chamba Pro',
+  name: 'Contacto Convocatorias Perú',
   url: `${SITE_URL}/contacto`,
-  description: 'Canal oficial de atención al usuario y soporte editorial de Chamba Pro.',
+  description: 'Canal oficial de atención al usuario y soporte editorial de Convocatorias Perú.',
   mainEntity: {
     '@type': 'Organization',
-    name: 'chamba pro',
+    name: 'Convocatorias Perú',
     url: SITE_URL,
     contactPoint: {
       '@type': 'ContactPoint',
@@ -86,7 +86,7 @@ export default function ContactoPage() {
           className="inline-flex items-center gap-2 text-xs font-mono text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
         >
           <ArrowLeft size={14} />
-          <span>Volver al inicio de Chamba Pro</span>
+          <span>Volver al inicio de Convocatorias Perú</span>
         </Link>
 
         {/* Header Hero */}
@@ -150,13 +150,13 @@ export default function ContactoPage() {
             <h2>Protocolo Editorial de Verificación de Convocatorias y Prevención de Fraude Laboral</h2>
           </div>
           <p>
-            En <strong>Chamba Pro</strong> revisamos diariamente las bases oficiales publicadas por ministerios, organismos técnicos especializados, gobiernos regionales, municipalidades y empresas públicas o privadas del Perú. Si detectas un enlace institucional caído, una modificación en el cronograma de evaluación curricular o cualquier intento de cobro indebido por parte de terceros ajenos a las entidades convocantes, repórtalo inmediatamente indicando el número de proceso CAS / 728 y la institución involucrada.
+            En <strong>Convocatorias Perú</strong> revisamos diariamente las bases oficiales publicadas por ministerios, organismos técnicos especializados, gobiernos regionales, municipalidades y empresas públicas o privadas del Perú. Si detectas un enlace institucional caído, una modificación en el cronograma de evaluación curricular o cualquier intento de cobro indebido por parte de terceros ajenos a las entidades convocantes, repórtalo inmediatamente indicando el número de proceso CAS / 728 y la institución involucrada.
           </p>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5">
               <h3 className="font-bold text-slate-900 dark:text-white">Atención a Postulantes y Profesionales</h3>
               <p>
-                Recuerda que Chamba Pro es un portal informativo y de herramientas laborales (<Link href="/calculadora-sueldo" className="text-emerald-600 dark:text-emerald-400 underline font-semibold">Calculadora de Sueldo Neto</Link>, <Link href="/crear-cv-cas" className="text-emerald-600 dark:text-emerald-400 underline font-semibold">Generador de CV CAS</Link> y <Link href="/plantillas-anexos" className="text-emerald-600 dark:text-emerald-400 underline font-semibold">Plantillas de Anexos</Link>). No recibimos expedientes de postulación por correo: toda postulación debe enviarse directamente en la mesa de partes virtual o plataforma oficial de la entidad empleadora.
+                Recuerda que Convocatorias Perú es un portal informativo y de herramientas laborales (<Link href="/calculadora-sueldo" className="text-emerald-600 dark:text-emerald-400 underline font-semibold">Calculadora de Sueldo Neto</Link>, <Link href="/crear-cv-cas" className="text-emerald-600 dark:text-emerald-400 underline font-semibold">Generador de CV CAS</Link> y <Link href="/plantillas-anexos" className="text-emerald-600 dark:text-emerald-400 underline font-semibold">Plantillas de Anexos</Link>). No recibimos expedientes de postulación por correo: toda postulación debe enviarse directamente en la mesa de partes virtual o plataforma oficial de la entidad empleadora.
               </p>
             </div>
             <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 space-y-1.5">

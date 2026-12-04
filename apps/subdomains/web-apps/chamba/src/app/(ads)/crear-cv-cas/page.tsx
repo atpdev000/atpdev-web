@@ -27,10 +27,10 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/crear-cv-cas`,
   },
   openGraph: {
-    title: 'Generador de CV SERVIR CAS y ATS 2026 | chamba pro',
+    title: 'Generador de CV SERVIR CAS y ATS 2026 | Convocatorias Perú',
     description: 'Crea y descarga gratis tu CV SERVIR CAS y ATS Harvard en PDF A4 editable. Plantillas oficiales para convocatorias de trabajo en el Estado Peruano.',
     url: `${SITE_URL}/crear-cv-cas`,
-    siteName: 'chamba pro',
+    siteName: 'Convocatorias Perú',
     locale: 'es_PE',
     type: 'website',
     images: [
@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Generador de CV SERVIR CAS y ATS 2026 | chamba pro',
+    title: 'Generador de CV SERVIR CAS y ATS 2026 | Convocatorias Perú',
     description: 'Crea tu CV para convocatorias del Estado (SERVIR CAS) o Sector Privado en PDF y Word editable 100% gratis.',
     images: [`${SITE_URL}/opengraph-image`],
   },
@@ -65,7 +65,7 @@ const jsonLd = {
   '@graph': [
     {
       '@type': 'WebApplication',
-      name: 'Generador de CV Profesional Perú — Chamba Pro',
+      name: 'Generador de CV Profesional Perú — Convocatorias Perú',
       url: `${SITE_URL}/crear-cv-cas`,
       applicationCategory: 'BusinessApplication',
       operatingSystem: 'All',
@@ -142,7 +142,7 @@ const jsonLd = {
         },
         {
           '@type': 'Question',
-          name: '¿El generador de CV de chamba pro es 100% gratuito y sin marca de agua?',
+          name: '¿El generador de CV de Convocatorias Perú es 100% gratuito y sin marca de agua?',
           acceptedAnswer: {
             '@type': 'Answer',
             text: 'Sí, es 100% gratuito, libre de marcas de agua, sin publicidad intrusiva en el documento final y no requiere registro ni suscripción. Puedes exportar en PDF A4 o descargar en Word (.DOC) cuantas veces desees.',
@@ -317,7 +317,7 @@ export default function CrearCvCasPage() {
                   ¿El generador tiene costo o coloca marcas de agua?
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                  No. Esta herramienta desarrollada por <strong>Chamba Pro</strong> es 100% gratuita. Tus documentos se generan completamente limpios, sin logotipos impuestos ni restricciones de descarga.
+                  No. Esta herramienta desarrollada por <strong>Convocatorias Perú</strong> es 100% gratuita. Tus documentos se generan completamente limpios, sin logotipos impuestos ni restricciones de descarga.
                 </p>
               </div>
 

@@ -16,10 +16,10 @@ export const metadata: Metadata = {
     canonical: `${SITE_URL}/organizaciones`,
   },
   openGraph: {
-    title: 'Directorio de Organizaciones y Entidades del Estado Perú | chamba pro',
+    title: 'Directorio de Organizaciones y Entidades del Estado Perú | Convocatorias Perú',
     description: 'Encuentra convocatorias vigentes en INEI, SUNAT, MINEDU, ESSALUD, Poder Judicial, ONPE y más de 120 entidades públicas verificadas.',
     url: `${SITE_URL}/organizaciones`,
-    siteName: 'chamba pro',
+    siteName: 'Convocatorias Perú',
     locale: 'es_PE',
     type: 'website',
   }
@@ -198,7 +198,7 @@ export default async function OrganizacionesPage() {
                 <span>3. Postulación 100% Gratuita</span>
               </h3>
               <p>
-                Todas las convocatorias del Estado peruano son completamente gratuitas. chamba pro jamás cobrará por acceder a las bases ni por postular a una plaza oficial del sector público.
+                Todas las convocatorias del Estado peruano son completamente gratuitas. Convocatorias Perú jamás cobrará por acceder a las bases ni por postular a una plaza oficial del sector público.
               </p>
             </div>
           </div>

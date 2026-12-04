@@ -60,7 +60,7 @@ export async function generateMetadata({
     ? `${rawTitle.slice(0, 53).trim()}...`
     : rawTitle;
 
-  const fallbackDesc = `Convocatoria de ${job.title} en ${job.entity_name}. Consulta bases oficiales, requisitos y remuneración en Chamba Pro.`;
+  const fallbackDesc = `Convocatoria de ${job.title} en ${job.entity_name}. Consulta bases oficiales, requisitos y remuneración en Convocatorias Perú.`;
   const rawDesc = job.description?.replace(/[\r\n\t]+/g, ' ').trim() || fallbackDesc;
   const description = rawDesc.length > 155
     ? `${rawDesc.slice(0, 152).trim()}...`
@@ -84,7 +84,7 @@ export async function generateMetadata({
       "convocatorias cas 2026",
       "trabajo peru",
       "bases oficiales",
-      "chamba pro",
+      "Convocatorias Perú",
     ],
     robots: !shouldIndexAndMonetize ? {
       index: false,
@@ -108,7 +108,7 @@ export async function generateMetadata({
       description,
       url: pageUrl,
       type: "article",
-      siteName: "chamba pro",
+      siteName: "Convocatorias Perú",
       locale: "es_PE",
       images: [
         {
@@ -239,7 +239,7 @@ export default async function JobDetailPage({
   const benefitsHtml = (job.benefits && job.benefits.length > 0)
     ? `<h3>Beneficios:</h3><ul>${job.benefits.map(b => `<li>${b.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</li>`).join('')}</ul>`
     : '';
-  const formattedHtmlDescription = `<p>${(job.description || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n+/g, '<br/>')}</p>${plazasHtml}${reqListHtml}${benefitsHtml}<p><strong>Régimen:</strong> ${job.sector_type} | <strong>Remuneración:</strong> ${job.salary_text} | <strong>Ubicación:</strong> ${job.region}, Perú</p><p>Consulte bases y cronograma oficial en Chamba Pro (chamba.atpdev.dev).</p>`;
+  const formattedHtmlDescription = `<p>${(job.description || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n+/g, '<br/>')}</p>${plazasHtml}${reqListHtml}${benefitsHtml}<p><strong>Régimen:</strong> ${job.sector_type} | <strong>Remuneración:</strong> ${job.salary_text} | <strong>Ubicación:</strong> ${job.region}, Perú</p><p>Consulte bases y cronograma oficial en Convocatorias Perú (chamba.atpdev.dev).</p>`;
 
   // Google for Jobs JSON-LD Schema
   const jsonLd = {
@@ -705,7 +705,7 @@ export default async function JobDetailPage({
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="font-medium text-slate-500 dark:text-slate-400 mr-1">Compartir:</span>
                 <a
-                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${job.title} - ${job.entity_name} en Chamba Pro: ${SITE_URL}/empleos/${job.slug}`)}`}
+                  href={`https://api.whatsapp.com/send?text=${encodeURIComponent(`${job.title} - ${job.entity_name} en Convocatorias Perú: ${SITE_URL}/empleos/${job.slug}`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 dark:bg-slate-800 dark:hover:bg-emerald-950/50 text-slate-700 hover:text-emerald-800 dark:text-slate-300 dark:hover:text-emerald-300 border border-slate-200 dark:border-slate-700 transition-colors font-medium"
@@ -721,7 +721,7 @@ export default async function JobDetailPage({
                   Facebook
                 </a>
                 <a
-                  href={`https://t.me/share/url?url=${encodeURIComponent(`${SITE_URL}/empleos/${job.slug}`)}&text=${encodeURIComponent(`${job.title} - ${job.entity_name} en Chamba Pro`)}`}
+                  href={`https://t.me/share/url?url=${encodeURIComponent(`${SITE_URL}/empleos/${job.slug}`)}&text=${encodeURIComponent(`${job.title} - ${job.entity_name} en Convocatorias Perú`)}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-colors font-medium"
@@ -872,7 +872,7 @@ export default async function JobDetailPage({
                 <strong className="text-emerald-700 dark:text-emerald-400">{job.sector_type}</strong> en <strong className="text-slate-900 dark:text-white">{job.region}</strong>, con{' '}
                 <strong>{job.vacancies_count} {job.vacancies_count === 1 ? 'plaza disponible' : 'plazas disponibles'}</strong> y remuneración referencial{' '}
                 <strong>{job.salary_text}</strong> (nivel requerido: <strong>{job.education_level}</strong>; recepción programada hasta el <span className="font-mono">{job.end_date}</span>).
-                {job.description && !job.description.includes('Consulta las bases y perfiles en PDF en Chamba Pro') ? ` ${job.description}` : ''}
+                {job.description && !job.description.includes('Consulta las bases y perfiles en PDF en Convocatorias Perú') ? ` ${job.description}` : ''}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
@@ -1101,7 +1101,7 @@ export default async function JobDetailPage({
               <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-400">
                 <ShieldCheck size={16} className="text-emerald-700 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
-                  Postulación 100% gratuita y directa en la web oficial de <strong className="text-slate-800 dark:text-slate-200">{job.entity_name}</strong>. Chamba Pro nunca solicita cobros ni intermediarios.
+                  Postulación 100% gratuita y directa en la web oficial de <strong className="text-slate-800 dark:text-slate-200">{job.entity_name}</strong>. Convocatorias Perú nunca solicita cobros ni intermediarios.
                 </p>
               </div>
             </div>

@@ -126,7 +126,7 @@ export async function generateMetadata({
       `chamba ${catInfo.name.toLowerCase()}`,
       "bases oficiales",
       "postulacion estado peruano",
-      "chamba pro"
+      "Convocatorias Perú"
     ],
     alternates: {
       canonical: canonicalUrl,
@@ -136,7 +136,7 @@ export async function generateMetadata({
       description,
       url: canonicalUrl,
       type: "website",
-      siteName: "chamba pro",
+      siteName: "Convocatorias Perú",
       locale: "es_PE",
       images: [
         {
@@ -249,7 +249,7 @@ export default async function ConvocatoriaCategoriaPage({
         name: `¿Cómo postular a las convocatorias de ${catInfo.name} en el Estado Peruano?`,
         acceptedAnswer: {
           "@type": "Answer",
-          text: `Para postular a una plaza bajo ${catInfo.name}, descarga las bases oficiales y cronograma en PDF desde Chamba Pro, prepara tu CV documentado y anexos de ley, e ingresa al portal institucional de postulación en la fecha señalada.`,
+          text: `Para postular a una plaza bajo ${catInfo.name}, descarga las bases oficiales y cronograma en PDF desde Convocatorias Perú, prepara tu CV documentado y anexos de ley, e ingresa al portal institucional de postulación en la fecha señalada.`,
         },
       },
       {

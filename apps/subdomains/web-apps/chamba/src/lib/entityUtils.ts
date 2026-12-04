@@ -1,5 +1,5 @@
 /**
- * Utilidades de limpieza de texto y validación de URLs institucionales para Chamba Pro.
+ * Utilidades de limpieza de texto y validación de URLs institucionales para Convocatorias Perú.
  * Diseñado para ser 100% seguro en el navegador (Client Components) sin dependencias de Node.js (fs, path).
  */
 

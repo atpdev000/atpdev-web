@@ -107,7 +107,7 @@ export default function WhatsAppSubscribeWidget({
     }
     const cleanNumber = trimmed.replace(/[^0-9]/g, '');
     const text = encodeURIComponent(
-      `Hola Chamba Pro, deseo recibir alertas de empleo para ${selectedCareer} en ${selectedRegion}.`
+      `Hola Convocatorias Perú, deseo recibir alertas de empleo para ${selectedCareer} en ${selectedRegion}.`
     );
     window.open(`https://wa.me/${cleanNumber}?text=${text}`, '_blank', 'noopener,noreferrer');
   };

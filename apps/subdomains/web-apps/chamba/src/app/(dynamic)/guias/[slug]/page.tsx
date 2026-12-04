@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!guia) {
     return {
-      title: 'Guía no encontrada | Chamba Pro',
+      title: 'Guía no encontrada | Convocatorias Perú',
       robots: { index: false, follow: false },
     };
   }
@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: guia.title,
       description: guia.description,
       url: pageUrl,
-      siteName: 'chamba pro',
+      siteName: 'Convocatorias Perú',
       type: 'article',
       publishedTime: guia.publishedAt,
       modifiedTime: guia.updatedAt,
@@ -104,7 +104,7 @@ export default async function GuiaDetailPage({ params }: PageProps) {
     },
     publisher: {
       '@type': 'Organization',
-      name: 'chamba pro',
+      name: 'Convocatorias Perú',
       url: SITE_URL,
       logo: {
         '@type': 'ImageObject',
@@ -360,7 +360,7 @@ export default async function GuiaDetailPage({ params }: PageProps) {
             <div className="flex items-center gap-2.5 mb-4">
               <Wrench className="text-emerald-600 dark:text-emerald-400" size={20} />
               <h2 className="text-lg sm:text-xl font-bold font-display text-slate-900 dark:text-white">
-                Herramientas Gratuitas de Chamba Pro Recomendadas
+                Herramientas Gratuitas de Convocatorias Perú Recomendadas
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-6">
