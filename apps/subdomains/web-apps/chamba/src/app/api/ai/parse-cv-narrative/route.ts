@@ -539,11 +539,11 @@ function parseNarrativeHeuristically(rawNarrative: string, templateId: CvTemplat
     }
   }
 
-  // 5. Skills Extraction
-  const skillsSet = new Set<string>();
+  // 5. Skills Extraction (deduplicando subcadenas redundantes ej. SIAF vs SIAF-RP o Excel vs Excel Avanzado)
+  const rawSkillsList: string[] = [];
   for (const sk of KNOWN_SKILLS) {
     if (sk.patterns.some((p) => p.test(text))) {
-      skillsSet.add(sk.label);
+      rawSkillsList.push(sk.label);
     }
   }
   const explicitSkillsMatch = text.match(/(?:manejo(?:\s+de)?|conocimientos?\s+(?:en|de)|habilidades?\s*[:=-])\s*([^.\n]{4,120})/i);
@@ -553,10 +553,23 @@ function parseNarrativeHeuristically(rawNarrative: string, templateId: CvTemplat
       .map((s) => cleanSnippet(s))
       .filter((s) => s.length >= 2 && s.length <= 32 && !/ingl[eé]s|quechua|portugu[eé]s|franc[eé]s/i.test(s));
     for (const ex of extras.slice(0, 6)) {
-      skillsSet.add(toTitleCase(ex));
+      rawSkillsList.push(toTitleCase(ex));
     }
   }
-  const skills = Array.from(skillsSet).slice(0, 12);
+  const normSkill = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+  const skills: string[] = [];
+  for (const candidate of rawSkillsList) {
+    const nc = normSkill(candidate);
+    if (!nc) continue;
+    // Si ya tenemos "Excel Avanzado", omitir "Microsoft Excel" genérico
+    if (nc === 'microsoft excel' && skills.some((s) => normSkill(s).includes('excel avanzado'))) continue;
+    const isDuplicate = skills.some((existing) => {
+      const ne = normSkill(existing);
+      return ne === nc || (nc.length <= 12 && ne.includes(nc)) || (ne.length <= 12 && nc.includes(ne));
+    });
+    if (!isDuplicate) skills.push(candidate);
+    if (skills.length >= 12) break;
+  }
 
   // 6. Languages Extraction
   const languages: LanguageItem[] = [];

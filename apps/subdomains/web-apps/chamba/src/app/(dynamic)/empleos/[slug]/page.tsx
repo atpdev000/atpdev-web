@@ -1,4 +1,11 @@
-import { getJobPostingBySlug, getJobPostings, isCompetitorUrl, sanitizeOfficialUrl } from "@atpdev/database";
+import {
+  getJobPostingBySlug,
+  getJobPostings,
+  isCompetitorUrl,
+  sanitizeOfficialUrl,
+  resolveCanonicalOrganizationKey,
+  resolveOrganizationSlug,
+} from "@atpdev/database";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { 
@@ -179,10 +186,20 @@ export default async function JobDetailPage({
     notFound();
   }
 
-  // Related jobs
+  // Related jobs (solo convocatorias vigentes no vencidas)
+  const todayIsoForRelated = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(new Date());
   const relatedJobs = allJobs
-    .filter(j => j.id !== job.id && (j.category === job.category || j.sector_type === job.sector_type))
+    .filter(
+      (j) =>
+        j.id !== job.id &&
+        j.status === "Vigente" &&
+        (!j.end_date || j.end_date >= todayIsoForRelated) &&
+        (j.category === job.category || j.sector_type === job.sector_type)
+    )
     .slice(0, 3);
+
+  const entityCanonicalKey = resolveCanonicalOrganizationKey(job.entity_name || "");
+  const entityOrgSlug = resolveOrganizationSlug(entityCanonicalKey);
 
   // Mapeo canónico según especificación estricta de Google Search Central
   let employmentType: "FULL_TIME" | "PART_TIME" | "CONTRACTOR" | "TEMPORARY" | "INTERN" | "OTHER" = "FULL_TIME";
@@ -222,7 +239,7 @@ export default async function JobDetailPage({
   const benefitsHtml = (job.benefits && job.benefits.length > 0)
     ? `<h3>Beneficios:</h3><ul>${job.benefits.map(b => `<li>${b.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</li>`).join('')}</ul>`
     : '';
-  const formattedHtmlDescription = `<p>${(job.description || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n+/g, '<br/>')}</p>${plazasHtml}${reqListHtml}${benefitsHtml}<p><strong>Régimen:</strong> ${job.sector_type} | <strong>Remuneración:</strong> ${job.salary_text} | <strong>Ubicación:</strong> ${job.region}, Perú</p><p>Consulte bases y cronograma oficial en Chamba Pro (atpdev.dev).</p>`;
+  const formattedHtmlDescription = `<p>${(job.description || '').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n+/g, '<br/>')}</p>${plazasHtml}${reqListHtml}${benefitsHtml}<p><strong>Régimen:</strong> ${job.sector_type} | <strong>Remuneración:</strong> ${job.salary_text} | <strong>Ubicación:</strong> ${job.region}, Perú</p><p>Consulte bases y cronograma oficial en Chamba Pro (chamba.atpdev.dev).</p>`;
 
   // Google for Jobs JSON-LD Schema
   const jsonLd = {
@@ -247,7 +264,7 @@ export default async function JobDetailPage({
         ? job.entity_logo.startsWith("/")
           ? `${SITE_URL}${job.entity_logo}`
           : job.entity_logo
-        : `${SITE_URL}/icon.svg`,
+        : `${SITE_URL}/opengraph-image`,
     },
     ...(isRemoteJob
       ? {
@@ -289,13 +306,19 @@ export default async function JobDetailPage({
     baseSalary: resolvedSalaryMin ? {
       "@type": "MonetaryAmount",
       currency: "PEN",
-      value: {
-        "@type": "QuantitativeValue",
-        value: resolvedSalaryMin,
-        minValue: resolvedSalaryMin,
-        maxValue: resolvedSalaryMax || resolvedSalaryMin,
-        unitText: "MONTH",
-      },
+      value:
+        resolvedSalaryMax && resolvedSalaryMax > resolvedSalaryMin
+          ? {
+              "@type": "QuantitativeValue",
+              minValue: resolvedSalaryMin,
+              maxValue: resolvedSalaryMax,
+              unitText: "MONTH",
+            }
+          : {
+              "@type": "QuantitativeValue",
+              value: resolvedSalaryMin,
+              unitText: "MONTH",
+            },
     } : undefined,
   };
 
@@ -514,7 +537,7 @@ export default async function JobDetailPage({
             <div className="flex flex-wrap items-center gap-2 shrink-0 w-full sm:w-auto">
               {job.entity_name && (
                 <Link
-                  href={`/empleos?q=${encodeURIComponent(job.entity_name)}`}
+                  href={`/entidad/${encodeURIComponent(entityOrgSlug)}`}
                   className="px-3.5 py-2 rounded-xl bg-white dark:bg-white/5 hover:bg-slate-100 dark:hover:bg-white/10 border border-slate-200 dark:border-white/15 text-slate-700 dark:text-slate-200 text-[11px] font-bold tracking-wider uppercase transition-colors"
                 >
                   Más de {job.entity_name}
@@ -537,8 +560,13 @@ export default async function JobDetailPage({
             <div className="flex items-center gap-3">
               <EntityLogo entityName={job.entity_name} logoUrl={job.entity_logo} size="lg" />
               <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{job.entity_name}</span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <Link
+                    href={`/entidad/${encodeURIComponent(entityOrgSlug)}`}
+                    className="text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline transition-colors"
+                  >
+                    {job.entity_name}
+                  </Link>
                   {job.entity_verified && (
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold">
                       <ShieldCheck size={12} />

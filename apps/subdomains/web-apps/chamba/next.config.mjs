@@ -6,6 +6,8 @@ const __dirname = path.dirname(__filename);
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Limita el búfer ISR en RAM a 16 MB (el caché en disco .next/cache sigue sirviendo en <5ms)
+  cacheMaxMemorySize: 16 * 1024 * 1024,
   experimental: {
     cpus: 4,
   },
@@ -44,7 +46,8 @@ const nextConfig = {
             value: "frame-ancestors 'self' http://localhost:3001 https://admin.atpdev.dev https://admin.atpdev.pe http://localhost:3003;",
           },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-          { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          // microphone=(self) habilita el dictado por voz nativo en /crear-cv-cas
+          { key: 'Permissions-Policy', value: 'camera=(), microphone=(self), geolocation=()' },
           { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains' },
           { key: 'X-DNS-Prefetch-Control', value: 'on' },
         ],
@@ -54,7 +57,10 @@ const nextConfig = {
   async redirects() {
     return [
       { source: '/privacy', destination: '/politica-de-privacidad', permanent: true },
+      { source: '/privacidad', destination: '/politica-de-privacidad', permanent: true },
       { source: '/privacy-policy', destination: '/politica-de-privacidad', permanent: true },
+      { source: '/guardadas', destination: '/mis-postulaciones', permanent: true },
+      { source: '/entidades/:slug', destination: '/entidad/:slug', permanent: true },
       { source: '/politica-privacidad', destination: '/politica-de-privacidad', permanent: true },
       { source: '/terms', destination: '/terminos-y-condiciones', permanent: true },
       { source: '/terms-of-service', destination: '/terminos-y-condiciones', permanent: true },

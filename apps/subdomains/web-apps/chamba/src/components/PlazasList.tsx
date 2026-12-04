@@ -26,6 +26,7 @@ export function PlazasList({
   anexosUrl,
 }: PlazasListProps) {
   const [filter, setFilter] = useState('');
+  const [visibleCount, setVisibleCount] = useState(12);
   const cleanEntity = cleanEntityDisplayName(entityName) || decodeHtmlEntities(entityName) || entityName;
   const internalServirWordUrl = slug ? `/api/bases-doc/${encodeURIComponent(slug)}?format=docx` : undefined;
 
@@ -70,6 +71,9 @@ export function PlazasList({
   const realAnexosUrl = (anexosUrl && anexosUrl.startsWith('http') && !isCompetitorUrl(anexosUrl))
     ? anexosUrl
     : undefined;
+
+  const displayedPlazas = filter.trim() ? filteredPlazas : filteredPlazas.slice(0, visibleCount);
+  const remainingCount = filteredPlazas.length - displayedPlazas.length;
 
   return (
     <div id="plazas-convocadas" className="p-5 sm:p-7 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-5 shadow-xs scroll-mt-24">
@@ -120,7 +124,7 @@ export function PlazasList({
             No se encontraron plazas con el filtro especificado.
           </div>
         ) : (
-          filteredPlazas.map((plaza, idx) => {
+          displayedPlazas.map((plaza, idx) => {
             const candidateBases = (plaza.bases_url && plaza.bases_url.startsWith('http') && !isCompetitorUrl(plaza.bases_url)) 
               ? plaza.bases_url 
               : undefined;
@@ -145,7 +149,10 @@ export function PlazasList({
                   : rawUrl)
               : undefined;
 
-            return (
+            const displayedPlazas = filter.trim() ? filteredPlazas : filteredPlazas.slice(0, visibleCount);
+  const remainingCount = filteredPlazas.length - displayedPlazas.length;
+
+  return (
               <div
                 key={idx}
                 className="p-4 sm:p-5 rounded-xl bg-slate-50/70 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 hover:border-emerald-500/40 transition-colors space-y-3.5 shadow-2xs"
@@ -264,7 +271,10 @@ export function PlazasList({
 
                       if (!targetPortalUrl) return null;
 
-                      return (
+                      const displayedPlazas = filter.trim() ? filteredPlazas : filteredPlazas.slice(0, visibleCount);
+  const remainingCount = filteredPlazas.length - displayedPlazas.length;
+
+  return (
                         <a
                           href={targetPortalUrl}
                           target="_blank"
@@ -281,6 +291,18 @@ export function PlazasList({
               </div>
             );
           })
+        )}
+
+        {remainingCount > 0 && (
+          <div className="pt-2 text-center">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((prev) => prev + 24)}
+              className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-emerald-700 hover:text-white dark:bg-slate-800 dark:hover:bg-emerald-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition-colors cursor-pointer"
+            >
+              Mostrar más plazas ({remainingCount} restantes de {filteredPlazas.length})
+            </button>
+          </div>
         )}
       </div>
     </div>
