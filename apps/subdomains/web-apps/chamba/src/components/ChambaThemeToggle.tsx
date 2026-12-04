@@ -57,7 +57,7 @@ export function ChambaThemeToggle({ className = "" }: { className?: string }) {
       <button
         type="button"
         aria-label="Cambiando tema"
-        className={`w-9 h-9 rounded-xl border border-white/10 bg-white/5 flex items-center justify-center text-slate-400 opacity-60 ${className}`}
+        className={`w-9 h-9 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-100 dark:bg-white/5 flex items-center justify-center text-slate-500 dark:text-slate-400 opacity-60 ${className}`}
       >
         <Moon size={15} />
       </button>

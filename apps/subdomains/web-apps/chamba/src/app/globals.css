@@ -466,13 +466,17 @@ html.light nav a:hover {
   border-color: rgba(0, 0, 0, 0.1) !important;
 }
 
-/* Announcement bar in light mode */
+/* Announcement bar (crisp dark navy strip with high-contrast white text in both modes) */
 html.light .announcement-bar {
-  background-color: color-mix(in srgb, var(--accent-emerald, #10b981) 8%, #f8fafc) !important;
-  border-bottom-color: color-mix(in srgb, var(--accent-emerald, #10b981) 20%, transparent) !important;
+  background-color: #0f172a !important;
+  border-bottom-color: #1e293b !important;
+  color: #f8fafc !important;
 }
 html.light .announcement-bar .text-slate-200 {
-  color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+html.light .announcement-bar .text-emerald-400 {
+  color: #34d399 !important;
 }
 
 /* Mobile Navigation Drawer in Light Mode */
@@ -548,13 +552,13 @@ html.light .mobile-hamburger-btn:hover {
   color: #047857 !important;
 }
 
-/* Cards, Modals and Background Panels in Light Mode */
+/* Legacy dark-only panels in Light Mode (EXACT selectors only — never match dark:* Tailwind utilities!) */
 html.light .glass-card,
-html.light .bg-slate-950,
+html.light .bg-slate-950:not(.text-white),
 html.light .bg-slate-950\/60,
 html.light .bg-slate-950\/70,
 html.light .bg-slate-950\/80,
-html.light .bg-slate-900,
+html.light .bg-slate-900:not(.text-white):not(.announcement-bar),
 html.light .bg-slate-900\/40,
 html.light .bg-slate-900\/50,
 html.light .bg-slate-900\/60,
@@ -562,232 +566,150 @@ html.light .bg-slate-900\/70,
 html.light .bg-slate-900\/80,
 html.light .bg-slate-900\/90,
 html.light .bg-\[\#070a12\],
-html.light .bg-\[\#070a12\]\/85,
-html.light article,
-html.light article[class*="bg-slate-900"],
-html.light article[class*="bg-slate-950"],
-html.light div[class*="bg-slate-900"],
-html.light div[class*="bg-slate-950"] {
+html.light .bg-\[\#070a12\]\/85 {
   background-color: #ffffff !important;
   background-image: none !important;
   border-color: #e2e8f0 !important;
   box-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.05) !important;
 }
 
-html.light article h3,
-html.light article h3 a,
-html.light article .text-white {
-  color: #0f172a !important;
-}
-html.light article h3:hover,
-html.light article h3 a:hover {
-  color: var(--accent-emerald, #059669) !important;
-}
-html.light article p,
-html.light article .text-slate-300 {
-  color: #475569 !important;
-}
-html.light article .text-slate-400 {
-  color: #64748b !important;
-}
-html.light article .text-emerald-400 {
-  color: #059669 !important;
-}
-html.light article .bg-emerald-500\/10,
-html.light article [class*="bg-emerald-500\/10"] {
-  background-color: #ecfdf5 !important;
-  border-color: #a7f3d0 !important;
-  color: #047857 !important;
+/* Subtle nested areas in Light Mode */
+html.light .bg-slate-950\/60,
+html.light .bg-slate-950\/70,
+html.light .bg-slate-950\/80 {
+  background-color: #f8fafc !important;
+  border-color: #e2e8f0 !important;
+  box-shadow: none !important;
 }
 
-/* Secondary Panels & Slate-800 Buttons in Light Mode */
-html.light .bg-slate-800,
+/* Legacy Slate-800 secondary controls in Light Mode (EXACT selectors, excluding dark feature cards) */
+html.light .bg-slate-800:not(.text-white),
 html.light .bg-slate-800\/60,
 html.light .bg-slate-800\/70,
 html.light .bg-slate-800\/80,
-html.light .bg-slate-800\/90,
-html.light [class*="bg-slate-800"] {
+html.light .bg-slate-800\/90 {
   background-color: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
   color: #1e293b !important;
 }
-html.light .bg-slate-800:hover,
+html.light .bg-slate-800:not(.text-white):hover,
 html.light .bg-slate-800\/60:hover,
-html.light .bg-slate-800\/80:hover,
-html.light [class*="bg-slate-800"]:hover {
+html.light .bg-slate-800\/80:hover {
   background-color: #e2e8f0 !important;
   color: #0f172a !important;
 }
-html.light .bg-slate-800 span,
-html.light .bg-slate-800\/60 span,
-html.light [class*="bg-slate-800"] span {
-  color: #1e293b !important;
-}
 
-/* Salary Pill Badge (Super Clean & High Contrast in Both Modes) */
+/* Salary Pill Badge (High Contrast >= 7:1 in Both Modes) */
 .salary-pill {
   background-color: color-mix(in srgb, var(--accent-emerald, #10b981) 16%, rgba(15, 23, 42, 0.7));
   border: 1px solid color-mix(in srgb, var(--accent-emerald, #10b981) 45%, transparent);
-  color: var(--accent-emerald, #34d399);
-  font-weight: 800;
-  box-shadow: 0 0 12px color-mix(in srgb, var(--accent-emerald, #10b981) 18%, transparent);
+  color: #34d399;
+  font-weight: 700;
 }
 html.light .salary-pill {
-  background-color: color-mix(in srgb, var(--accent-emerald, #10b981) 12%, #ffffff) !important;
-  border: 1px solid color-mix(in srgb, var(--accent-emerald, #10b981) 40%, #cbd5e1) !important;
-  color: color-mix(in srgb, var(--accent-emerald, #10b981) 80%, #052e16) !important;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04) !important;
+  background-color: #ecfdf5 !important;
+  border: 1px solid #a7f3d0 !important;
+  color: #065f46 !important;
+  box-shadow: none !important;
 }
 
-/* High-Contrast Regimen and Status Badges in Light Mode */
+/* WCAG AA/AAA High-Contrast Semantic Colors in Light Mode (all >= 5.0:1 on #ffffff) */
+html.light .text-amber-200,
 html.light .text-amber-300,
-html.light [class*="text-amber-300"],
 html.light .text-amber-400 {
   color: #b45309 !important;
 }
 html.light .bg-amber-500\/10,
 html.light .bg-amber-500\/15,
-html.light .bg-amber-500\/20,
-html.light [class*="bg-amber-500"] {
+html.light .bg-amber-500\/20 {
   background-color: #fffbeb !important;
   border-color: #fde68a !important;
 }
 
-html.light .text-emerald-300 {
+html.light .text-emerald-200,
+html.light .text-emerald-300,
+html.light .text-emerald-400,
+html.light .text-emerald-500 {
   color: #047857 !important;
 }
 html.light .bg-emerald-950\/30,
 html.light .bg-emerald-950\/40,
-html.light .bg-emerald-950\/50,
-html.light [class*="bg-emerald-950"] {
-  background-color: color-mix(in srgb, var(--accent-emerald, #10b981) 12%, #ffffff) !important;
-  border-color: color-mix(in srgb, var(--accent-emerald, #10b981) 35%, #cbd5e1) !important;
+html.light .bg-emerald-950\/50 {
+  background-color: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
 }
 
 html.light .text-cyan-300,
-html.light [class*="text-cyan-300"] {
+html.light .text-cyan-400 {
   color: #0e7490 !important;
 }
 html.light .bg-cyan-500\/10,
-html.light .bg-cyan-500\/15,
-html.light [class*="bg-cyan-500"] {
+html.light .bg-cyan-500\/15 {
   background-color: #ecfeff !important;
   border-color: #a5f3fc !important;
 }
 
+html.light .text-sky-300,
+html.light .text-sky-400 {
+  color: #0369a1 !important;
+}
+
 html.light .text-purple-300,
-html.light [class*="text-purple-300"] {
+html.light .text-purple-400 {
   color: #7e22ce !important;
 }
 html.light .bg-purple-500\/10,
-html.light .bg-purple-500\/15,
-html.light [class*="bg-purple-500"] {
+html.light .bg-purple-500\/15 {
   background-color: #faf5ff !important;
   border-color: #e9d5ff !important;
 }
 
 html.light .text-blue-300,
-html.light [class*="text-blue-300"] {
+html.light .text-blue-400 {
   color: #1d4ed8 !important;
 }
 html.light .bg-blue-500\/10,
-html.light .bg-blue-500\/15,
-html.light [class*="bg-blue-500"] {
+html.light .bg-blue-500\/15 {
   background-color: #eff6ff !important;
   border-color: #bfdbfe !important;
 }
 
+html.light .text-rose-200,
 html.light .text-rose-300,
-html.light [class*="text-rose-300"] {
+html.light .text-rose-400 {
   color: #be123c !important;
 }
 html.light .bg-rose-500\/10,
 html.light .bg-rose-500\/15,
-html.light .bg-rose-500\/20,
-html.light [class*="bg-rose-500"] {
+html.light .bg-rose-500\/20 {
   background-color: #fff1f2 !important;
   border-color: #fecdd3 !important;
 }
 
-/* Metadata pills inside JobCard in Light Mode */
-html.light .glass-card .bg-slate-900\/90,
-html.light .glass-card .bg-slate-900,
-html.light .glass-card [class*="bg-slate-900"] {
-  background-color: #f8fafc !important;
-  border-color: #e2e8f0 !important;
-  color: #334155 !important;
-}
-html.light .glass-card .bg-slate-900\/90 svg,
-html.light .glass-card .bg-slate-900 svg {
-  color: #64748b !important;
-}
-
 /* Region Cards Count Pill in Light Mode */
 html.light .regiones-count-pill {
-  background-color: rgba(255, 255, 255, 0.94) !important;
+  background-color: rgba(255, 255, 255, 0.96) !important;
   color: #0f172a !important;
-  border-color: rgba(0, 0, 0, 0.12) !important;
+  border-color: rgba(15, 23, 42, 0.14) !important;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08) !important;
 }
 
-/* Neutralize dark card gradients & callouts in Light Mode */
-html.light header.rounded-2xl,
-html.light header.rounded-3xl,
-html.light section.rounded-2xl,
-html.light section.rounded-3xl,
-html.light div.rounded-2xl.bg-gradient-to-r,
-html.light div.rounded-3xl.bg-gradient-to-r,
-html.light header.bg-gradient-to-b,
-html.light section.bg-gradient-to-r,
+/* Neutralize legacy dark-gradient callouts in Light Mode (skip explicit dark cards with .text-white) */
 html.light .bg-gradient-to-b.from-slate-950,
-html.light div[class*="from-slate-950"][class*="via-[#070d18]"],
-html.light div[class*="from-emerald-950"],
-html.light section[class*="from-emerald-950"],
-html.light div[class*="from-amber-950"],
-html.light section[class*="from-amber-950"],
-html.light div[class*="from-cyan-950"],
-html.light section[class*="from-cyan-950"] {
-  background-image: linear-gradient(135deg, color-mix(in srgb, var(--accent-emerald, #10b981) 6%, #ffffff) 0%, #ffffff 100%) !important;
+html.light .from-emerald-950,
+html.light .from-amber-950,
+html.light .from-cyan-950 {
+  background-image: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%) !important;
   background-color: #ffffff !important;
-  border-color: color-mix(in srgb, var(--accent-emerald, #10b981) 25%, #cbd5e1) !important;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
+  border-color: #cbd5e1 !important;
 }
 
-html.light div[class*="from-emerald-950"] .text-white,
-html.light div[class*="from-emerald-950"] h2,
-html.light div[class*="from-emerald-950"] h3,
-html.light section[class*="from-emerald-950"] h2,
-html.light section[class*="from-emerald-950"] h3 {
-  color: #0f172a !important;
-}
-
-html.light div[class*="from-emerald-950"] p,
-html.light section[class*="from-emerald-950"] p {
-  color: #475569 !important;
-}
-
-html.light header.rounded-2xl,
-html.light header.rounded-3xl,
-html.light section.rounded-2xl,
-html.light section.rounded-3xl {
-  background-color: #ffffff !important;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.06) !important;
-}
-
-/* Subtle nested card areas in Light Mode */
-html.light .bg-slate-950\/60,
-html.light .bg-slate-950\/70 {
-  background-color: #f8fafc !important;
-  border-color: #e2e8f0 !important;
-}
-
-/* Translucent border overrides for Light Mode */
+/* Translucent border overrides for Light Mode (EXACT selectors only) */
 html.light .border-white\/5,
 html.light .border-white\/10,
 html.light .border-white\/15,
 html.light .border-white\/20,
-html.light .border-white\/25,
-html.light .border-t.border-white\/10 {
+html.light .border-white\/25 {
   border-color: #e2e8f0 !important;
 }
 
@@ -797,94 +719,174 @@ html.light form.glass-card {
   border-color: #e2e8f0 !important;
   box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.08) !important;
 }
-html.light form.glass-card div.bg-slate-900\/90 {
-  background-color: #f8fafc !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
-}
 html.light form.glass-card input,
 html.light form.glass-card select {
   background-color: transparent !important;
   color: #0f172a !important;
 }
 html.light form.glass-card input::placeholder {
-  color: #94a3b8 !important;
+  color: #64748b !important;
 }
 
-/* Trending tags & Buttons on Hero in Light Mode */
-html.light button.bg-slate-900\/80,
-html.light button[class*="bg-slate-900"] {
-  background-color: #ffffff !important;
-  border-color: #cbd5e1 !important;
-  color: #1e293b !important;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
-}
-html.light button.bg-slate-900\/80:hover,
-html.light button[class*="bg-slate-900"]:hover {
-  background-color: color-mix(in srgb, var(--accent-emerald, #10b981) 10%, #ffffff) !important;
-  border-color: var(--accent-emerald, #10b981) !important;
-  color: #0f172a !important;
-}
-
-/* Title Solid High Contrast in Light Mode */
-html.light .title-neon-glow {
-  color: var(--accent-emerald, #047857) !important;
-  font-weight: 800;
-}
-
-html.light .glass-card-hover:hover {
-  background: #ffffff !important;
-  border-color: var(--accent-emerald, #10b981) !important;
-  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.1) !important;
-}
-
-/* Entity quick-select chips */
+/* Legacy hero/chip slate-900 buttons without .text-white */
 html.light .entity-quick-btn,
-html.light button.bg-slate-900 {
+html.light button.bg-slate-900\/80,
+html.light button.bg-slate-900:not(.text-white) {
   background-color: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
   color: #1e293b !important;
 }
 html.light .entity-quick-btn:hover,
-html.light button.bg-slate-900:hover {
-  background-color: color-mix(in srgb, var(--accent-emerald, #10b981) 12%, #ffffff) !important;
-  border-color: var(--accent-emerald, #10b981) !important;
+html.light button.bg-slate-900\/80:hover,
+html.light button.bg-slate-900:not(.text-white):hover {
+  background-color: #ecfdf5 !important;
+  border-color: #059669 !important;
   color: #0f172a !important;
 }
 
-/* Headings and Texts in Light Mode */
+/* Title Solid High Contrast in Light Mode */
+html.light .title-neon-glow {
+  color: #047857 !important;
+  font-weight: 800;
+}
+
+html.light .glass-card-hover:hover {
+  background: #ffffff !important;
+  border-color: #059669 !important;
+  box-shadow: 0 12px 30px -8px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Legacy light-text-on-dark classes mapped to crisp high-contrast ink in Light Mode (EXACT selectors only!) */
 html.light .text-white {
   color: #0f172a !important;
 }
-html.light .text-slate-100,
-html.light [class*="text-slate-100"] {
+html.light .text-slate-100 {
   color: #1e293b !important;
 }
 html.light .text-slate-200,
-html.light [class*="text-slate-200"],
-html.light .text-slate-300,
-html.light [class*="text-slate-300"] {
+html.light .text-slate-300 {
   color: #334155 !important;
 }
 html.light .text-slate-400,
-html.light [class*="text-slate-400"],
-html.light .text-gray-400,
-html.light [class*="text-gray-400"],
-html.light .text-slate-500,
-html.light [class*="text-slate-500"] {
+html.light .text-gray-400 {
   color: #475569 !important;
 }
 
+/* Form Inputs, Selects and Textareas */
+html.light input,
+html.light select,
+html.light textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+html.light input:focus,
+html.light select:focus,
+html.light textarea:focus {
+  border-color: #059669 !important;
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.16) !important;
+}
+html.light input::placeholder,
+html.light textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* Footer in Light Mode */
+html.light footer {
+  background-color: #f1f5f9 !important;
+  border-top-color: #e2e8f0 !important;
+  color: #475569 !important;
+}
+html.light footer a:not(.text-emerald-700) {
+  color: #334155;
+}
+html.light footer a:hover {
+  color: #047857 !important;
+}
+
 /* ============================================================
-   GUARANTEED PURE WHITE HIGH-CONTRAST TEXT ON ALL SOLID BUTTONS & DARK SURFACES
-   (Overrides legacy html.light .text-white so buttons & dark cards keep crisp white text)
+   GUARANTEED HIGH-CONTRAST SURFACES IN LIGHT MODE
+   (Placed AFTER general html.light rules so dark feature cards,
+    toasts, announcement bar, and solid buttons NEVER lose contrast)
    ============================================================ */
+html.light div.bg-slate-900.text-white,
+html.light section.bg-slate-900.text-white,
+html.light a.bg-slate-900,
+html.light button.bg-slate-900.text-white {
+  background-color: #0f172a !important;
+  border-color: #1e293b !important;
+  color: #ffffff !important;
+}
+html.light a.bg-slate-900:hover,
+html.light button.bg-slate-900.text-white:hover {
+  background-color: #1e293b !important;
+}
+html.light div.bg-slate-900.text-white h2,
+html.light div.bg-slate-900.text-white h3,
+html.light div.bg-slate-900.text-white h4,
+html.light div.bg-slate-900.text-white .text-white,
+html.light section.bg-slate-900.text-white h2,
+html.light section.bg-slate-900.text-white h3,
+html.light section.bg-slate-900.text-white .text-white {
+  color: #ffffff !important;
+}
+html.light div.bg-slate-900.text-white .text-slate-300,
+html.light div.bg-slate-900.text-white .text-slate-200,
+html.light section.bg-slate-900.text-white .text-slate-300,
+html.light section.bg-slate-900.text-white .text-slate-200 {
+  color: #cbd5e1 !important;
+}
+html.light div.bg-slate-900.text-white .text-emerald-300,
+html.light div.bg-slate-900.text-white .text-emerald-400,
+html.light section.bg-slate-900.text-white .text-emerald-300,
+html.light section.bg-slate-900.text-white .text-emerald-400 {
+  color: #34d399 !important;
+}
+html.light div.bg-slate-900.text-white .text-amber-300,
+html.light div.bg-slate-900.text-white .text-amber-400,
+html.light section.bg-slate-900.text-white .text-amber-300,
+html.light section.bg-slate-900.text-white .text-amber-400 {
+  color: #fbbf24 !important;
+}
+html.light div.bg-slate-900.text-white .text-sky-300,
+html.light div.bg-slate-900.text-white .text-sky-400,
+html.light section.bg-slate-900.text-white .text-sky-300,
+html.light section.bg-slate-900.text-white .text-sky-400 {
+  color: #38bdf8 !important;
+}
+html.light div.bg-slate-900.text-white .bg-white\/5,
+html.light div.bg-slate-900.text-white .bg-white\/10,
+html.light section.bg-slate-900.text-white .bg-white\/10 {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  color: #f8fafc !important;
+}
+html.light div.bg-slate-900.text-white .bg-slate-800,
+html.light section.bg-slate-900.text-white .bg-slate-800 {
+  background-color: #1e293b !important;
+  border-color: #334155 !important;
+  color: #f1f5f9 !important;
+}
+html.light div.bg-slate-900.text-white .bg-slate-800:hover,
+html.light section.bg-slate-900.text-white .bg-slate-800:hover {
+  background-color: #334155 !important;
+  color: #ffffff !important;
+}
+html.light div.bg-slate-900.text-white .bg-emerald-950 {
+  background-color: #064e3b !important;
+  border-color: #047857 !important;
+  color: #6ee7b7 !important;
+}
+html.light div.bg-slate-900.text-white .border-white\/10,
+html.light section.bg-slate-900.text-white .border-white\/10 {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Solid Colored Buttons & Badges -> Pure White Text (#ffffff) */
 html.light .btn-brand-gradient,
 html.light .btn-brand-gradient *,
 html.light .btn-brand-accent,
 html.light .btn-brand-accent *,
-html.light .bg-emerald-500,
-html.light .bg-emerald-500 *,
 html.light .bg-emerald-600,
 html.light .bg-emerald-600 *,
 html.light .bg-emerald-700,
@@ -903,49 +905,30 @@ html.light .bg-sky-700,
 html.light .bg-sky-700 *,
 html.light .bg-blue-600,
 html.light .bg-blue-600 *,
+html.light .bg-blue-700,
+html.light .bg-blue-700 *,
 html.light .bg-amber-600,
 html.light .bg-amber-600 *,
+html.light .bg-rose-600,
+html.light .bg-rose-600 *,
+html.light .bg-rose-700,
+html.light .bg-rose-700 *,
+html.light .bg-red-600,
+html.light .bg-red-600 *,
+html.light .bg-indigo-600,
+html.light .bg-indigo-600 *,
 html.light a.bg-slate-900,
 html.light a.bg-slate-900 *,
 html.light button.bg-slate-900.text-white,
 html.light button.bg-slate-900.text-white *,
-html.light .bg-slate-900.text-white,
-html.light .bg-slate-900.text-white .text-white,
 html.light .announcement-bar,
-html.light .announcement-bar * {
+html.light .announcement-bar span {
   color: #ffffff !important;
   -webkit-text-fill-color: #ffffff !important;
 }
 
-html.light a.bg-slate-900,
-html.light button.bg-slate-900.text-white {
-  background-color: #0f172a !important;
-  border-color: #0f172a !important;
-}
-html.light a.bg-slate-900:hover,
-html.light button.bg-slate-900.text-white:hover {
-  background-color: #1e293b !important;
-}
-
-html.light .bg-slate-900.text-white .text-slate-300,
-html.light .bg-slate-900.text-white .text-slate-200 {
-  color: #cbd5e1 !important;
-  -webkit-text-fill-color: #cbd5e1 !important;
-}
-
-html.light .bg-slate-900.text-white .text-emerald-400 {
-  color: #34d399 !important;
-  -webkit-text-fill-color: #34d399 !important;
-}
-
-html.light .bg-slate-900.text-white .text-amber-400 {
-  color: #fbbf24 !important;
-  -webkit-text-fill-color: #fbbf24 !important;
-}
-
 html.light .btn-brand-gradient svg,
 html.light .btn-brand-accent svg,
-html.light .bg-emerald-500 svg,
 html.light .bg-emerald-600 svg,
 html.light .bg-emerald-700 svg,
 html.light .bg-emerald-800 svg,
@@ -955,86 +938,43 @@ html.light .bg-teal-800 svg,
 html.light .bg-sky-600 svg,
 html.light .bg-sky-700 svg,
 html.light .bg-blue-600 svg,
+html.light .bg-blue-700 svg,
+html.light .bg-rose-600 svg,
+html.light .bg-rose-700 svg,
+html.light .bg-red-600 svg,
+html.light .bg-indigo-600 svg,
 html.light a.bg-slate-900 svg,
 html.light button.bg-slate-900.text-white svg {
   color: #ffffff !important;
   stroke: #ffffff !important;
 }
 
-/* Form Inputs, Selects and Textareas */
-html.light input,
-html.light select,
-html.light textarea {
-  background-color: #ffffff !important;
-  color: #0f172a !important;
-  border-color: #cbd5e1 !important;
-}
-html.light input:focus,
-html.light select:focus,
-html.light textarea:focus {
-  border-color: var(--accent-emerald, #10b981) !important;
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-emerald, #10b981) 20%, transparent) !important;
-}
-html.light input::placeholder,
-html.light textarea::placeholder {
-  color: #94a3b8 !important;
-}
-
-/* Footer in Light Mode */
-html.light footer {
-  background-color: #f1f5f9 !important;
-  border-top-color: #e2e8f0 !important;
-  color: #64748b !important;
-}
-html.light footer .text-white {
-  color: #0f172a !important;
-}
-html.light footer a {
-  color: #475569 !important;
-}
-html.light footer a:hover {
-  color: var(--accent-emerald, #10b981) !important;
-}
-
 /* ============================================================
    DYNAMIC BRAND ACCENT COLOR MAPPING (THEME STUDIO SYNC)
+   Scoped to Dark Mode for bright neon accents so Light Mode
+   keeps WCAG AA/AAA deep emerald (#047857) legibility.
    ============================================================ */
-.bg-emerald-500,
-.bg-emerald-400 {
+.dark .bg-emerald-500,
+.dark .bg-emerald-400 {
   background-color: var(--accent-emerald, #10b981) !important;
 }
-.hover\:bg-emerald-400:hover,
-.hover\:bg-emerald-300:hover {
-  background-color: var(--accent-emerald, #10b981) !important;
-  filter: brightness(1.15) !important;
+.dark .text-emerald-400,
+.dark .text-emerald-300,
+.dark .text-emerald-500 {
+  color: var(--accent-emerald, #34d399) !important;
 }
-.text-emerald-400,
-.text-emerald-300,
-.text-emerald-500 {
-  color: var(--accent-emerald, #10b981) !important;
-}
-.border-emerald-500,
-.border-emerald-500\/10,
-.border-emerald-500\/20,
-.border-emerald-500\/25,
-.border-emerald-500\/30,
-.border-emerald-500\/40,
-.border-emerald-500\/50 {
+.dark .border-emerald-500,
+.dark .border-emerald-500\/20,
+.dark .border-emerald-500\/30,
+.dark .border-emerald-500\/40,
+.dark .border-emerald-500\/50 {
   border-color: color-mix(in srgb, var(--accent-emerald, #10b981) 40%, transparent) !important;
 }
-.bg-emerald-500\/10,
-.bg-emerald-500\/15,
-.bg-emerald-500\/20,
-.bg-emerald-500\/25 {
+.dark .bg-emerald-500\/10,
+.dark .bg-emerald-500\/15,
+.dark .bg-emerald-500\/20,
+.dark .bg-emerald-500\/25 {
   background-color: color-mix(in srgb, var(--accent-emerald, #10b981) 15%, transparent) !important;
-}
-.shadow-emerald-500\/20,
-.shadow-emerald-500\/25,
-.shadow-emerald-500\/30,
-.shadow-emerald-500\/35,
-.shadow-emerald-500\/40,
-.shadow-emerald-500\/50 {
-  box-shadow: 0 10px 25px -5px color-mix(in srgb, var(--accent-emerald, #10b981) 35%, transparent) !important;
 }
 
 /* HIGH-CONTRAST BRAND BUTTON UTILITIES (GUARANTEED WCAG CONTRAST) */

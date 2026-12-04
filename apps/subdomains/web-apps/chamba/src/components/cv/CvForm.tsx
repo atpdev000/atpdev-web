@@ -318,7 +318,7 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
             <span className="font-semibold text-slate-900 dark:text-white">
               Paso {currentSectionIdx + 1} de 6
             </span>
-            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <span className="text-slate-700 dark:text-slate-300 dark:text-slate-700">·</span>
             <span className="text-slate-500 dark:text-slate-400">
               {completedSectionsCount} de 6 secciones completas
             </span>
@@ -423,13 +423,13 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
             </h3>
             <div className="flex items-center gap-2">
               {isPersonalPending ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/50 text-[10.5px] font-mono font-bold tracking-wide animate-pulse">
-                  <AlertCircle size={12} className="text-rose-400" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/50 text-[10.5px] font-mono font-bold tracking-wide animate-pulse">
+                  <AlertCircle size={12} className="text-rose-600 dark:text-rose-400" />
                   <span>⚠️ Faltan datos obligatorios</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10.5px] font-mono font-bold">
-                  <CheckCircle2 size={12} className="text-emerald-400" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10.5px] font-mono font-bold">
+                  <CheckCircle2 size={12} className="text-emerald-700 dark:text-emerald-400" />
                   <span>✓ Completo</span>
                 </span>
               )}
@@ -490,10 +490,10 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
             <div className="sm:col-span-2 space-y-1">
-              <label className="text-slate-300 font-mono flex items-center justify-between">
+              <label className="text-slate-700 dark:text-slate-300 font-mono flex items-center justify-between">
                 <span>Nombres y Apellidos Completos: *</span>
                 {!data.personal.fullName?.trim() && (
-                  <span className="text-rose-400 text-[10px] font-semibold">Requerido</span>
+                  <span className="text-rose-600 dark:text-rose-400 text-[10px] font-semibold">Requerido</span>
                 )}
               </label>
               <input
@@ -501,10 +501,10 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                 value={data.personal.fullName}
                 onChange={(e) => updatePersonal('fullName', e.target.value)}
                 placeholder="JUAN ALBERTO PÉREZ RODRÍGUEZ"
-                className={`w-full p-2.5 rounded-xl text-white transition-all focus:outline-none ${
+                className={`w-full p-2.5 rounded-xl text-slate-900 dark:text-white transition-all focus:outline-none ${
                   !data.personal.fullName?.trim()
-                    ? 'border-2 border-rose-500/70 bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
-                    : 'border border-white/10 bg-slate-950 focus:border-emerald-500/60'
+                    ? 'border-2 border-rose-500/70 bg-rose-50/80 dark:bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
+                    : 'border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-950 focus:border-emerald-500/60'
                 }`}
               />
             </div>
@@ -516,15 +516,15 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                 value={data.personal.headline}
                 onChange={(e) => updatePersonal('headline', e.target.value)}
                 placeholder="Ingeniero de Sistemas | Especialista en Contrataciones del Estado"
-                className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-white focus:outline-none focus:border-emerald-500/50"
+                className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500/50"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-slate-300 font-mono flex items-center justify-between">
+              <label className="text-slate-700 dark:text-slate-300 font-mono flex items-center justify-between">
                 <span>N° DNI / C.E.: *</span>
                 {!data.personal.dni?.trim() && (
-                  <span className="text-rose-400 text-[10px] font-semibold">Requerido</span>
+                  <span className="text-rose-600 dark:text-rose-400 text-[10px] font-semibold">Requerido</span>
                 )}
               </label>
               <input
@@ -532,10 +532,10 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                 value={data.personal.dni}
                 onChange={(e) => updatePersonal('dni', e.target.value)}
                 placeholder="45678912"
-                className={`w-full p-2.5 rounded-xl font-mono text-white transition-all focus:outline-none ${
+                className={`w-full p-2.5 rounded-xl font-mono text-slate-900 dark:text-white transition-all focus:outline-none ${
                   !data.personal.dni?.trim()
-                    ? 'border-2 border-rose-500/70 bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
-                    : 'border border-white/10 bg-slate-950 focus:border-emerald-500/60'
+                    ? 'border-2 border-rose-500/70 bg-rose-50/80 dark:bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
+                    : 'border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-950 focus:border-emerald-500/60'
                 }`}
               />
             </div>
@@ -547,15 +547,15 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                 value={data.personal.ruc}
                 onChange={(e) => updatePersonal('ruc', e.target.value)}
                 placeholder="10456789123"
-                className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-white font-mono focus:outline-none focus:border-emerald-500/50"
+                className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-emerald-500/50"
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-slate-300 font-mono flex items-center justify-between">
+              <label className="text-slate-700 dark:text-slate-300 font-mono flex items-center justify-between">
                 <span>Celular / Teléfono: *</span>
                 {!data.personal.phone?.trim() && (
-                  <span className="text-rose-400 text-[10px] font-semibold">Requerido</span>
+                  <span className="text-rose-600 dark:text-rose-400 text-[10px] font-semibold">Requerido</span>
                 )}
               </label>
               <input
@@ -564,19 +564,19 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                 value={data.personal.phone}
                 onChange={(e) => updatePersonal('phone', e.target.value)}
                 placeholder="+51 987 654 321"
-                className={`w-full p-2.5 rounded-xl text-white transition-all focus:outline-none ${
+                className={`w-full p-2.5 rounded-xl text-slate-900 dark:text-white transition-all focus:outline-none ${
                   !data.personal.phone?.trim()
-                    ? 'border-2 border-rose-500/70 bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
-                    : 'border border-white/10 bg-slate-950 focus:border-emerald-500/60'
+                    ? 'border-2 border-rose-500/70 bg-rose-50/80 dark:bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
+                    : 'border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-950 focus:border-emerald-500/60'
                 }`}
               />
             </div>
 
             <div className="space-y-1">
-              <label className="text-slate-300 font-mono flex items-center justify-between">
+              <label className="text-slate-700 dark:text-slate-300 font-mono flex items-center justify-between">
                 <span>Correo Electrónico: *</span>
                 {!data.personal.email?.trim() && (
-                  <span className="text-rose-400 text-[10px] font-semibold">Requerido</span>
+                  <span className="text-rose-600 dark:text-rose-400 text-[10px] font-semibold">Requerido</span>
                 )}
               </label>
               <input
@@ -585,10 +585,10 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                 value={data.personal.email}
                 onChange={(e) => updatePersonal('email', e.target.value)}
                 placeholder="juan.perez@email.com"
-                className={`w-full p-2.5 rounded-xl text-white transition-all focus:outline-none ${
+                className={`w-full p-2.5 rounded-xl text-slate-900 dark:text-white transition-all focus:outline-none ${
                   !data.personal.email?.trim()
-                    ? 'border-2 border-rose-500/70 bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
-                    : 'border border-white/10 bg-slate-950 focus:border-emerald-500/60'
+                    ? 'border-2 border-rose-500/70 bg-rose-50/80 dark:bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
+                    : 'border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-950 focus:border-emerald-500/60'
                 }`}
               />
             </div>
@@ -600,7 +600,7 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                 value={data.personal.address}
                 onChange={(e) => updatePersonal('address', e.target.value)}
                 placeholder="Av. Javier Prado Este 2450"
-                className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-white focus:outline-none focus:border-emerald-500/50"
+                className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500/50"
               />
             </div>
 
@@ -611,7 +611,7 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                 value={data.personal.city}
                 onChange={(e) => updatePersonal('city', e.target.value)}
                 placeholder="Lima, Perú"
-                className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-white focus:outline-none focus:border-emerald-500/50"
+                className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500/50"
               />
             </div>
 
@@ -622,7 +622,7 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                 value={data.personal.colegiatoria}
                 onChange={(e) => updatePersonal('colegiatoria', e.target.value)}
                 placeholder="CIP N° 245890 (Colegiado y Habilitado)"
-                className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-white focus:outline-none focus:border-emerald-500/50"
+                className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500/50"
               />
             </div>
 
@@ -633,7 +633,7 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                 value={data.personal.linkedin}
                 onChange={(e) => updatePersonal('linkedin', e.target.value)}
                 placeholder="linkedin.com/in/juanperez"
-                className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-white focus:outline-none focus:border-emerald-500/50"
+                className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500/50"
               />
             </div>
 
@@ -644,13 +644,13 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                 value={data.personal.website}
                 onChange={(e) => updatePersonal('website', e.target.value)}
                 placeholder="github.com/juanperez"
-                className="w-full p-2.5 rounded-xl bg-slate-950 border border-white/10 text-white focus:outline-none focus:border-emerald-500/50"
+                className="w-full p-2.5 rounded-xl bg-white dark:bg-slate-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500/50"
               />
             </div>
           </div>
 
           {/* Bottom step navigation */}
-          <div className="flex items-center justify-between pt-4 border-t border-white/10 mt-6">
+          <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-white/10 mt-6">
             <div />
             <button
               type="button"
@@ -674,13 +674,13 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
             </h3>
             <div className="flex items-center gap-2">
               {isProfilePending ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/50 text-[10.5px] font-mono font-bold tracking-wide animate-pulse">
-                  <AlertCircle size={12} className="text-rose-400" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/50 text-[10.5px] font-mono font-bold tracking-wide animate-pulse">
+                  <AlertCircle size={12} className="text-rose-600 dark:text-rose-400" />
                   <span>⚠️ Resumen por redactar</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10.5px] font-mono font-bold">
-                  <CheckCircle2 size={12} className="text-emerald-400" />
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10.5px] font-mono font-bold">
+                  <CheckCircle2 size={12} className="text-emerald-700 dark:text-emerald-400" />
                   <span>✓ Completo</span>
                 </span>
               )}
@@ -697,32 +697,32 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
               value={data.profileSummary}
               onChange={(e) => onChange({ ...data, profileSummary: e.target.value })}
               placeholder="Ingeniero de Sistemas colegiado con más de 7 años de experiencia liderando proyectos..."
-              className={`w-full p-3 rounded-2xl text-white leading-relaxed focus:outline-none shadow-inner transition-all ${
+              className={`w-full p-3 rounded-2xl text-slate-900 dark:text-white leading-relaxed focus:outline-none shadow-inner transition-all ${
                 isProfilePending
-                  ? 'border-2 border-rose-500/80 bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40 shadow-[0_0_15px_rgba(244,63,94,0.15)]'
-                  : 'border border-white/10 bg-slate-950 focus:border-emerald-500/60'
+                  ? 'border-2 border-rose-500/80 bg-rose-50/80 dark:bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40 shadow-[0_0_15px_rgba(244,63,94,0.15)]'
+                  : 'border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-950 focus:border-emerald-500/60'
               }`}
             />
             <div className="flex justify-between text-[11px] font-mono">
               {isProfilePending ? (
-                <span className="text-rose-400 font-semibold flex items-center gap-1">
+                <span className="text-rose-600 dark:text-rose-400 font-semibold flex items-center gap-1">
                   <AlertCircle size={12} /> Redacta tu resumen profesional para que figure en tu CV.
                 </span>
               ) : (
                 <span className="text-slate-500">Consejo: Menciona normativas (Ley 30225, SERVIR) o tecnologías clave.</span>
               )}
-              <span className={data.profileSummary.length < 20 ? 'text-rose-400 font-semibold' : 'text-slate-500'}>
+              <span className={data.profileSummary.length < 20 ? 'text-rose-600 dark:text-rose-400 font-semibold' : 'text-slate-500'}>
                 {data.profileSummary.length} caracteres
               </span>
             </div>
           </div>
 
           {/* Bottom step navigation */}
-          <div className="flex items-center justify-between pt-4 border-t border-white/10 mt-6">
+          <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-white/10 mt-6">
             <button
               type="button"
               onClick={goToPrevSection}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-white/10 text-xs font-semibold transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/10 text-xs font-semibold transition-all cursor-pointer"
             >
               <ArrowLeft size={14} />
               <span>Volver a Personal</span>
@@ -768,10 +768,10 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
 
           <div className="space-y-3.5">
             {data.education.length === 0 ? (
-              <div className="p-8 rounded-2xl border-2 border-dashed border-white/10 text-center space-y-3 bg-slate-950/40">
+              <div className="p-8 rounded-2xl border-2 border-dashed border-slate-200 dark:border-white/10 text-center space-y-3 bg-slate-50 dark:bg-slate-950/40">
                 <GraduationCap size={32} className="mx-auto text-slate-600" />
                 <div className="space-y-1">
-                  <p className="text-slate-300 font-bold text-xs">No has agregado grados académicos aún</p>
+                  <p className="text-slate-700 dark:text-slate-300 font-bold text-xs">No has agregado grados académicos aún</p>
                   <p className="text-slate-500 text-[11px]">Agrega tu grado universitario, bachiller, título o maestría para que figure en tu CV.</p>
                 </div>
                 <button
@@ -792,22 +792,22 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                     className={`p-4 sm:p-5 rounded-2xl transition-all duration-300 space-y-3.5 text-xs relative ${
                       isPending
                         ? 'border-2 border-rose-500 bg-gradient-to-b from-rose-950/25 via-slate-950/95 to-slate-950/95 shadow-[0_0_22px_rgba(244,63,94,0.18)] ring-1 ring-rose-500/40'
-                        : 'border border-emerald-500/30 bg-slate-950/80 hover:border-emerald-500/50 shadow-sm'
+                        : 'border border-emerald-500/30 bg-slate-50 dark:bg-slate-950/80 hover:border-emerald-500/50 shadow-sm'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 border-b border-white/5 pb-2.5">
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-white/5 pb-2.5">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className={`font-mono font-bold text-xs ${isPending ? 'text-rose-400' : 'text-emerald-400'}`}>
+                        <span className={`font-mono font-bold text-xs ${isPending ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                           Grado Académico N° {idx + 1}
                         </span>
                         {isPending ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/50 text-[10.5px] font-mono font-bold tracking-wide animate-pulse">
-                            <AlertCircle size={12} className="text-rose-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/50 text-[10.5px] font-mono font-bold tracking-wide animate-pulse">
+                            <AlertCircle size={12} className="text-rose-600 dark:text-rose-400" />
                             <span>⚠️ Campos por completar</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10.5px] font-mono font-bold">
-                            <CheckCircle2 size={12} className="text-emerald-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10.5px] font-mono font-bold">
+                            <CheckCircle2 size={12} className="text-emerald-700 dark:text-emerald-400" />
                             <span>✓ Completo</span>
                           </span>
                         )}
@@ -816,7 +816,7 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                       <button
                         type="button"
                         onClick={() => removeEducation(edu.id)}
-                        className="p-1.5 rounded-xl bg-slate-900/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-white/10 hover:border-rose-500/40 transition-all cursor-pointer"
+                        className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-900/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-200 dark:border-white/10 hover:border-rose-500/40 transition-all cursor-pointer"
                         title="Eliminar este grado"
                       >
                         <Trash2 size={14} />
@@ -829,7 +829,7 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                         <select
                           value={edu.degree}
                           onChange={(e) => updateEducation(edu.id, 'degree', e.target.value)}
-                          className="w-full p-2.5 rounded-xl bg-slate-900 border border-white/10 text-emerald-400 font-bold focus:outline-none focus:border-emerald-500 cursor-pointer"
+                          className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-emerald-700 dark:text-emerald-400 font-bold focus:outline-none focus:border-emerald-500 cursor-pointer"
                         >
                           <option value="SECUNDARIA COMPLETA">Secundaria Completa</option>
                           <option value="TÉCNICO EGRESADO">Técnico Egresado</option>
@@ -843,37 +843,37 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-slate-300 font-mono text-[11px] flex items-center justify-between">
+                        <label className="text-slate-700 dark:text-slate-300 font-mono text-[11px] flex items-center justify-between">
                           <span>Carrera o Especialidad: *</span>
-                          {!edu.carrera?.trim() && <span className="text-rose-400 text-[10px] font-semibold">Requerido</span>}
+                          {!edu.carrera?.trim() && <span className="text-rose-600 dark:text-rose-400 text-[10px] font-semibold">Requerido</span>}
                         </label>
                         <input
                           type="text"
                           value={edu.carrera}
                           onChange={(e) => updateEducation(edu.id, 'carrera', e.target.value)}
                           placeholder="Ej: Ingeniería de Sistemas e Informática"
-                          className={`w-full p-2.5 rounded-xl text-white transition-all focus:outline-none ${
+                          className={`w-full p-2.5 rounded-xl text-slate-900 dark:text-white transition-all focus:outline-none ${
                             !edu.carrera?.trim()
-                              ? 'border-2 border-rose-500/70 bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
-                              : 'border border-white/10 bg-slate-900 focus:border-emerald-500/60'
+                              ? 'border-2 border-rose-500/70 bg-rose-50/80 dark:bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
+                              : 'border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900 focus:border-emerald-500/60'
                           }`}
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-slate-300 font-mono text-[11px] flex items-center justify-between">
+                        <label className="text-slate-700 dark:text-slate-300 font-mono text-[11px] flex items-center justify-between">
                           <span>Universidad o Instituto: *</span>
-                          {!edu.institution?.trim() && <span className="text-rose-400 text-[10px] font-semibold">Requerido</span>}
+                          {!edu.institution?.trim() && <span className="text-rose-600 dark:text-rose-400 text-[10px] font-semibold">Requerido</span>}
                         </label>
                         <input
                           type="text"
                           value={edu.institution}
                           onChange={(e) => updateEducation(edu.id, 'institution', e.target.value)}
                           placeholder="Ej: Universidad Nacional Mayor de San Marcos"
-                          className={`w-full p-2.5 rounded-xl text-white transition-all focus:outline-none ${
+                          className={`w-full p-2.5 rounded-xl text-slate-900 dark:text-white transition-all focus:outline-none ${
                             !edu.institution?.trim()
-                              ? 'border-2 border-rose-500/70 bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
-                              : 'border border-white/10 bg-slate-900 focus:border-emerald-500/60'
+                              ? 'border-2 border-rose-500/70 bg-rose-50/80 dark:bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
+                              : 'border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900 focus:border-emerald-500/60'
                           }`}
                         />
                       </div>
@@ -885,7 +885,7 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                           value={edu.year}
                           onChange={(e) => updateEducation(edu.id, 'year', e.target.value)}
                           placeholder="Ej: 2018 - 2022"
-                          className="w-full p-2.5 rounded-xl bg-slate-900 border border-white/10 text-white font-mono focus:outline-none focus:border-emerald-500/60"
+                          className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-emerald-500/60"
                         />
                       </div>
                     </div>
@@ -896,11 +896,11 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
           </div>
 
           {/* Bottom step navigation */}
-          <div className="flex items-center justify-between pt-4 border-t border-white/10 mt-6">
+          <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-white/10 mt-6">
             <button
               type="button"
               onClick={goToPrevSection}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-white/10 text-xs font-semibold transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/10 text-xs font-semibold transition-all cursor-pointer"
             >
               <ArrowLeft size={14} />
               <span>Volver a Perfil</span>
@@ -946,10 +946,10 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
 
           <div className="space-y-4">
             {data.experiences.length === 0 ? (
-              <div className="p-8 rounded-2xl border-2 border-dashed border-white/10 text-center space-y-3 bg-slate-950/40">
+              <div className="p-8 rounded-2xl border-2 border-dashed border-slate-200 dark:border-white/10 text-center space-y-3 bg-slate-50 dark:bg-slate-950/40">
                 <Briefcase size={32} className="mx-auto text-slate-600" />
                 <div className="space-y-1">
-                  <p className="text-slate-300 font-bold text-xs">No has registrado experiencias laborales</p>
+                  <p className="text-slate-700 dark:text-slate-300 font-bold text-xs">No has registrado experiencias laborales</p>
                   <p className="text-slate-500 text-[11px]">Agrega tus empleos anteriores o cargos actuales para calcular tus tiempos de servicio.</p>
                 </div>
                 <button
@@ -970,22 +970,22 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                     className={`p-4 sm:p-5 rounded-2xl transition-all duration-300 space-y-3.5 text-xs relative ${
                       isPending
                         ? 'border-2 border-rose-500 bg-gradient-to-b from-rose-950/25 via-slate-950/95 to-slate-950/95 shadow-[0_0_22px_rgba(244,63,94,0.18)] ring-1 ring-rose-500/40'
-                        : 'border border-emerald-500/30 bg-slate-950/80 hover:border-emerald-500/50 shadow-sm'
+                        : 'border border-emerald-500/30 bg-slate-50 dark:bg-slate-950/80 hover:border-emerald-500/50 shadow-sm'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 border-b border-white/5 pb-2.5">
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-white/5 pb-2.5">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className={`font-mono font-bold text-xs ${isPending ? 'text-rose-400' : 'text-emerald-400'}`}>
+                        <span className={`font-mono font-bold text-xs ${isPending ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                           Experiencia N° {idx + 1}
                         </span>
                         {isPending ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/50 text-[10.5px] font-mono font-bold tracking-wide animate-pulse">
-                            <AlertCircle size={12} className="text-rose-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/50 text-[10.5px] font-mono font-bold tracking-wide animate-pulse">
+                            <AlertCircle size={12} className="text-rose-600 dark:text-rose-400" />
                             <span>⚠️ Campos por completar</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10.5px] font-mono font-bold">
-                            <CheckCircle2 size={12} className="text-emerald-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10.5px] font-mono font-bold">
+                            <CheckCircle2 size={12} className="text-emerald-700 dark:text-emerald-400" />
                             <span>Completo</span>
                           </span>
                         )}
@@ -994,7 +994,7 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                       <button
                         type="button"
                         onClick={() => removeExperience(exp.id)}
-                        className="p-1.5 rounded-xl bg-slate-900/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-white/10 hover:border-rose-500/40 transition-all cursor-pointer"
+                        className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-900/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-200 dark:border-white/10 hover:border-rose-500/40 transition-all cursor-pointer"
                         title="Eliminar este empleo"
                       >
                         <Trash2 size={14} />
@@ -1003,37 +1003,37 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div className="space-y-1">
-                        <label className="text-slate-300 font-mono text-[11px] flex items-center justify-between">
+                        <label className="text-slate-700 dark:text-slate-300 font-mono text-[11px] flex items-center justify-between">
                           <span>Entidad Pública / Empresa: *</span>
-                          {!exp.entity?.trim() && <span className="text-rose-400 text-[10px] font-semibold">Requerido</span>}
+                          {!exp.entity?.trim() && <span className="text-rose-600 dark:text-rose-400 text-[10px] font-semibold">Requerido</span>}
                         </label>
                         <input
                           type="text"
                           value={exp.entity}
                           onChange={(e) => updateExperience(exp.id, 'entity', e.target.value)}
                           placeholder="Ej: Ministerio de Educación (MINEDU) / Empresa S.A.C."
-                          className={`w-full p-2.5 rounded-xl text-white transition-all focus:outline-none ${
+                          className={`w-full p-2.5 rounded-xl text-slate-900 dark:text-white transition-all focus:outline-none ${
                             !exp.entity?.trim()
-                              ? 'border-2 border-rose-500/70 bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
-                              : 'border border-white/10 bg-slate-900 focus:border-emerald-500/60'
+                              ? 'border-2 border-rose-500/70 bg-rose-50/80 dark:bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
+                              : 'border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900 focus:border-emerald-500/60'
                           }`}
                         />
                       </div>
 
                       <div className="space-y-1">
-                        <label className="text-slate-300 font-mono text-[11px] flex items-center justify-between">
+                        <label className="text-slate-700 dark:text-slate-300 font-mono text-[11px] flex items-center justify-between">
                           <span>Cargo Desempeñado: *</span>
-                          {!exp.role?.trim() && <span className="text-rose-400 text-[10px] font-semibold">Requerido</span>}
+                          {!exp.role?.trim() && <span className="text-rose-600 dark:text-rose-400 text-[10px] font-semibold">Requerido</span>}
                         </label>
                         <input
                           type="text"
                           value={exp.role}
                           onChange={(e) => updateExperience(exp.id, 'role', e.target.value)}
                           placeholder="Ej: Coordinador de Sistemas / Analista Programador"
-                          className={`w-full p-2.5 rounded-xl text-white transition-all focus:outline-none ${
+                          className={`w-full p-2.5 rounded-xl text-slate-900 dark:text-white transition-all focus:outline-none ${
                             !exp.role?.trim()
-                              ? 'border-2 border-rose-500/70 bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
-                              : 'border border-white/10 bg-slate-900 focus:border-emerald-500/60'
+                              ? 'border-2 border-rose-500/70 bg-rose-50/80 dark:bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
+                              : 'border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900 focus:border-emerald-500/60'
                           }`}
                         />
                       </div>
@@ -1045,7 +1045,7 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                           value={exp.period}
                           onChange={(e) => updateExperience(exp.id, 'period', e.target.value)}
                           placeholder="Ej: 01/2023 - 12/2024 (24 Meses)"
-                          className="w-full p-2.5 rounded-xl bg-slate-900 border border-white/10 text-white font-mono focus:outline-none focus:border-emerald-500/60"
+                          className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white font-mono focus:outline-none focus:border-emerald-500/60"
                         />
                       </div>
 
@@ -1054,7 +1054,7 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                         <select
                           value={exp.type}
                           onChange={(e) => updateExperience(exp.id, 'type', e.target.value)}
-                          className="w-full p-2.5 rounded-xl bg-slate-900 border border-white/10 text-emerald-400 font-bold focus:outline-none focus:border-emerald-500 cursor-pointer"
+                          className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-emerald-700 dark:text-emerald-400 font-bold focus:outline-none focus:border-emerald-500 cursor-pointer"
                         >
                           <option value="Específica">Experiencia Específica (Relacionada al puesto)</option>
                           <option value="General">Experiencia General (Trayectoria acumulada)</option>
@@ -1063,15 +1063,15 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                     </div>
 
                     {/* Funciones y logros con botón profesional */}
-                    <div className="space-y-2.5 pt-2 border-t border-white/5">
+                    <div className="space-y-2.5 pt-2 border-t border-slate-200/80 dark:border-white/5">
                       <div className="flex items-center justify-between">
-                        <label className="text-slate-300 font-mono text-[11px] font-semibold">
+                        <label className="text-slate-700 dark:text-slate-300 font-mono text-[11px] font-semibold">
                           Funciones y Logros Destacados ({(exp.functions || []).filter(f => f.trim()).length}):
                         </label>
                         <button
                           type="button"
                           onClick={() => addFunctionToExperience(exp.id)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 hover:text-emerald-200 border border-emerald-500/30 font-mono text-[11px] font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-700 dark:text-emerald-300 hover:text-emerald-200 border border-emerald-500/30 font-mono text-[11px] font-bold transition-all hover:scale-105 active:scale-95 cursor-pointer"
                         >
                           <Plus size={12} className="stroke-[3]" />
                           <span>+ Agregar Viñeta</span>
@@ -1081,13 +1081,13 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                       <div className="space-y-2">
                         {(exp.functions || []).map((fn, fIdx) => (
                           <div key={fIdx} className="flex items-center gap-2">
-                            <span className="text-emerald-400 font-bold">•</span>
+                            <span className="text-emerald-700 dark:text-emerald-400 font-bold">•</span>
                             <input
                               type="text"
                               value={fn}
                               onChange={(e) => updateFunctionInExperience(exp.id, fIdx, e.target.value)}
                               placeholder="Ej: Liderazgo en la modernización de servicios y mesa de partes digital..."
-                              className="flex-1 p-2 rounded-xl bg-slate-900 border border-white/10 text-slate-200 text-xs focus:outline-none focus:border-emerald-500/60"
+                              className="flex-1 p-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-emerald-500/60"
                             />
                             <button
                               type="button"
@@ -1108,11 +1108,11 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
           </div>
 
           {/* Bottom step navigation */}
-          <div className="flex items-center justify-between pt-4 border-t border-white/10 mt-6">
+          <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-white/10 mt-6">
             <button
               type="button"
               onClick={goToPrevSection}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-white/10 text-xs font-semibold transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/10 text-xs font-semibold transition-all cursor-pointer"
             >
               <ArrowLeft size={14} />
               <span>Volver a Educación</span>
@@ -1158,10 +1158,10 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
 
           <div className="space-y-3.5">
             {data.courses.length === 0 ? (
-              <div className="p-8 rounded-2xl border-2 border-dashed border-white/10 text-center space-y-3 bg-slate-950/40">
+              <div className="p-8 rounded-2xl border-2 border-dashed border-slate-200 dark:border-white/10 text-center space-y-3 bg-slate-50 dark:bg-slate-950/40">
                 <BookOpen size={32} className="mx-auto text-slate-600" />
                 <div className="space-y-1">
-                  <p className="text-slate-300 font-bold text-xs">No has registrado cursos o diplomados</p>
+                  <p className="text-slate-700 dark:text-slate-300 font-bold text-xs">No has registrado cursos o diplomados</p>
                   <p className="text-slate-500 text-[11px]">Agrega diplomados, talleres o certificaciones para sustentar horas lectivas en convocatorias.</p>
                 </div>
                 <button
@@ -1182,22 +1182,22 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                     className={`p-4 sm:p-5 rounded-2xl transition-all duration-300 space-y-3 text-xs relative ${
                       isPending
                         ? 'border-2 border-rose-500 bg-gradient-to-b from-rose-950/25 via-slate-950/95 to-slate-950/95 shadow-[0_0_22px_rgba(244,63,94,0.18)] ring-1 ring-rose-500/40'
-                        : 'border border-emerald-500/30 bg-slate-950/80 hover:border-emerald-500/50 shadow-sm'
+                        : 'border border-emerald-500/30 bg-slate-50 dark:bg-slate-950/80 hover:border-emerald-500/50 shadow-sm'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-2 border-b border-white/5 pb-2">
+                    <div className="flex items-center justify-between gap-2 border-b border-slate-200/80 dark:border-white/5 pb-2">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className={`font-mono font-bold text-xs ${isPending ? 'text-rose-400' : 'text-emerald-400'}`}>
+                        <span className={`font-mono font-bold text-xs ${isPending ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'}`}>
                           Curso N° {idx + 1}
                         </span>
                         {isPending ? (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/50 text-[10.5px] font-mono font-bold tracking-wide animate-pulse">
-                            <AlertCircle size={12} className="text-rose-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/50 text-[10.5px] font-mono font-bold tracking-wide animate-pulse">
+                            <AlertCircle size={12} className="text-rose-600 dark:text-rose-400" />
                             <span>⚠️ Campos por completar</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10.5px] font-mono font-bold">
-                            <CheckCircle2 size={12} className="text-emerald-400" />
+                          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10.5px] font-mono font-bold">
+                            <CheckCircle2 size={12} className="text-emerald-700 dark:text-emerald-400" />
                             <span>Completo</span>
                           </span>
                         )}
@@ -1206,7 +1206,7 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                       <button
                         type="button"
                         onClick={() => removeCourse(c.id)}
-                        className="p-1.5 rounded-xl bg-slate-900/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-white/10 hover:border-rose-500/40 transition-all cursor-pointer"
+                        className="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-900/80 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-200 dark:border-white/10 hover:border-rose-500/40 transition-all cursor-pointer"
                         title="Eliminar este curso"
                       >
                         <Trash2 size={14} />
@@ -1214,38 +1214,38 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-slate-300 font-mono text-[11px] flex items-center justify-between">
+                      <label className="text-slate-700 dark:text-slate-300 font-mono text-[11px] flex items-center justify-between">
                         <span>Denominación del Curso / Diplomado: *</span>
-                        {!c.title?.trim() && <span className="text-rose-400 text-[10px] font-semibold">Requerido</span>}
+                        {!c.title?.trim() && <span className="text-rose-600 dark:text-rose-400 text-[10px] font-semibold">Requerido</span>}
                       </label>
                       <input
                         type="text"
                         value={c.title}
                         onChange={(e) => updateCourse(c.id, 'title', e.target.value)}
                         placeholder="Ej: Diplomado en Contrataciones del Estado y SEACE / Scrum Master"
-                        className={`w-full p-2.5 rounded-xl text-white transition-all focus:outline-none ${
+                        className={`w-full p-2.5 rounded-xl text-slate-900 dark:text-white transition-all focus:outline-none ${
                           !c.title?.trim()
-                            ? 'border-2 border-rose-500/70 bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
-                            : 'border border-white/10 bg-slate-900 focus:border-emerald-500/60'
+                            ? 'border-2 border-rose-500/70 bg-rose-50/80 dark:bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
+                            : 'border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900 focus:border-emerald-500/60'
                         }`}
                       />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                       <div className="sm:col-span-2 space-y-1">
-                        <label className="text-slate-300 font-mono text-[11px] flex items-center justify-between">
+                        <label className="text-slate-700 dark:text-slate-300 font-mono text-[11px] flex items-center justify-between">
                           <span>Institución Dictante: *</span>
-                          {!c.inst?.trim() && <span className="text-rose-400 text-[10px] font-semibold">Requerido</span>}
+                          {!c.inst?.trim() && <span className="text-rose-600 dark:text-rose-400 text-[10px] font-semibold">Requerido</span>}
                         </label>
                         <input
                           type="text"
                           value={c.inst}
                           onChange={(e) => updateCourse(c.id, 'inst', e.target.value)}
                           placeholder="Ej: OSCE / ENAP - SERVIR / Pontificia Universidad Católica"
-                          className={`w-full p-2.5 rounded-xl text-white transition-all focus:outline-none ${
+                          className={`w-full p-2.5 rounded-xl text-slate-900 dark:text-white transition-all focus:outline-none ${
                             !c.inst?.trim()
-                              ? 'border-2 border-rose-500/70 bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
-                              : 'border border-white/10 bg-slate-900 focus:border-emerald-500/60'
+                              ? 'border-2 border-rose-500/70 bg-rose-50/80 dark:bg-rose-950/20 focus:border-rose-400 placeholder:text-rose-300/40'
+                              : 'border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900 focus:border-emerald-500/60'
                           }`}
                         />
                       </div>
@@ -1257,7 +1257,7 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                           value={c.hours}
                           onChange={(e) => updateCourse(c.id, 'hours', e.target.value)}
                           placeholder="Ej: 120 horas"
-                          className="w-full p-2.5 rounded-xl bg-slate-900 border border-white/10 text-emerald-400 font-bold font-mono focus:outline-none focus:border-emerald-500/60"
+                          className="w-full p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-emerald-700 dark:text-emerald-400 font-bold font-mono focus:outline-none focus:border-emerald-500/60"
                         />
                       </div>
                     </div>
@@ -1268,11 +1268,11 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
           </div>
 
           {/* Bottom step navigation */}
-          <div className="flex items-center justify-between pt-4 border-t border-white/10 mt-6">
+          <div className="flex items-center justify-between pt-4 border-t border-slate-200 dark:border-white/10 mt-6">
             <button
               type="button"
               onClick={goToPrevSection}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-white/10 text-xs font-semibold transition-all cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 hover:bg-slate-200 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-white/10 text-xs font-semibold transition-all cursor-pointer"
             >
               <ArrowLeft size={14} />
               <span>Volver a Experiencia</span>
@@ -1306,13 +1306,13 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
               </div>
               <div>
                 {isSkillsEmpty ? (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/50 text-[10.5px] font-mono font-bold tracking-wide animate-pulse">
-                    <AlertCircle size={12} className="text-rose-400" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/50 text-[10.5px] font-mono font-bold tracking-wide animate-pulse">
+                    <AlertCircle size={12} className="text-rose-600 dark:text-rose-400" />
                     <span>⚠️ Mínimo 1 habilidad</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10.5px] font-mono font-bold">
-                    <CheckCircle2 size={12} className="text-emerald-400" />
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 text-[10.5px] font-mono font-bold">
+                    <CheckCircle2 size={12} className="text-emerald-700 dark:text-emerald-400" />
                     <span>✓ {data.skills.length} Habilidades</span>
                   </span>
                 )}
@@ -1331,10 +1331,10 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                   }
                 }}
                 placeholder="Escribe una habilidad (ej: SIAF, SEACE, Liderazgo, Python) y pulsa Enter..."
-                className={`flex-1 p-2.5 rounded-xl text-white text-xs focus:outline-none shadow-inner transition-all ${
+                className={`flex-1 p-2.5 rounded-xl text-slate-900 dark:text-white text-xs focus:outline-none shadow-inner transition-all ${
                   isSkillsEmpty
-                    ? 'border-2 border-rose-500/60 bg-rose-950/20 placeholder:text-rose-300/40 focus:border-rose-400'
-                    : 'border border-white/10 bg-slate-950 focus:border-emerald-500/60'
+                    ? 'border-2 border-rose-500/60 bg-rose-50/80 dark:bg-rose-950/20 placeholder:text-rose-300/40 focus:border-rose-400'
+                    : 'border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-950 focus:border-emerald-500/60'
                 }`}
               />
               <button
@@ -1347,9 +1347,9 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
             </div>
 
             {data.skills.length === 0 ? (
-              <div className="p-4 rounded-2xl border-2 border-dashed border-rose-500/70 bg-rose-950/20 text-center space-y-1 shadow-[0_0_15px_rgba(244,63,94,0.12)]">
-                <p className="text-rose-300 font-bold text-xs flex items-center justify-center gap-1.5">
-                  <AlertCircle size={14} className="text-rose-400" />
+              <div className="p-4 rounded-2xl border-2 border-dashed border-rose-500/70 bg-rose-50/80 dark:bg-rose-950/20 text-center space-y-1 shadow-[0_0_15px_rgba(244,63,94,0.12)]">
+                <p className="text-rose-700 dark:text-rose-300 font-bold text-xs flex items-center justify-center gap-1.5">
+                  <AlertCircle size={14} className="text-rose-600 dark:text-rose-400" />
                   <span>⚠️ No has añadido habilidades clave aún</span>
                 </p>
                 <p className="text-slate-400 text-[11px]">
@@ -1361,7 +1361,7 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                 {data.skills.map((skill, idx) => (
                   <span
                     key={idx}
-                    className="px-3 py-1.5 rounded-xl bg-slate-900 border border-white/15 text-slate-200 text-xs flex items-center gap-2 shadow-sm hover:border-emerald-500/40 transition-colors"
+                    className="px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-white/15 text-slate-800 dark:text-slate-200 text-xs flex items-center gap-2 shadow-sm hover:border-emerald-500/40 transition-colors"
                   >
                     <span className="font-medium">{skill}</span>
                     <button
@@ -1379,11 +1379,11 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
           </div>
 
           {/* Idiomas */}
-          <div className="space-y-3 pt-4 border-t border-white/10">
+          <div className="space-y-3 pt-4 border-t border-slate-200 dark:border-white/10">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
-                <h3 className="text-sm font-bold font-display text-white flex items-center gap-2">
-                  <Languages size={16} className="text-emerald-400" />
+                <h3 className="text-sm font-bold font-display text-slate-900 dark:text-white flex items-center gap-2">
+                  <Languages size={16} className="text-emerald-700 dark:text-emerald-400" />
                   <span>Idiomas ({data.languages.length})</span>
                 </h3>
                 <p className="text-[11px] text-slate-400 mt-0.5">
@@ -1412,8 +1412,8 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                     key={l.id}
                     className={`p-3 rounded-xl transition-all duration-300 flex items-center gap-2 text-xs ${
                       isPending
-                        ? 'border-2 border-rose-500 bg-rose-950/20 shadow-[0_0_15px_rgba(244,63,94,0.15)]'
-                        : 'border border-white/10 bg-slate-950/80'
+                        ? 'border-2 border-rose-500 bg-rose-50/80 dark:bg-rose-950/20 shadow-[0_0_15px_rgba(244,63,94,0.15)]'
+                        : 'border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-950/80'
                     }`}
                   >
                     <input
@@ -1421,16 +1421,16 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                       value={l.name}
                       onChange={(e) => updateLanguage(l.id, 'name', e.target.value)}
                       placeholder="Ej: Inglés / Francés / Quechua"
-                      className={`flex-1 p-2 rounded-lg text-white transition-all focus:outline-none ${
+                      className={`flex-1 p-2 rounded-lg text-slate-900 dark:text-white transition-all focus:outline-none ${
                         isPending
-                          ? 'border border-rose-500/70 bg-rose-950/30 focus:border-rose-400 placeholder:text-rose-300/40'
-                          : 'border border-white/10 bg-slate-900 focus:border-emerald-500/60'
+                          ? 'border border-rose-500/70 bg-rose-50 dark:bg-rose-950/30 focus:border-rose-400 placeholder:text-rose-300/40'
+                          : 'border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-900 focus:border-emerald-500/60'
                       }`}
                     />
                     <select
                       value={l.level}
                       onChange={(e) => updateLanguage(l.id, 'level', e.target.value)}
-                      className="p-2 rounded-lg bg-slate-900 border border-white/10 text-emerald-400 font-bold focus:outline-none cursor-pointer"
+                      className="p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-white/10 text-emerald-700 dark:text-emerald-400 font-bold focus:outline-none cursor-pointer"
                     >
                       <option value="Básico">Básico</option>
                       <option value="Intermedio">Intermedio</option>
@@ -1441,7 +1441,7 @@ export function CvForm({ data, onChange, onSearchJobs }: Props) {
                     <button
                       type="button"
                       onClick={() => removeLanguage(l.id)}
-                      className="p-1.5 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-white/5 hover:border-rose-500/40 transition-all cursor-pointer"
+                      className="p-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-200/80 dark:border-white/5 hover:border-rose-500/40 transition-all cursor-pointer"
                       title="Eliminar idioma"
                     >
                       <Trash2 size={14} />

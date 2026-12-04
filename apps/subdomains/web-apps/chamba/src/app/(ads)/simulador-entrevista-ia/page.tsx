@@ -98,10 +98,10 @@ export default function AiInterviewPage() {
       />
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Breadcrumbs */}
-        <nav className="flex items-center gap-2 text-xs font-mono text-slate-400">
-          <Link href="/" className="hover:text-emerald-400 transition-colors">Inicio</Link>
+        <nav className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <Link href="/" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">Inicio</Link>
           <ChevronRight size={12} />
-          <span className="text-slate-200 font-semibold">Simulador de Entrevista Técnica</span>
+          <span className="text-slate-800 dark:text-slate-200 font-semibold">Simulador de Entrevista Técnica</span>
         </nav>
 
       {/* Main Header (Centered & Professional) */}
@@ -110,17 +110,17 @@ export default function AiInterviewPage() {
           <ShieldCheck size={14} />
           <span>Evaluación Técnica con Parámetros SERVIR, PCM & Ley 27444</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-black font-display text-white tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white tracking-tight">
           Simulador de Entrevista Técnica y Examen Oral CAS
         </h1>
-        <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
           Practica tus respuestas ante el jurado evaluador y obtén un dictamen técnico con balotarios oficiales para asegurar tu plaza en el Estado.
         </p>
       </div>
 
       {/* Guía Metodológica STAR y Criterios de Evaluación SERVIR */}
-      <section className="p-6 rounded-3xl border border-slate-800 bg-slate-900/60 space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
-        <h2 className="text-base sm:text-lg font-bold text-white font-display">
+      <section className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-3 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed shadow-xs">
+        <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display">
           Criterios de Calificación del Comité de Selección y Metodología STAR en Entrevistas Públicas
         </h2>
         <p>

@@ -82,10 +82,10 @@ export default function ComparadorPage() {
       />
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
         {/* Breadcrumbs */}
-        <nav className="flex items-center gap-2 text-xs font-mono text-slate-400">
-          <Link href="/" className="hover:text-emerald-400 transition-colors">Inicio</Link>
+        <nav className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <Link href="/" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">Inicio</Link>
           <ChevronRight size={12} />
-          <span className="text-slate-200 font-semibold">Comparador de Regímenes</span>
+          <span className="text-slate-800 dark:text-slate-200 font-semibold">Comparador de Regímenes</span>
         </nav>
 
       {/* Main Header (Centered & Professional) */}
@@ -94,10 +94,10 @@ export default function ComparadorPage() {
           <Scale size={14} />
           <span>Matriz Oficial de Derechos Laborales en el Sector Público & Privado</span>
         </div>
-        <h1 className="text-3xl sm:text-4xl font-black font-display text-white tracking-tight">
+        <h1 className="text-3xl sm:text-4xl font-black font-display text-slate-900 dark:text-white tracking-tight">
           Comparador de Regímenes Laborales en Perú
         </h1>
-        <p className="text-xs sm:text-sm text-slate-300 max-w-2xl mx-auto leading-relaxed">
+        <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
           Compara al detalle tus beneficios de gratificación, CTS, vacaciones y salud en los regímenes CAS 1057, Ley 728 y Ley 276.
         </p>
       </div>
@@ -109,8 +109,8 @@ export default function ComparadorPage() {
       <ComparadorRegimenes />
 
       {/* Guía Normativa de Regímenes Laborales en el Perú */}
-      <section className="p-6 sm:p-8 rounded-3xl border border-slate-800 bg-slate-900/60 space-y-4 text-xs sm:text-sm text-slate-300 leading-relaxed">
-        <h2 className="text-base sm:text-lg font-bold text-white font-display">
+      <section className="p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed shadow-xs">
+        <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white font-display">
           Marco Legal y Diferencias Remunerativas entre los Regímenes CAS 1057, D.L. 728, D.L. 276 y Ley 30057
         </h2>
         <p>

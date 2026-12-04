@@ -718,7 +718,7 @@ export default function PublicarFormClient() {
         </div>
 
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 text-amber-400 text-xs font-mono font-bold border border-amber-500/30 uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 text-xs font-mono font-bold border border-amber-500/30 uppercase tracking-wider">
             <ShieldCheck size={14} />
             <span>En Revisión Editorial (&lt; 2 Horas)</span>
           </div>
@@ -726,10 +726,10 @@ export default function PublicarFormClient() {
             ¡Solicitud de Publicación Recibida!
           </h2>
           <p className="text-sm text-slate-700 dark:text-slate-300 max-w-lg mx-auto leading-relaxed">
-            Tu convocatoria para <strong className="text-amber-400">{formData.title}</strong> ha ingresado a la cola de validación de <strong className="text-white">chamba pro</strong>.
+            Tu convocatoria para <strong className="text-amber-700 dark:text-amber-400">{formData.title}</strong> ha ingresado a la cola de validación de <strong className="text-slate-900 dark:text-white">chamba pro</strong>.
           </p>
           <p className="text-xs text-slate-400 max-w-lg mx-auto">
-            Para garantizar la seguridad de miles de postulantes peruanos, nuestro equipo de moderación en <strong className="text-emerald-400">ATPDev</strong> cotejará el RUC con SUNAT y comprobará el portal oficial antes de activarla en vivo.
+            Para garantizar la seguridad de miles de postulantes peruanos, nuestro equipo de moderación en <strong className="text-emerald-700 dark:text-emerald-400">ATPDev</strong> cotejará el RUC con SUNAT y comprobará el portal oficial antes de activarla en vivo.
           </p>
         </div>
 
@@ -746,7 +746,7 @@ export default function PublicarFormClient() {
           </div>
           <div className="flex justify-between text-slate-400">
             <span>Régimen / Puesto:</span>
-            <span className="text-amber-400 truncate max-w-[220px]">{formData.sector_type} · {formData.title}</span>
+            <span className="text-amber-700 dark:text-amber-400 truncate max-w-[220px]">{formData.sector_type} · {formData.title}</span>
           </div>
           {formData.contact_email && (
             <div className="flex justify-between text-slate-400">
@@ -776,13 +776,13 @@ export default function PublicarFormClient() {
 
         {/* Ecosistema ATPDev Solutions Card */}
         <div className="max-w-lg mx-auto p-4 rounded-2xl bg-gradient-to-r from-emerald-950/40 to-slate-900 border border-emerald-500/20 text-left flex items-start gap-3.5">
-          <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0 mt-0.5">
+          <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 shrink-0 mt-0.5">
             <ShieldCheck size={18} />
           </div>
           <div className="space-y-1">
-            <h4 className="text-xs font-bold text-white font-display flex items-center gap-1.5">
+            <h4 className="text-xs font-bold text-slate-900 dark:text-white font-display flex items-center gap-1.5">
               <span>Ecosistema Tecnológico ATPDev</span>
-              <span className="text-[10px] text-emerald-400 font-mono bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">Oficial</span>
+              <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-mono bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">Oficial</span>
             </h4>
             <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-snug">
               ¿Tu entidad o empresa requiere digitalizar legajos, automatizar convocatorias o desarrollar software a medida?
@@ -791,7 +791,7 @@ export default function PublicarFormClient() {
               href="https://atpdev.dev" 
               target="_blank" 
               rel="noopener noreferrer" 
-              className="inline-flex items-center gap-1 text-[11px] text-emerald-400 hover:text-emerald-300 font-mono font-semibold underline pt-0.5"
+              className="inline-flex items-center gap-1 text-[11px] text-emerald-700 dark:text-emerald-400 hover:text-emerald-300 font-mono font-semibold underline pt-0.5"
             >
               <span>Conoce nuestras soluciones en atpdev.dev</span>
               <ExternalLink size={11} />
@@ -813,7 +813,7 @@ export default function PublicarFormClient() {
               setSuccessData(null);
               resetForm();
             }}
-            className="px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold font-display transition-all border border-slate-200 dark:border-white/10 cursor-pointer"
+            className="px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold font-display transition-all border border-slate-200 dark:border-white/10 cursor-pointer"
           >
             Registrar Otra Solicitud
           </button>
@@ -838,11 +838,11 @@ export default function PublicarFormClient() {
       <div className="p-4 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-white/10 shadow-lg space-y-2">
         <div className="flex items-center justify-between text-xs">
           <div className="flex items-center gap-2">
-            <Zap size={15} className={formProgress === 100 ? "text-emerald-400" : "text-amber-400"} />
-            <span className="font-bold text-white font-display">Llenado Inteligente y Verificación Oficial</span>
+            <Zap size={15} className={formProgress === 100 ? "text-emerald-700 dark:text-emerald-400" : "text-amber-700 dark:text-amber-400"} />
+            <span className="font-bold text-slate-900 dark:text-white font-display">Llenado Inteligente y Verificación Oficial</span>
           </div>
           <div className="font-mono text-xs">
-            <span className={formProgress === 100 ? "text-emerald-400 font-bold" : "text-slate-700 dark:text-slate-300"}>
+            <span className={formProgress === 100 ? "text-emerald-700 dark:text-emerald-400 font-bold" : "text-slate-700 dark:text-slate-300"}>
               {formProgress}% Completado
             </span>
           </div>
@@ -917,21 +917,21 @@ export default function PublicarFormClient() {
           <div className="flex items-center gap-2.5 text-slate-900 dark:text-white font-bold font-display text-base">
             <div className={`p-2 rounded-xl border ${
               section1HasErrors && hasSubmitted 
-                ? 'bg-rose-500/10 border-rose-500/30 text-rose-400' 
-                : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+                ? 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400' 
+                : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400'
             }`}>
               <Building2 size={18} />
             </div>
             <span>1. Información de la Entidad o Empresa</span>
           </div>
           {section1HasErrors && hasSubmitted ? (
-            <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1 font-bold">
+            <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 flex items-center gap-1 font-bold">
               <AlertCircle size={12} />
               <span>Corregir en esta sección</span>
             </span>
           ) : (
             <span className="text-[11px] font-mono text-slate-400">
-              Campos con <span className="text-rose-400 font-bold">*</span> obligatorios
+              Campos con <span className="text-rose-600 dark:text-rose-400 font-bold">*</span> obligatorios
             </span>
           )}
         </div>
@@ -940,7 +940,7 @@ export default function PublicarFormClient() {
         <div className="space-y-2 p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200/80 dark:border-white/5">
           <div className="flex items-center justify-between text-xs">
             <span className="text-slate-700 dark:text-slate-300 font-bold font-display flex items-center gap-1.5">
-              <Zap size={13} className="text-emerald-400" />
+              <Zap size={13} className="text-emerald-700 dark:text-emerald-400" />
               <span>Relleno Rápido 1-Clic para Entidades del Estado:</span>
             </span>
             <span className="text-[10px] text-slate-400 font-mono hidden sm:inline">Autocompleta Nombre, RUC y Portal Oficial</span>
@@ -953,7 +953,7 @@ export default function PublicarFormClient() {
                 onClick={() => handleSelectEntity(ent)}
                 className="entity-quick-btn px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 hover:bg-emerald-950 text-[11px] font-mono text-slate-700 dark:text-slate-300 hover:text-emerald-300 border border-slate-200 dark:border-white/10 hover:border-emerald-500/40 transition-all cursor-pointer flex items-center gap-1 shadow-sm"
               >
-                <span className="font-bold text-white hover:text-emerald-400">{ent.short}</span>
+                <span className="font-bold text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-400">{ent.short}</span>
               </button>
             ))}
           </div>
@@ -967,18 +967,18 @@ export default function PublicarFormClient() {
                 htmlFor="field-entity_name" 
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.entity_name && (hasSubmitted || touchedFields.entity_name) 
-                    ? 'text-rose-400 font-bold' 
+                    ? 'text-rose-600 dark:text-rose-400 font-bold' 
                     : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
-                Nombre Oficial de la Institución / Empresa <span className="text-rose-400">*</span>
+                Nombre Oficial de la Institución / Empresa <span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               {fieldErrors.entity_name && (hasSubmitted || touchedFields.entity_name) ? (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30">
                   Campo requerido
                 </span>
               ) : filteredEntities.length > 0 && showSuggestions ? (
-                <span className="text-[10px] font-mono text-emerald-400 flex items-center gap-1">
+                <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
                   <Search size={11} />
                   <span>Sugerencias activas</span>
                 </span>
@@ -1001,17 +1001,17 @@ export default function PublicarFormClient() {
                 className={getInputClasses('entity_name')}
               />
               {formData.entity_name.trim().length >= 3 && !fieldErrors.entity_name && (
-                <Check size={18} className="absolute right-3.5 top-3.5 text-emerald-400 pointer-events-none" />
+                <Check size={18} className="absolute right-3.5 top-3.5 text-emerald-700 dark:text-emerald-400 pointer-events-none" />
               )}
               {fieldErrors.entity_name && (hasSubmitted || touchedFields.entity_name) && (
-                <AlertCircle size={18} className="absolute right-3.5 top-3.5 text-rose-400 pointer-events-none" />
+                <AlertCircle size={18} className="absolute right-3.5 top-3.5 text-rose-600 dark:text-rose-400 pointer-events-none" />
               )}
             </div>
 
             {/* Error debajo del campo con marco rojo destacado */}
             {fieldErrors.entity_name && (hasSubmitted || touchedFields.entity_name) && (
-              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
-                <AlertCircle size={14} className="text-rose-400 shrink-0" />
+              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
+                <AlertCircle size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
                 <span>{fieldErrors.entity_name}</span>
               </div>
             )}
@@ -1020,7 +1020,7 @@ export default function PublicarFormClient() {
             {showSuggestions && filteredEntities.length > 0 && (
               <div className="absolute z-30 top-full left-0 right-0 mt-1.5 bg-white dark:bg-slate-900 border border-emerald-500/40 rounded-2xl p-2 shadow-2xl space-y-1 backdrop-blur-xl">
                 <div className="text-[10px] font-mono uppercase text-slate-400 px-2.5 py-1 flex items-center gap-1 border-b border-slate-200/80 dark:border-white/5 pb-1.5">
-                  <Building2 size={11} className="text-emerald-400" />
+                  <Building2 size={11} className="text-emerald-700 dark:text-emerald-400" />
                   <span>Entidades coincidentes (Clic para autocompletar RUC y portal):</span>
                 </div>
                 {filteredEntities.map((ent, idx) => (
@@ -1028,13 +1028,13 @@ export default function PublicarFormClient() {
                     key={idx}
                     type="button"
                     onClick={() => handleSelectEntity(ent)}
-                    className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs text-slate-200 hover:text-white transition-all flex items-center justify-between gap-2 group cursor-pointer"
+                    className="w-full text-left px-3 py-2.5 rounded-xl hover:bg-slate-800 text-xs text-slate-700 dark:text-slate-200 hover:text-white transition-all flex items-center justify-between gap-2 group cursor-pointer"
                   >
                     <div className="truncate">
-                      <span className="font-bold text-white group-hover:text-emerald-400">{ent.name}</span>
+                      <span className="font-bold text-slate-900 dark:text-white group-hover:text-emerald-400">{ent.name}</span>
                       <span className="text-[11px] text-slate-400 ml-2 font-mono">RUC: {ent.ruc}</span>
                     </div>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
                       Auto-rellenar
                     </span>
                   </button>
@@ -1050,7 +1050,7 @@ export default function PublicarFormClient() {
                 htmlFor="field-entity_ruc" 
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.entity_ruc && (hasSubmitted || touchedFields.entity_ruc) 
-                    ? 'text-rose-400 font-bold' 
+                    ? 'text-rose-600 dark:text-rose-400 font-bold' 
                     : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
@@ -1058,12 +1058,12 @@ export default function PublicarFormClient() {
               </label>
               <div className="text-[10px] font-mono">
                 {formData.entity_ruc.length === 11 && (formData.entity_ruc.startsWith('10') || formData.entity_ruc.startsWith('20') || formData.entity_ruc.startsWith('15')) ? (
-                  <span className="text-emerald-400 font-bold flex items-center gap-1 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                  <span className="text-emerald-700 dark:text-emerald-400 font-bold flex items-center gap-1 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                     <Check size={11} />
                     <span>✓ RUC SUNAT Válido</span>
                   </span>
                 ) : formData.entity_ruc.length > 0 ? (
-                  <span className="text-amber-400 font-mono bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
+                  <span className="text-amber-700 dark:text-amber-400 font-mono bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
                     {formData.entity_ruc.length}/11 dígitos
                   </span>
                 ) : (
@@ -1085,17 +1085,17 @@ export default function PublicarFormClient() {
                 className={`${getInputClasses('entity_ruc')} font-mono`}
               />
               {formData.entity_ruc.length === 11 && !fieldErrors.entity_ruc && (
-                <Check size={18} className="absolute right-3.5 top-3.5 text-emerald-400 pointer-events-none" />
+                <Check size={18} className="absolute right-3.5 top-3.5 text-emerald-700 dark:text-emerald-400 pointer-events-none" />
               )}
               {fieldErrors.entity_ruc && (hasSubmitted || touchedFields.entity_ruc) && (
-                <AlertCircle size={18} className="absolute right-3.5 top-3.5 text-rose-400 pointer-events-none" />
+                <AlertCircle size={18} className="absolute right-3.5 top-3.5 text-rose-600 dark:text-rose-400 pointer-events-none" />
               )}
             </div>
 
             {/* Error debajo del campo en rojo */}
             {fieldErrors.entity_ruc && (hasSubmitted || touchedFields.entity_ruc) && (
-              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
-                <AlertCircle size={14} className="text-rose-400 shrink-0" />
+              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
+                <AlertCircle size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
                 <span>{fieldErrors.entity_ruc}</span>
               </div>
             )}
@@ -1104,7 +1104,7 @@ export default function PublicarFormClient() {
           {/* Régimen Laboral */}
           <div>
             <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-1.5">
-              Régimen de Contratación <span className="text-rose-400">*</span>
+              Régimen de Contratación <span className="text-rose-600 dark:text-rose-400">*</span>
             </label>
             <select
               name="sector_type"
@@ -1121,7 +1121,7 @@ export default function PublicarFormClient() {
           {/* Ubicación / Región */}
           <div>
             <label className="block text-xs font-mono text-slate-700 dark:text-slate-300 mb-1.5">
-              Ubicación / Región <span className="text-rose-400">*</span>
+              Ubicación / Región <span className="text-rose-600 dark:text-rose-400">*</span>
             </label>
             <select
               name="region"
@@ -1140,10 +1140,10 @@ export default function PublicarFormClient() {
         <div className="pt-4 border-t border-slate-200 dark:border-white/10 space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <label className="block text-xs font-display font-bold text-white flex items-center gap-2">
-                <ImageIcon size={16} className="text-emerald-400" />
+              <label className="block text-xs font-display font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                <ImageIcon size={16} className="text-emerald-700 dark:text-emerald-400" />
                 <span>Logo Oficial o Afiche Institucional de la Convocatoria</span>
-                <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                   Recomendado
                 </span>
               </label>
@@ -1204,11 +1204,11 @@ export default function PublicarFormClient() {
           {logoSourceMode === 'upload' && (
             <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border-2 border-dashed border-slate-300 dark:border-white/20 hover:border-emerald-500/50 transition-all flex flex-col sm:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0 shadow-inner">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0 shadow-inner">
                   <Upload size={22} />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-white font-display">
+                  <h4 className="text-xs font-bold text-slate-900 dark:text-white font-display">
                     Seleccionar imagen o afiche de tu dispositivo
                   </h4>
                   <p className="text-[11px] text-slate-400 font-mono">
@@ -1228,7 +1228,7 @@ export default function PublicarFormClient() {
                 />
                 <label
                   htmlFor="logo-file-input"
-                  className="w-full sm:w-auto text-center px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-bold font-display border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:border-white/20 transition-all cursor-pointer shadow-sm"
+                  className="w-full sm:w-auto text-center px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 text-xs font-bold font-display border border-slate-200 dark:border-white/10 hover:border-slate-300 dark:border-white/20 transition-all cursor-pointer shadow-sm"
                 >
                   Explorar Archivo...
                 </label>
@@ -1285,8 +1285,8 @@ export default function PublicarFormClient() {
           )}
 
           {logoUploadError && (
-            <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs font-mono flex items-center gap-2">
-              <AlertCircle size={15} className="text-rose-400 shrink-0" />
+            <div className="p-3 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-mono flex items-center gap-2">
+              <AlertCircle size={15} className="text-rose-600 dark:text-rose-400 shrink-0" />
               <span>{logoUploadError}</span>
             </div>
           )}
@@ -1296,18 +1296,18 @@ export default function PublicarFormClient() {
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-emerald-500/40 space-y-3 shadow-inner animate-fadeIn">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 size={15} className="text-emerald-400" />
-                  <span className="text-xs font-bold text-white font-display">
+                  <CheckCircle2 size={15} className="text-emerald-700 dark:text-emerald-400" />
+                  <span className="text-xs font-bold text-slate-900 dark:text-white font-display">
                     Logo / Afiche cargado y listo para publicar
                   </span>
-                  <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                  <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                     Vista Previa Oficial
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={handleRemoveLogo}
-                  className="text-xs font-mono text-rose-400 hover:text-rose-300 flex items-center gap-1 hover:underline cursor-pointer"
+                  className="text-xs font-mono text-rose-600 dark:text-rose-400 hover:text-rose-300 flex items-center gap-1 hover:underline cursor-pointer"
                 >
                   <Trash2 size={12} />
                   <span>Quitar imagen</span>
@@ -1335,7 +1335,7 @@ export default function PublicarFormClient() {
             </div>
           ) : (
             <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/40 border border-slate-200/80 dark:border-white/5 flex items-center gap-3 text-xs text-slate-400">
-              <Info size={16} className="text-cyan-400 shrink-0" />
+              <Info size={16} className="text-cyan-700 dark:text-cyan-400 shrink-0" />
               <span>
                 <strong>Nota:</strong> Si no adjuntas imagen, Chamba Pro vinculará automáticamente el escudo oficial o logo institucional registrado en nuestra base de datos.
               </span>
@@ -1352,15 +1352,15 @@ export default function PublicarFormClient() {
           <div className="flex items-center gap-2.5 text-slate-900 dark:text-white font-bold font-display text-base">
             <div className={`p-2 rounded-xl border ${
               section2HasErrors && hasSubmitted 
-                ? 'bg-rose-500/10 border-rose-500/30 text-rose-400' 
-                : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+                ? 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400' 
+                : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400'
             }`}>
               <Briefcase size={18} />
             </div>
             <span>2. Datos de la Convocatoria y Perfil del Puesto</span>
           </div>
           {section2HasErrors && hasSubmitted && (
-            <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1 font-bold">
+            <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 flex items-center gap-1 font-bold">
               <AlertCircle size={12} />
               <span>Campos requeridos pendientes</span>
             </span>
@@ -1375,14 +1375,14 @@ export default function PublicarFormClient() {
                 htmlFor="field-title" 
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.title && (hasSubmitted || touchedFields.title) 
-                    ? 'text-rose-400 font-bold' 
+                    ? 'text-rose-600 dark:text-rose-400 font-bold' 
                     : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
-                Título del Puesto / Código de Proceso <span className="text-rose-400">*</span>
+                Título del Puesto / Código de Proceso <span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               {fieldErrors.title && (hasSubmitted || touchedFields.title) && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30">
                   Campo requerido
                 </span>
               )}
@@ -1396,7 +1396,7 @@ export default function PublicarFormClient() {
                   key={idx}
                   type="button"
                   onClick={() => handleAddTitlePrefix(pref)}
-                  className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-700 dark:text-slate-300 hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 hover:border-emerald-500/30 transition-all cursor-pointer"
+                  className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-700 dark:text-slate-300 hover:text-emerald-700 dark:hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 hover:border-emerald-500/30 transition-all cursor-pointer"
                 >
                   {pref}
                 </button>
@@ -1415,15 +1415,15 @@ export default function PublicarFormClient() {
                 className={getInputClasses('title')}
               />
               {formData.title.trim().length >= 5 && !fieldErrors.title && (
-                <Check size={18} className="absolute right-3.5 top-3.5 text-emerald-400 pointer-events-none" />
+                <Check size={18} className="absolute right-3.5 top-3.5 text-emerald-700 dark:text-emerald-400 pointer-events-none" />
               )}
               {fieldErrors.title && (hasSubmitted || touchedFields.title) && (
-                <AlertCircle size={18} className="absolute right-3.5 top-3.5 text-rose-400 pointer-events-none" />
+                <AlertCircle size={18} className="absolute right-3.5 top-3.5 text-rose-600 dark:text-rose-400 pointer-events-none" />
               )}
             </div>
             {fieldErrors.title && (hasSubmitted || touchedFields.title) && (
-              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
-                <AlertCircle size={14} className="text-rose-400 shrink-0" />
+              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
+                <AlertCircle size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
                 <span>{fieldErrors.title}</span>
               </div>
             )}
@@ -1436,11 +1436,11 @@ export default function PublicarFormClient() {
                 htmlFor="field-vacancies_count" 
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.vacancies_count && (hasSubmitted || touchedFields.vacancies_count) 
-                    ? 'text-rose-400 font-bold' 
+                    ? 'text-rose-600 dark:text-rose-400 font-bold' 
                     : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
-                Número de Vacantes <span className="text-rose-400">*</span>
+                Número de Vacantes <span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               <div className="flex items-center gap-1">
                 {[1, 2, 5, 10].map(cnt => (
@@ -1471,7 +1471,7 @@ export default function PublicarFormClient() {
               <button
                 type="button"
                 onClick={() => adjustVacancies(-1)}
-                className="w-12 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-200 dark:border-white/10 flex items-center justify-center font-bold transition-all shrink-0 cursor-pointer"
+                className="w-12 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 flex items-center justify-center font-bold transition-all shrink-0 cursor-pointer"
                 title="Disminuir vacante"
               >
                 <Minus size={16} />
@@ -1489,15 +1489,15 @@ export default function PublicarFormClient() {
               <button
                 type="button"
                 onClick={() => adjustVacancies(1)}
-                className="w-12 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-200 dark:border-white/10 flex items-center justify-center font-bold transition-all shrink-0 cursor-pointer"
+                className="w-12 h-11 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-white/10 flex items-center justify-center font-bold transition-all shrink-0 cursor-pointer"
                 title="Aumentar vacante"
               >
                 <Plus size={16} />
               </button>
             </div>
             {fieldErrors.vacancies_count && (hasSubmitted || touchedFields.vacancies_count) && (
-              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
-                <AlertCircle size={14} className="text-rose-400 shrink-0" />
+              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
+                <AlertCircle size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
                 <span>{fieldErrors.vacancies_count}</span>
               </div>
             )}
@@ -1510,14 +1510,14 @@ export default function PublicarFormClient() {
                 htmlFor="field-salary_text" 
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.salary_text && (hasSubmitted || touchedFields.salary_text) 
-                    ? 'text-rose-400 font-bold' 
+                    ? 'text-rose-600 dark:text-rose-400 font-bold' 
                     : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
-                Remuneración Mensual (Soles) <span className="text-rose-400">*</span>
+                Remuneración Mensual (Soles) <span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               {fieldErrors.salary_text && (hasSubmitted || touchedFields.salary_text) && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30">
                   Campo requerido
                 </span>
               )}
@@ -1535,10 +1535,10 @@ export default function PublicarFormClient() {
                 className={getInputClasses('salary_text')}
               />
               {formData.salary_text && !fieldErrors.salary_text && (
-                <Check size={18} className="absolute right-3.5 top-3.5 text-emerald-400 pointer-events-none" />
+                <Check size={18} className="absolute right-3.5 top-3.5 text-emerald-700 dark:text-emerald-400 pointer-events-none" />
               )}
               {fieldErrors.salary_text && (hasSubmitted || touchedFields.salary_text) && (
-                <AlertCircle size={18} className="absolute right-3.5 top-3.5 text-rose-400 pointer-events-none" />
+                <AlertCircle size={18} className="absolute right-3.5 top-3.5 text-rose-600 dark:text-rose-400 pointer-events-none" />
               )}
             </div>
 
@@ -1556,7 +1556,7 @@ export default function PublicarFormClient() {
                       return next;
                     });
                   }}
-                  className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 hover:border-emerald-500/30 transition-all cursor-pointer"
+                  className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 hover:border-emerald-500/30 transition-all cursor-pointer"
                 >
                   {sal.split(' ')[0]} {sal.split(' ')[1]}
                 </button>
@@ -1564,8 +1564,8 @@ export default function PublicarFormClient() {
             </div>
 
             {fieldErrors.salary_text && (hasSubmitted || touchedFields.salary_text) && (
-              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
-                <AlertCircle size={14} className="text-rose-400 shrink-0" />
+              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
+                <AlertCircle size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
                 <span>{fieldErrors.salary_text}</span>
               </div>
             )}
@@ -1629,14 +1629,14 @@ export default function PublicarFormClient() {
                 htmlFor="field-end_date" 
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.end_date && (hasSubmitted || touchedFields.end_date) 
-                    ? 'text-rose-400 font-bold' 
+                    ? 'text-rose-600 dark:text-rose-400 font-bold' 
                     : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
-                Fecha Límite de Postulación <span className="text-rose-400">*</span>
+                Fecha Límite de Postulación <span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               {fieldErrors.end_date && (hasSubmitted || touchedFields.end_date) && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30">
                   Campo requerido
                 </span>
               )}
@@ -1659,36 +1659,36 @@ export default function PublicarFormClient() {
               <button
                 type="button"
                 onClick={() => setDeadlineDays(7)}
-                className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 transition-all cursor-pointer"
+                className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 transition-all cursor-pointer"
               >
                 +7 días (Urgente)
               </button>
               <button
                 type="button"
                 onClick={() => setDeadlineDays(14)}
-                className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 transition-all cursor-pointer"
+                className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 transition-all cursor-pointer"
               >
                 +14 días (Estándar)
               </button>
               <button
                 type="button"
                 onClick={() => setDeadlineDays(30)}
-                className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 transition-all cursor-pointer"
+                className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 transition-all cursor-pointer"
               >
                 +30 días
               </button>
               <button
                 type="button"
                 onClick={setDeadlineEndOfMonth}
-                className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 transition-all cursor-pointer"
+                className="px-2 py-0.5 rounded-lg bg-slate-50 dark:bg-slate-950 hover:bg-slate-800 text-[10px] font-mono text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-400 border border-slate-200/80 dark:border-white/5 transition-all cursor-pointer"
               >
                 Fin de mes
               </button>
             </div>
 
             {fieldErrors.end_date && (hasSubmitted || touchedFields.end_date) && (
-              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
-                <AlertCircle size={14} className="text-rose-400 shrink-0" />
+              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
+                <AlertCircle size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
                 <span>{fieldErrors.end_date}</span>
               </div>
             )}
@@ -1735,15 +1735,15 @@ export default function PublicarFormClient() {
           <div className="flex items-center gap-2.5 text-slate-900 dark:text-white font-bold font-display text-base">
             <div className={`p-2 rounded-xl border ${
               section3HasErrors && hasSubmitted 
-                ? 'bg-rose-500/10 border-rose-500/30 text-rose-400' 
-                : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+                ? 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400' 
+                : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400'
             }`}>
               <FileText size={18} />
             </div>
             <span>3. Documentación Oficial y Enlaces de Postulación</span>
           </div>
           {section3HasErrors && hasSubmitted && (
-            <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30 flex items-center gap-1 font-bold">
+            <span className="text-[11px] font-mono px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 flex items-center gap-1 font-bold">
               <AlertCircle size={12} />
               <span>URL requerida</span>
             </span>
@@ -1758,18 +1758,18 @@ export default function PublicarFormClient() {
                 htmlFor="field-apply_url" 
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.apply_url && (hasSubmitted || touchedFields.apply_url) 
-                    ? 'text-rose-400 font-bold' 
+                    ? 'text-rose-600 dark:text-rose-400 font-bold' 
                     : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
-                Portal Oficial de Postulación / Mesa de Partes Virtual <span className="text-rose-400">*</span>
+                Portal Oficial de Postulación / Mesa de Partes Virtual <span className="text-rose-600 dark:text-rose-400">*</span>
               </label>
               {formData.apply_url && (formData.apply_url.startsWith('http://') || formData.apply_url.startsWith('https://')) && (
                 <a
                   href={formData.apply_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[11px] font-mono text-emerald-400 hover:text-emerald-300 flex items-center gap-1 hover:underline"
+                  className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 hover:text-emerald-300 flex items-center gap-1 hover:underline"
                 >
                   <span>Probar enlace</span>
                   <ExternalLink size={12} />
@@ -1789,18 +1789,18 @@ export default function PublicarFormClient() {
                 className={`${getInputClasses('apply_url')} font-mono`}
               />
               {formData.apply_url && !fieldErrors.apply_url && (
-                <Check size={18} className="absolute right-3.5 top-3.5 text-emerald-400 pointer-events-none" />
+                <Check size={18} className="absolute right-3.5 top-3.5 text-emerald-700 dark:text-emerald-400 pointer-events-none" />
               )}
               {fieldErrors.apply_url && (hasSubmitted || touchedFields.apply_url) && (
-                <AlertCircle size={18} className="absolute right-3.5 top-3.5 text-rose-400 pointer-events-none" />
+                <AlertCircle size={18} className="absolute right-3.5 top-3.5 text-rose-600 dark:text-rose-400 pointer-events-none" />
               )}
             </div>
             <p className="text-[11px] text-slate-400 mt-1">
               URL directa donde los postulantes cargarán anexos o se registrarán. (Agrega https:// automáticamente si se omite).
             </p>
             {fieldErrors.apply_url && (hasSubmitted || touchedFields.apply_url) && (
-              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
-                <AlertCircle size={14} className="text-rose-400 shrink-0" />
+              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
+                <AlertCircle size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
                 <span>{fieldErrors.apply_url}</span>
               </div>
             )}
@@ -1817,7 +1817,7 @@ export default function PublicarFormClient() {
                   href={formData.bases_pdf_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="text-[11px] font-mono text-emerald-400 hover:text-emerald-300 flex items-center gap-1 hover:underline"
+                  className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 hover:text-emerald-300 flex items-center gap-1 hover:underline"
                 >
                   <span>Abrir bases</span>
                   <ExternalLink size={12} />
@@ -1848,8 +1848,8 @@ export default function PublicarFormClient() {
           <div className="flex items-center gap-2.5 text-slate-900 dark:text-white font-bold font-display text-base">
             <div className={`p-2 rounded-xl border ${
               section4HasErrors && hasSubmitted 
-                ? 'bg-rose-500/10 border-rose-500/30 text-rose-400' 
-                : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
+                ? 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400' 
+                : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-700 dark:text-emerald-400'
             }`}>
               <Mail size={18} />
             </div>
@@ -1866,14 +1866,14 @@ export default function PublicarFormClient() {
                 htmlFor="field-contact_email" 
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.contact_email && (hasSubmitted || touchedFields.contact_email) 
-                    ? 'text-rose-400 font-bold' 
+                    ? 'text-rose-600 dark:text-rose-400 font-bold' 
                     : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 Correo Institucional de Consultas
               </label>
               {fieldErrors.contact_email && (hasSubmitted || touchedFields.contact_email) && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30">
                   Formato incorrecto
                 </span>
               )}
@@ -1891,15 +1891,15 @@ export default function PublicarFormClient() {
                 className={`${getInputClasses('contact_email')} font-mono`}
               />
               {formData.contact_email && !fieldErrors.contact_email && (
-                <Check size={18} className="absolute right-3.5 top-3.5 text-emerald-400 pointer-events-none" />
+                <Check size={18} className="absolute right-3.5 top-3.5 text-emerald-700 dark:text-emerald-400 pointer-events-none" />
               )}
               {fieldErrors.contact_email && (hasSubmitted || touchedFields.contact_email) && (
-                <AlertCircle size={18} className="absolute right-3.5 top-3.5 text-rose-400 pointer-events-none" />
+                <AlertCircle size={18} className="absolute right-3.5 top-3.5 text-rose-600 dark:text-rose-400 pointer-events-none" />
               )}
             </div>
             {fieldErrors.contact_email && (hasSubmitted || touchedFields.contact_email) && (
-              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
-                <AlertCircle size={14} className="text-rose-400 shrink-0" />
+              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
+                <AlertCircle size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
                 <span>{fieldErrors.contact_email}</span>
               </div>
             )}
@@ -1912,14 +1912,14 @@ export default function PublicarFormClient() {
                 htmlFor="field-contact_phone" 
                 className={`block text-xs font-mono transition-colors ${
                   fieldErrors.contact_phone && (hasSubmitted || touchedFields.contact_phone) 
-                    ? 'text-rose-400 font-bold' 
+                    ? 'text-rose-600 dark:text-rose-400 font-bold' 
                     : 'text-slate-700 dark:text-slate-300'
                 }`}
               >
                 Teléfono / Central Telefónica
               </label>
               {fieldErrors.contact_phone && (hasSubmitted || touchedFields.contact_phone) && (
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30">
                   Número incompleto
                 </span>
               )}
@@ -1937,15 +1937,15 @@ export default function PublicarFormClient() {
                 className={`${getInputClasses('contact_phone')} font-mono`}
               />
               {formData.contact_phone && !fieldErrors.contact_phone && (
-                <Check size={18} className="absolute right-3.5 top-3.5 text-emerald-400 pointer-events-none" />
+                <Check size={18} className="absolute right-3.5 top-3.5 text-emerald-700 dark:text-emerald-400 pointer-events-none" />
               )}
               {fieldErrors.contact_phone && (hasSubmitted || touchedFields.contact_phone) && (
-                <AlertCircle size={18} className="absolute right-3.5 top-3.5 text-rose-400 pointer-events-none" />
+                <AlertCircle size={18} className="absolute right-3.5 top-3.5 text-rose-600 dark:text-rose-400 pointer-events-none" />
               )}
             </div>
             {fieldErrors.contact_phone && (hasSubmitted || touchedFields.contact_phone) && (
-              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
-                <AlertCircle size={14} className="text-rose-400 shrink-0" />
+              <div className="p-2.5 rounded-xl bg-rose-950/60 border border-rose-500/40 text-rose-700 dark:text-rose-300 text-xs font-mono flex items-center gap-2 mt-2 animate-fadeIn shadow-sm">
+                <AlertCircle size={14} className="text-rose-600 dark:text-rose-400 shrink-0" />
                 <span>{fieldErrors.contact_phone}</span>
               </div>
             )}
