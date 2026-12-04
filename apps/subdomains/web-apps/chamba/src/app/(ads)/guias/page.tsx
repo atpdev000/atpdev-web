@@ -190,7 +190,7 @@ export default function GuiasIndexPage() {
             <div className="flex flex-wrap gap-4 pt-2">
               <Link
                 href="/empleos"
-                className="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs font-display flex items-center gap-2 transition-all shadow-md"
+                className="px-5 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 border border-transparent dark:border-emerald-500/40 text-white font-bold text-xs font-display flex items-center gap-2 transition-all shadow-md"
               >
                 <Search size={14} />
                 Explorar Convocatorias Vigentes

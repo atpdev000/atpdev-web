@@ -1159,8 +1159,8 @@ export default function PublicarFormClient() {
                 onClick={() => setLogoSourceMode('upload')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                   logoSourceMode === 'upload'
-                    ? 'btn-brand-accent text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-emerald-700 text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Upload size={12} />
@@ -1177,8 +1177,8 @@ export default function PublicarFormClient() {
                 }}
                 className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                   logoSourceMode === 'web'
-                    ? 'btn-brand-accent text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-emerald-700 text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Globe size={12} />
@@ -1190,8 +1190,8 @@ export default function PublicarFormClient() {
                 onClick={() => setLogoSourceMode('url')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                   logoSourceMode === 'url'
-                    ? 'btn-brand-accent text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'bg-emerald-700 text-white shadow-sm'
+                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Link2 size={12} />

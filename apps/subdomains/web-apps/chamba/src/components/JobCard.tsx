@@ -189,7 +189,7 @@ export function JobCard({ job }: JobCardProps) {
           </a>
           <Link
             href={`/empleos/${job.slug}`}
-            className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-bold text-xs transition-colors inline-flex items-center gap-1.5 group/btn"
+            className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 border border-transparent dark:border-emerald-500/40 text-white font-bold text-xs transition-colors inline-flex items-center gap-1.5 group/btn"
             aria-label={`Ver detalles, bases y requisitos de ${cleanTitle}`}
           >
             <span>Ver plaza</span>

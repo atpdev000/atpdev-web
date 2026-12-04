@@ -389,7 +389,7 @@ export default function CrearCvCasPage() {
               </Link>
               <Link
                 href="/empleos"
-                className="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm"
+                className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 border border-transparent dark:border-emerald-500/40 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm"
               >
                 <span>Ver Convocatorias CAS</span>
                 <ArrowRight size={13} />

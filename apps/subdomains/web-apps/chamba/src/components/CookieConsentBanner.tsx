@@ -104,7 +104,7 @@ export function CookieConsentBanner() {
             </h4>
             <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
               Utilizamos cookies técnicas y de publicidad (Google AdSense) para optimizar tu experiencia y mantener la plataforma 100% gratuita. Puedes consultar nuestra{' '}
-              <Link href="/politica-de-privacidad" className="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline">
+              <Link href="/politica-de-privacidad" className="text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">
                 Política de Privacidad
               </Link>.
             </p>

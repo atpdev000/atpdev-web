@@ -404,7 +404,7 @@ export default async function GuiaDetailPage({ params }: PageProps) {
 
           <Link
             href="/empleos"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs font-display transition-all shadow-sm"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 border border-transparent dark:border-emerald-500/40 text-white font-bold text-xs font-display transition-all shadow-sm"
           >
             <span>Ver Convocatorias Abiertas</span>
             <ChevronRight size={14} />

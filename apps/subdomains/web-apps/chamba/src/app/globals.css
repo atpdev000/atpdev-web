@@ -18,6 +18,7 @@
 
   .dark,
   html.dark {
+    color-scheme: dark;
     --bg-main: #090e1a;
     --surface: #111827;
     --surface-subtle: #172033;
@@ -196,34 +197,52 @@ html.dark .gold-neon-glow {
   color: #f59e0b;
 }
 
-/* Primary Action Button — Civic Emerald Precision */
+/* Primary Action Button — Civic Emerald Precision (WCAG AA 5.48:1 in Both Modes) */
 .btn-brand-gradient {
-  background: #047857;
+  background: linear-gradient(135deg, #047857 0%, #0f766e 100%);
   color: #ffffff !important;
   font-weight: 700;
   border: 1px solid #065f46;
-  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: background-color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
 }
 
 .btn-brand-gradient:hover {
-  background: #065f46;
+  background: linear-gradient(135deg, #065f46 0%, #115e59 100%);
   border-color: #064e3b;
-  box-shadow: 0 6px 16px -4px rgba(4, 120, 87, 0.32);
+  box-shadow: 0 6px 16px -4px rgba(4, 120, 87, 0.35);
 }
 
 .dark .btn-brand-gradient,
 html.dark .btn-brand-gradient {
-  background: #059669;
+  background: linear-gradient(135deg, #047857 0%, #0f766e 100%);
   color: #ffffff !important;
-  border: 1px solid #10b981;
+  border: 1px solid rgba(52, 211, 153, 0.38);
 }
 
 .dark .btn-brand-gradient:hover,
 html.dark .btn-brand-gradient:hover {
-  background: #10b981;
-  color: #022c22 !important;
-  border-color: #34d399;
-  box-shadow: 0 6px 18px -4px rgba(16, 185, 129, 0.35);
+  background: linear-gradient(135deg, #059669 0%, #0d9488 100%);
+  color: #ffffff !important;
+  border-color: rgba(52, 211, 153, 0.6);
+  box-shadow: 0 6px 18px -4px rgba(16, 185, 129, 0.38);
+}
+
+.btn-brand-gradient *,
+.btn-brand-accent * {
+  color: #ffffff !important;
+}
+
+.btn-brand-accent {
+  background-color: #047857 !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+  border: 1px solid rgba(52, 211, 153, 0.28) !important;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease !important;
+}
+
+.btn-brand-accent:hover {
+  background-color: #065f46 !important;
+  box-shadow: 0 6px 18px -4px rgba(4, 120, 87, 0.45) !important;
 }
 
 /* Badges - Disciplined High-Contrast */
@@ -437,6 +456,7 @@ html.dark .btn-brand-gradient:hover {
    CHAMBA PRO - LIGHT MODE THEME OVERRIDES
    ============================================================ */
 html.light {
+  color-scheme: light;
   --bg-main: #f8fafc;
   --text-main: #0f172a;
   --card-bg: rgba(255, 255, 255, 0.98);
@@ -616,7 +636,8 @@ html.light .salary-pill {
 /* WCAG AA/AAA High-Contrast Semantic Colors in Light Mode (all >= 5.0:1 on #ffffff) */
 html.light .text-amber-200,
 html.light .text-amber-300,
-html.light .text-amber-400 {
+html.light .text-amber-400,
+html.light .text-amber-600 {
   color: #b45309 !important;
 }
 html.light .bg-amber-500\/10,
@@ -629,7 +650,8 @@ html.light .bg-amber-500\/20 {
 html.light .text-emerald-200,
 html.light .text-emerald-300,
 html.light .text-emerald-400,
-html.light .text-emerald-500 {
+html.light .text-emerald-500,
+html.light .text-emerald-600 {
   color: #047857 !important;
 }
 html.light .bg-emerald-950\/30,
@@ -640,7 +662,8 @@ html.light .bg-emerald-950\/50 {
 }
 
 html.light .text-cyan-300,
-html.light .text-cyan-400 {
+html.light .text-cyan-400,
+html.light .text-cyan-600 {
   color: #0e7490 !important;
 }
 html.light .bg-cyan-500\/10,
@@ -832,8 +855,10 @@ html.light section.bg-slate-900.text-white .text-white {
 }
 html.light div.bg-slate-900.text-white .text-slate-300,
 html.light div.bg-slate-900.text-white .text-slate-200,
+html.light div.bg-slate-900.text-white .text-slate-400,
 html.light section.bg-slate-900.text-white .text-slate-300,
-html.light section.bg-slate-900.text-white .text-slate-200 {
+html.light section.bg-slate-900.text-white .text-slate-200,
+html.light section.bg-slate-900.text-white .text-slate-400 {
   color: #cbd5e1 !important;
 }
 html.light div.bg-slate-900.text-white .text-emerald-300,
@@ -950,6 +975,185 @@ html.light button.bg-slate-900.text-white svg {
 }
 
 /* ============================================================
+   CHAMBA PRO - DARK MODE ANCHOR & SOLID-BUTTON CONTRAST ARMOR
+   Unlayered high-specificity dark rules prevent browser extensions
+   or injected stylesheets (e.g. bare `a { color: #000 }`) from
+   overriding Tailwind v4 `@layer utilities` anchor/button colors.
+   ============================================================ */
+html.dark a:not(:where(#cv-print-area a)),
+html.dark a:where(:link, :visited):not(:where(#cv-print-area a)) {
+  color: #f1f5f9 !important;
+  -webkit-text-fill-color: currentColor !important;
+}
+
+html.dark nav a {
+  color: #cbd5e1 !important;
+}
+html.dark nav a:hover {
+  color: #ffffff !important;
+}
+
+html.dark footer a {
+  color: #cbd5e1 !important;
+}
+html.dark footer a:hover {
+  color: #34d399 !important;
+}
+
+/* Preserve exact Tailwind Dark Mode semantic link colors with unlayered specificity */
+html.dark a.text-white,
+html.dark a.dark\:text-white {
+  color: #ffffff !important;
+}
+html.dark a.dark\:text-slate-50,
+html.dark a.dark\:text-slate-100 {
+  color: #f1f5f9 !important;
+}
+html.dark a.dark\:text-slate-200 {
+  color: #e2e8f0 !important;
+}
+html.dark a.dark\:text-slate-300 {
+  color: #cbd5e1 !important;
+}
+html.dark a.dark\:text-slate-400 {
+  color: #94a3b8 !important;
+}
+html.dark a.dark\:text-slate-900 {
+  color: #0f172a !important;
+}
+html.dark a.dark\:text-emerald-100,
+html.dark a.dark\:text-emerald-200 {
+  color: #a7f3d0 !important;
+}
+html.dark a.dark\:text-emerald-300 {
+  color: #6ee7b7 !important;
+}
+html.dark a.dark\:text-emerald-400 {
+  color: #34d399 !important;
+}
+html.dark a.dark\:text-amber-200 {
+  color: #fde68a !important;
+}
+html.dark a.dark\:text-amber-300 {
+  color: #fcd34d !important;
+}
+html.dark a.dark\:text-amber-400 {
+  color: #fbbf24 !important;
+}
+html.dark a.dark\:text-cyan-300,
+html.dark a.dark\:text-cyan-400 {
+  color: #22d3ee !important;
+}
+html.dark a.dark\:text-sky-300,
+html.dark a.dark\:text-sky-400 {
+  color: #38bdf8 !important;
+}
+html.dark a.dark\:text-blue-400 {
+  color: #60a5fa !important;
+}
+html.dark a.dark\:text-teal-400 {
+  color: #2dd4bf !important;
+}
+html.dark a.dark\:text-rose-300,
+html.dark a.dark\:text-rose-400 {
+  color: #fb7185 !important;
+}
+html.dark a.dark\:text-purple-300,
+html.dark a.dark\:text-purple-400 {
+  color: #c084fc !important;
+}
+html.dark a.dark\:hover\:text-white:hover {
+  color: #ffffff !important;
+}
+html.dark a.dark\:hover\:text-emerald-300:hover,
+html.dark a.dark\:hover\:text-emerald-400:hover {
+  color: #34d399 !important;
+}
+html.dark a.dark\:hover\:text-amber-300:hover,
+html.dark a.dark\:hover\:text-amber-400:hover {
+  color: #fcd34d !important;
+}
+
+/* Solid Colored Action Links & Buttons in Dark Mode -> Guaranteed Crisp Pure White (#ffffff) */
+html.dark a.bg-emerald-600,
+html.dark a.bg-emerald-600 *,
+html.dark a.bg-emerald-700,
+html.dark a.bg-emerald-700 *,
+html.dark a.bg-emerald-800,
+html.dark a.bg-emerald-800 *,
+html.dark a.dark\:bg-emerald-600,
+html.dark a.dark\:bg-emerald-600 *,
+html.dark a.dark\:bg-emerald-700,
+html.dark a.dark\:bg-emerald-700 *,
+html.dark button.bg-emerald-600,
+html.dark button.bg-emerald-600 *,
+html.dark button.bg-emerald-700,
+html.dark button.bg-emerald-700 *,
+html.dark button.dark\:bg-emerald-600,
+html.dark button.dark\:bg-emerald-600 *,
+html.dark button.dark\:bg-emerald-700,
+html.dark button.dark\:bg-emerald-700 *,
+html.dark a.bg-teal-600,
+html.dark a.bg-teal-600 *,
+html.dark a.bg-teal-700,
+html.dark a.bg-teal-700 *,
+html.dark a.bg-sky-600,
+html.dark a.bg-sky-600 *,
+html.dark a.bg-sky-700,
+html.dark a.bg-sky-700 *,
+html.dark a.bg-blue-600,
+html.dark a.bg-blue-600 *,
+html.dark a.bg-blue-700,
+html.dark a.bg-blue-700 *,
+html.dark a.bg-amber-600,
+html.dark a.bg-amber-600 *,
+html.dark a.bg-rose-600,
+html.dark a.bg-rose-600 *,
+html.dark a.bg-rose-700,
+html.dark a.bg-rose-700 *,
+html.dark a.bg-red-600,
+html.dark a.bg-red-600 *,
+html.dark a.bg-indigo-600,
+html.dark a.bg-indigo-600 *,
+html.dark button.bg-rose-600,
+html.dark button.bg-rose-600 *,
+html.dark button.bg-rose-700,
+html.dark button.bg-rose-700 *,
+html.dark button.bg-sky-600,
+html.dark button.bg-sky-600 *,
+html.dark button.bg-blue-600,
+html.dark button.bg-blue-600 *,
+html.dark .btn-brand-gradient,
+html.dark .btn-brand-gradient *,
+html.dark .btn-brand-accent,
+html.dark .btn-brand-accent * {
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+
+html.dark a.bg-emerald-600 svg,
+html.dark a.bg-emerald-700 svg,
+html.dark a.bg-emerald-800 svg,
+html.dark a.dark\:bg-emerald-600 svg,
+html.dark a.dark\:bg-emerald-700 svg,
+html.dark button.bg-emerald-600 svg,
+html.dark button.bg-emerald-700 svg,
+html.dark a.bg-teal-600 svg,
+html.dark a.bg-teal-700 svg,
+html.dark a.bg-sky-600 svg,
+html.dark a.bg-sky-700 svg,
+html.dark a.bg-blue-600 svg,
+html.dark a.bg-blue-700 svg,
+html.dark a.bg-rose-600 svg,
+html.dark a.bg-rose-700 svg,
+html.dark a.bg-indigo-600 svg,
+html.dark .btn-brand-gradient svg,
+html.dark .btn-brand-accent svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+/* ============================================================
    DYNAMIC BRAND ACCENT COLOR MAPPING (THEME STUDIO SYNC)
    Scoped to Dark Mode for bright neon accents so Light Mode
    keeps WCAG AA/AAA deep emerald (#047857) legibility.
@@ -977,45 +1181,6 @@ html.light button.bg-slate-900.text-white svg {
   background-color: color-mix(in srgb, var(--accent-emerald, #10b981) 15%, transparent) !important;
 }
 
-/* HIGH-CONTRAST BRAND BUTTON UTILITIES (GUARANTEED WCAG CONTRAST) */
-.btn-brand-gradient {
-  background: linear-gradient(135deg, var(--accent-emerald, #10b981) 0%, color-mix(in srgb, var(--accent-emerald, #10b981) 75%, #06b6d4) 100%) !important;
-  color: #ffffff !important;
-  font-weight: 800 !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45) !important;
-  box-shadow: 0 4px 20px -2px color-mix(in srgb, var(--accent-emerald, #10b981) 50%, transparent) !important;
-  border: 1px solid color-mix(in srgb, var(--accent-emerald, #10b981) 40%, white) !important;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
-}
-
-.btn-brand-gradient:hover {
-  filter: brightness(1.12);
-  transform: translateY(-1px) scale(1.02);
-  box-shadow: 0 8px 28px -2px color-mix(in srgb, var(--accent-emerald, #10b981) 70%, transparent) !important;
-}
-
-.btn-brand-gradient * {
-  color: #ffffff !important;
-}
-
-.btn-brand-accent {
-  background-color: var(--accent-emerald, #10b981) !important;
-  color: #ffffff !important;
-  font-weight: 700 !important;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35) !important;
-  box-shadow: 0 4px 15px -2px color-mix(in srgb, var(--accent-emerald, #10b981) 45%, transparent) !important;
-  transition: all 0.2s ease !important;
-}
-
-.btn-brand-accent:hover {
-  filter: brightness(1.1);
-  box-shadow: 0 6px 22px -2px color-mix(in srgb, var(--accent-emerald, #10b981) 65%, transparent) !important;
-}
-
-.btn-brand-accent * {
-  color: #ffffff !important;
-}
-
 /* Dynamic Gradients for Hero Buttons and Header Actions (Solid & High-Contrast) */
 .from-emerald-400,
 .from-emerald-500 {
@@ -1038,7 +1203,7 @@ html.light button.bg-slate-900.text-white svg {
   --tw-gradient-to: color-mix(in srgb, var(--accent-emerald, #10b981) 65%, #38bdf8) !important;
 }
 
-.title-neon-glow {
+html.dark .title-neon-glow {
   color: var(--accent-emerald, #34d399) !important;
   font-weight: 800;
 }

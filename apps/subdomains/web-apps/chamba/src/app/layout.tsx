@@ -9,7 +9,7 @@ export const viewport: Viewport = {
 import { Outfit, Public_Sans, IBM_Plex_Mono } from "next/font/google";
 import Link from "next/link";
 import Script from "next/script";
-import { 
+import {
   ShieldCheck, PlusCircle, Scale, Cookie,
   Mail, Lock, Building2, BookOpen, FileCheck2
 } from "lucide-react";
@@ -140,17 +140,17 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     ...(gscToken || process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
       ? {
-          verification: {
-            ...(gscToken ? { google: gscToken } : {}),
-            ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
-              ? {
-                  other: {
-                    "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION,
-                  },
-                }
-              : {}),
-          },
-        }
+        verification: {
+          ...(gscToken ? { google: gscToken } : {}),
+          ...(process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+            ? {
+              other: {
+                "msvalidate.01": process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION,
+              },
+            }
+            : {}),
+        },
+      }
       : {}),
   };
 }
@@ -355,7 +355,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body 
+      <body
         suppressHydrationWarning={true}
         className="bg-[#f7f8fa] dark:bg-[#090e1a] text-slate-900 dark:text-slate-50 antialiased transition-colors"
       >
@@ -478,238 +478,232 @@ export default function RootLayout({
         <ChambaThemeListener />
         <AnalyticsTracker />
         <div className="min-h-screen flex flex-col">
-        {/* Top Announcement Bar */}
-        {config.branding?.announcement_enabled && (
-          <div 
-            className="announcement-bar bg-slate-900 dark:bg-[#060a14] border-b border-slate-800 text-slate-200 text-xs py-2 px-4 text-center flex items-center justify-center gap-2 print:hidden"
-          >
-            <ShieldCheck size={14} className="text-emerald-400 shrink-0" />
-            <span className="truncate max-w-4xl">
-              {config.branding.announcement_text || "Convocatorias oficiales del Estado y empresas verificadas con acceso directo a bases PDF."}
-            </span>
-          </div>
-        )}
+          {/* Top Announcement Bar */}
+          {config.branding?.announcement_enabled && (
+            <div
+              className="announcement-bar bg-slate-900 dark:bg-[#060a14] border-b border-slate-800 text-slate-200 text-xs py-2 px-4 text-center flex items-center justify-center gap-2 print:hidden"
+            >
+              <ShieldCheck size={14} className="text-emerald-400 shrink-0" />
+              <span className="truncate max-w-4xl">
+                {config.branding.announcement_text || "Convocatorias oficiales del Estado y empresas verificadas con acceso directo a bases PDF."}
+              </span>
+            </div>
+          )}
 
-        {/* Global Navigation Header (iLovePDF High-Contrast & Spacious Design) */}
-        <HeaderNav />
+          {/* Global Navigation Header (iLovePDF High-Contrast & Spacious Design) */}
+          <HeaderNav />
 
-        {/* Main Content Area */}
-        <main className="min-h-[calc(100vh-180px)]">{children}</main>
+          {/* Main Content Area */}
+          <main className="min-h-[calc(100vh-180px)]">{children}</main>
 
-        {/* Global Footer (Google AdSense & E-E-A-T Compliant) */}
-        <footer className="bg-white dark:bg-[#060a14] border-t border-slate-200 dark:border-white/8 py-14 px-4 sm:px-6 lg:px-8 mt-20 text-slate-600 dark:text-slate-400 text-xs transition-colors">
-          <div className="max-w-7xl mx-auto space-y-10">
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
-              
-              {/* Col 1: Brand & Transparencia */}
-              <div className="space-y-4 md:col-span-5">
-                <div className="flex items-center gap-2.5">
-                  <div suppressHydrationWarning className="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold font-display text-sm">
-                    ch
+          {/* Global Footer (Google AdSense & E-E-A-T Compliant) */}
+          <footer className="bg-white dark:bg-[#060a14] border-t border-slate-200 dark:border-white/8 py-14 px-4 sm:px-6 lg:px-8 mt-20 text-slate-600 dark:text-slate-400 text-xs transition-colors">
+            <div className="max-w-7xl mx-auto space-y-10">
+              <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+
+                {/* Col 1: Brand & Transparencia */}
+                <div className="space-y-4 md:col-span-5">
+                  <div className="flex items-center gap-2.5">
+                    <div suppressHydrationWarning className="w-8 h-8 rounded-lg bg-emerald-700 text-white flex items-center justify-center font-bold font-display text-sm">
+                      ch
+                    </div>
+                    <div>
+                      <p className="text-slate-900 dark:text-slate-100 font-bold text-sm font-display">chamba pro</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">Buscador de Convocatorias Oficiales del Perú</p>
+                    </div>
                   </div>
                   <div>
                     <p className="text-slate-900 dark:text-slate-100 font-bold text-sm font-display">chamba pro</p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">Buscador de Convocatorias Oficiales del Perú</p>
+                    <p className="text-[11px] text-slate-600 dark:text-slate-400">Buscador de Convocatorias Oficiales del Perú</p>
                   </div>
                 </div>
-                <p className="text-slate-600 dark:text-slate-400 text-xs leading-relaxed max-w-sm">
-                  Iniciativa independiente desarrollada por <strong>ATP DEV</strong> para centralizar convocatorias públicas (CAS 1057, D.L. 728, D.L. 276) y empleos formales con enlace directo a las bases oficiales, sin cobros ni intermediarios.
-                </p>
-                <div className="flex flex-wrap gap-1.5 text-[11px] pt-1">
-                  <Link href="/convocatorias/cas" className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors font-medium">CAS 1057</Link>
-                  <Link href="/convocatorias/728" className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors font-medium">D.L. 728</Link>
-                  <Link href="/convocatorias/privado" className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors font-medium">Sector Privado</Link>
-                  <Link href="/convocatorias/practicas" className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors font-medium">Prácticas</Link>
-                  <Link href="/convocatorias/locacion" className="px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:border-emerald-500/50 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors font-medium">Locación</Link>
+
+                {/* Col 2: Herramientas Gratuitas */}
+                <div className="space-y-3 md:col-span-4">
+                  <h4 className="font-display font-bold text-slate-900 dark:text-slate-100 text-sm">
+                    Herramientas del Postulante
+                  </h4>
+                  <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-y-2 text-slate-600 dark:text-slate-400">
+                    <li>
+                      <Link href="/mis-postulaciones" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors font-semibold text-slate-800 dark:text-slate-200">
+                        Mis Postulaciones y Checklist CAS
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/match-cv" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                        <FileCheck2 size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <span>Evaluador Curricular de Bases</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/crear-cv-cas" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
+                        Creador de CV Formato SERVIR
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/simulador-entrevista-ia" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
+                        Simulador de Entrevista Técnica
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/calculadora-sueldo" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
+                        Calculadora de Sueldo Neto CAS
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/comparador-regimenes" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
+                        Comparador CAS vs 728 vs 276
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/plantillas-anexos" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
+                        Plantillas y Anexos SERVIR
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/guias" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                        <BookOpen size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                        <span>Guías Laborales y Manuales CAS</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/organizaciones" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                        <Building2 size={13} className="text-slate-400 shrink-0" />
+                        <span>Directorio de Entidades</span>
+                      </Link>
+                    </li>
+                  </ul>
+                </div>
+
+                {/* Col 3: Legal & Cumplimiento */}
+                <div className="space-y-3 md:col-span-3">
+                  <h4 className="font-display font-bold text-slate-900 dark:text-slate-100 text-sm">
+                    Institucional y Legal
+                  </h4>
+                  <ul className="space-y-2 text-slate-600 dark:text-slate-400">
+                    <li>
+                      <Link href="/publicar-empleo" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                        <PlusCircle size={13} className="shrink-0" />
+                        <span>Publicar Convocatoria (RRHH)</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/quienes-somos" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                        <ShieldCheck size={13} className="text-slate-400 shrink-0" />
+                        <span>Quiénes Somos</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/contacto" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                        <Mail size={13} className="text-slate-400 shrink-0" />
+                        <span>Contacto y Soporte</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/politica-de-privacidad" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                        <Lock size={13} className="text-slate-400 shrink-0" />
+                        <span>Política de Privacidad</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/politica-de-cookies" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                        <Cookie size={13} className="text-slate-400 shrink-0" />
+                        <span>Política de Cookies</span>
+                      </Link>
+                    </li>
+                    <li>
+                      <a href="#cookies-config" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
+                        Configurar Cookies
+                      </a>
+                    </li>
+                    <li>
+                      <Link href="/terminos-y-condiciones" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
+                        <Scale size={13} className="text-slate-400 shrink-0" />
+                        <span>Términos y Condiciones</span>
+                      </Link>
+                    </li>
+                  </ul>
+                </div>
+
+              </div>
+
+              {/* Regional Linking Hub for Programmatic SEO */}
+              <div className="border-t border-slate-200 dark:border-white/8 pt-6 space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-display font-bold text-slate-900 dark:text-slate-200">
+                    Convocatorias por departamento
+                  </span>
+                  <Link href="/empleos" className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">
+                    Ver todas las ofertas
+                  </Link>
+                </div>
+                <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-[11px] text-slate-600 dark:text-slate-400">
+                  <Link href="/empleos/en/lima" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Lima</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/arequipa" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Arequipa</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/callao" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Callao</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/cusco" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Cusco</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/la-libertad" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">La Libertad (Trujillo)</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/piura" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Piura</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/lambayeque" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Lambayeque (Chiclayo)</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/junin" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Junín (Huancayo)</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/ancash" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Áncash (Chimbote/Huaraz)</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/ica" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Ica</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/cajamarca" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Cajamarca</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/puno" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Puno</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/san-martin" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">San Martín (Tarapoto)</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/loreto" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Loreto (Iquitos)</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/huanuco" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Huánuco</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/ayacucho" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Ayacucho</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/tacna" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Tacna</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/moquegua" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Moquegua</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/tumbes" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Tumbes</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/ucayali" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Ucayali (Pucallpa)</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/pasco" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Pasco</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/amazonas" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Amazonas</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/apurimac" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Apurímac</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/huancavelica" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Huancavelica</Link>
+                  <span className="text-slate-300 dark:text-slate-700">•</span>
+                  <Link href="/empleos/en/madre-de-dios" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Madre de Dios</Link>
                 </div>
               </div>
 
-              {/* Col 2: Herramientas Gratuitas */}
-              <div className="space-y-3 md:col-span-4">
-                <h4 className="font-display font-bold text-slate-900 dark:text-slate-100 text-sm">
-                  Herramientas del Postulante
-                </h4>
-                <ul className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 gap-y-2 text-slate-600 dark:text-slate-400">
-                  <li>
-                    <Link href="/mis-postulaciones" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors font-semibold text-slate-800 dark:text-slate-200">
-                      Mis Postulaciones y Checklist CAS
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/match-cv" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                      <FileCheck2 size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <span>Evaluador Curricular de Bases</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/crear-cv-cas" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
-                      Creador de CV Formato SERVIR
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/simulador-entrevista-ia" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
-                      Simulador de Entrevista Técnica
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/calculadora-sueldo" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
-                      Calculadora de Sueldo Neto CAS
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/comparador-regimenes" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
-                      Comparador CAS vs 728 vs 276
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/plantillas-anexos" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
-                      Plantillas y Anexos SERVIR
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/guias" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                      <BookOpen size={13} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <span>Guías Laborales y Manuales CAS</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/organizaciones" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                      <Building2 size={13} className="text-slate-400 shrink-0" />
-                      <span>Directorio de Entidades</span>
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-              {/* Col 3: Legal & Cumplimiento */}
-              <div className="space-y-3 md:col-span-3">
-                <h4 className="font-display font-bold text-slate-900 dark:text-slate-100 text-sm">
-                  Institucional y Legal
-                </h4>
-                <ul className="space-y-2 text-slate-600 dark:text-slate-400">
-                  <li>
-                    <Link href="/publicar-empleo" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors font-semibold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                      <PlusCircle size={13} className="shrink-0" />
-                      <span>Publicar Convocatoria (RRHH)</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/quienes-somos" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                      <ShieldCheck size={13} className="text-slate-400 shrink-0" />
-                      <span>Quiénes Somos</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/contacto" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                      <Mail size={13} className="text-slate-400 shrink-0" />
-                      <span>Contacto y Soporte</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/politica-de-privacidad" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                      <Lock size={13} className="text-slate-400 shrink-0" />
-                      <span>Política de Privacidad</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <Link href="/politica-de-cookies" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                      <Cookie size={13} className="text-slate-400 shrink-0" />
-                      <span>Política de Cookies</span>
-                    </Link>
-                  </li>
-                  <li>
-                    <a href="#cookies-config" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors">
-                      Configurar Cookies
-                    </a>
-                  </li>
-                  <li>
-                    <Link href="/terminos-y-condiciones" className="hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors flex items-center gap-1.5">
-                      <Scale size={13} className="text-slate-400 shrink-0" />
-                      <span>Términos y Condiciones</span>
-                    </Link>
-                  </li>
-                </ul>
-              </div>
-
-            </div>
-
-            {/* Regional Linking Hub for Programmatic SEO */}
-            <div className="border-t border-slate-200 dark:border-white/8 pt-6 space-y-2.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-display font-bold text-slate-900 dark:text-slate-200">
-                  Convocatorias por departamento
-                </span>
-                <Link href="/empleos" className="text-xs text-emerald-700 dark:text-emerald-400 font-semibold hover:underline">
-                  Ver todas las ofertas
-                </Link>
-              </div>
-              <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-[11px] text-slate-600 dark:text-slate-400">
-                <Link href="/empleos/en/lima" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Lima</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/arequipa" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Arequipa</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/callao" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Callao</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/cusco" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Cusco</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/la-libertad" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">La Libertad (Trujillo)</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/piura" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Piura</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/lambayeque" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Lambayeque (Chiclayo)</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/junin" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Junín (Huancayo)</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/ancash" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Áncash (Chimbote/Huaraz)</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/ica" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Ica</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/cajamarca" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Cajamarca</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/puno" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Puno</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/san-martin" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">San Martín (Tarapoto)</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/loreto" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Loreto (Iquitos)</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/huanuco" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Huánuco</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/ayacucho" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Ayacucho</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/tacna" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Tacna</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/moquegua" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Moquegua</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/tumbes" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Tumbes</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/ucayali" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Ucayali (Pucallpa)</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/pasco" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Pasco</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/amazonas" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Amazonas</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/apurimac" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Apurímac</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/huancavelica" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Huancavelica</Link>
-                <span className="text-slate-300 dark:text-slate-700">•</span>
-                <Link href="/empleos/en/madre-de-dios" className="py-1 px-1.5 inline-block hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors">Madre de Dios</Link>
+              {/* Bottom Bar: Disclaimer Legal No Gubernamental */}
+              <div className="border-t border-slate-200 dark:border-slate-900 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-400 font-medium text-center md:text-left">
+                <p>
+                  © {new Date().getFullYear()} <strong>chamba pro</strong> — Desarrollado por <a href="https://atpdev.dev" target="_blank" className="text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold">ATP DEV</a>. Todos los derechos reservados.
+                </p>
+                <p className="max-w-md text-xs leading-relaxed text-pretty">
+                  <strong>Aviso Legal:</strong> Chamba Pro es un agregador privado e independiente de ofertas de empleo. No somos una entidad gubernamental ni representamos a SERVIR. Toda postulación se realiza de forma gratuita y directa en los portales oficiales de cada institución. Cumplimiento de la Ley&nbsp;N°&nbsp;29733.
+                </p>
               </div>
             </div>
+          </footer>
 
-            {/* Bottom Bar: Disclaimer Legal No Gubernamental */}
-            <div className="border-t border-slate-200 dark:border-slate-900 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-400 font-medium text-center md:text-left">
-              <p>
-                © {new Date().getFullYear()} <strong>chamba pro</strong> — Desarrollado por <a href="https://atpdev.dev" target="_blank" className="text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold">ATP DEV</a>. Todos los derechos reservados.
-              </p>
-              <p className="max-w-md text-xs leading-relaxed text-pretty">
-                <strong>Aviso Legal:</strong> Chamba Pro es un agregador privado e independiente de ofertas de empleo. No somos una entidad gubernamental ni representamos a SERVIR. Toda postulación se realiza de forma gratuita y directa en los portales oficiales de cada institución. Cumplimiento de la Ley&nbsp;N°&nbsp;29733.
-              </p>
-            </div>
-          </div>
-        </footer>
-
-        {/* Global Regulatory Cookie Consent Banner */}
-        <CookieConsentBanner />
+          {/* Global Regulatory Cookie Consent Banner */}
+          <CookieConsentBanner />
         </div>
       </body>
     </html>

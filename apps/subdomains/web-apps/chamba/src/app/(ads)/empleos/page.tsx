@@ -311,7 +311,7 @@ export default async function EmpleosPage({
                   {currentPage < totalPages ? (
                     <Link
                       href={buildPageHref(currentPage + 1)}
-                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors"
+                      className="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 border border-transparent dark:border-emerald-500/40 text-white text-xs font-bold transition-colors"
                     >
                       Siguiente página →
                     </Link>

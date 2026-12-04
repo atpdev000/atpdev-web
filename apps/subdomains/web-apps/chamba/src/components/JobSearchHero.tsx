@@ -132,7 +132,7 @@ export function JobSearchHero({ totalJobs, totalVacancies, branding }: JobSearch
             <button
               type="submit"
               disabled={isPending}
-              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-500 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shrink-0 disabled:opacity-75 transition-colors"
+              className="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 border border-transparent dark:border-emerald-500/40 text-white font-bold text-sm flex items-center justify-center gap-2 cursor-pointer shrink-0 disabled:opacity-75 transition-colors"
             >
               {isPending ? (
                 <>

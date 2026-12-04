@@ -126,7 +126,7 @@ export default function OrganizationsClient({ initialOrganizations }: Props) {
                 }`}
               >
                 <span>{cat}</span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${isSelected ? 'bg-black/20 text-white dark:text-slate-950' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
+                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${isSelected ? 'bg-black/25 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400'}`}>
                   {count}
                 </span>
               </button>
@@ -211,7 +211,7 @@ export default function OrganizationsClient({ initialOrganizations }: Props) {
                         <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500" title="Entidad destacada" />
                       )}
                     </h2>
-                    <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-2 mt-0.5" title={org.name}>
+                    <p className="text-xs text-slate-600 dark:text-slate-400 line-clamp-2 mt-0.5" title={org.name}>
                       {org.name}
                     </p>
                   </div>
@@ -238,7 +238,7 @@ export default function OrganizationsClient({ initialOrganizations }: Props) {
                     <span className="text-emerald-700 dark:text-emerald-400 font-bold font-display text-sm">
                       {org.jobCount}
                     </span>
-                    <span className="text-slate-500 dark:text-slate-400 text-[11px] ml-1">
+                    <span className="text-slate-600 dark:text-slate-400 text-[11px] ml-1">
                       {org.jobCount === 1 ? 'proceso' : 'procesos'}
                     </span>
                     <span className="text-slate-300 dark:text-slate-600 mx-1.5">•</span>

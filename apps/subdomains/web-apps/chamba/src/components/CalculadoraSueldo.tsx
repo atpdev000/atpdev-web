@@ -186,7 +186,7 @@ export function CalculadoraSueldo() {
                     onClick={() => setPension(sys as any)}
                     className={`py-2.5 rounded-lg font-mono text-xs font-semibold transition-all ${
                       pension === sys
-                        ? 'bg-emerald-600 text-white shadow-sm'
+                        ? 'bg-emerald-700 text-white shadow-sm'
                         : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
@@ -277,7 +277,7 @@ export function CalculadoraSueldo() {
                 <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm block">
                   {gratificacionJulio > 0 ? `S/ ${Math.round(gratificacionJulio).toLocaleString()} (x2 al año)` : 'No aplica'}
                 </span>
-                <span className="text-[10px] text-slate-500 block">Julio y Diciembre</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Julio y Diciembre</span>
               </div>
 
               <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
@@ -285,19 +285,19 @@ export function CalculadoraSueldo() {
                 <span className="font-bold text-sky-600 dark:text-sky-400 text-sm block">
                   {ctsAnual > 0 ? `S/ ${Math.round(ctsAnual).toLocaleString()} / año` : 'No aplica en CAS'}
                 </span>
-                <span className="text-[10px] text-slate-500 block">Mayo y Noviembre</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Mayo y Noviembre</span>
               </div>
 
               <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
                 <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono block">VACACIONES REMUNERADAS</span>
                 <span className="font-bold text-amber-600 dark:text-amber-400 text-sm block">{vacacionesDias} Días Calendario</span>
-                <span className="text-[10px] text-slate-500 block">Por cada año de servicios</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Por cada año de servicios</span>
               </div>
 
               <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
                 <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono block">COBERTURA DE SALUD</span>
                 <span className="font-bold text-slate-900 dark:text-white text-sm block">EsSalud 9%</span>
-                <span className="text-[10px] text-slate-500 block">Aporte patronal obligatorio</span>
+                <span className="text-[10px] text-slate-600 dark:text-slate-400 block">Aporte patronal obligatorio</span>
               </div>
             </div>
           </div>
