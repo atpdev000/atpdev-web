@@ -52,7 +52,7 @@ export default function PoliticaCookiesPage() {
               1. Qué son las cookies y para qué las utilizamos
             </h2>
             <p>
-              Las cookies y tecnologías de almacenamiento local son pequeños archivos guardados en tu navegador que permiten recordar tus preferencias de tema visual (claro u oscuro), filtros de búsqueda y la decisión registrada en nuestro banner de consentimiento. En Convocatorias Perú (<code>chamba.atpdev.dev</code>) minimizamos el almacenamiento de datos y no vendemos tu historial de búsqueda laboral a terceros.
+              Las cookies y tecnologías de almacenamiento local son pequeños archivos guardados en tu navegador que permiten recordar tus preferencias de tema visual (claro u oscuro), filtros de búsqueda y la decisión registrada en nuestro banner de consentimiento. En Convocatorias Perú (<code>convocatoriaspe.com</code>) minimizamos el almacenamiento de datos y no vendemos tu historial de búsqueda laboral a terceros.
             </p>
           </section>
 

@@ -76,7 +76,7 @@ export default function TerminosCondicionesPage() {
             Términos y Condiciones de Uso
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-3xl">
-            Bienvenido a <strong>Convocatorias Perú</strong>. Al acceder, navegar y utilizar los servicios, herramientas y simuladores provistos en este sitio web (incluidos <code>atpdev.dev</code> y <code>chamba.atpdev.dev</code>), aceptas los siguientes términos y condiciones de forma íntegra, consciente y sin reservas. Si no estás de acuerdo con alguna cláusula, debes abstenerte de utilizar la plataforma.
+            Bienvenido a <strong>Convocatorias Perú</strong>. Al acceder, navegar y utilizar los servicios, herramientas y simuladores provistos en este sitio web (<code>convocatoriaspe.com</code>), aceptas los siguientes términos y condiciones de forma íntegra, consciente y sin reservas. Si no estás de acuerdo con alguna cláusula, debes abstenerte de utilizar la plataforma.
           </p>
           <p className="text-xs text-slate-400 font-mono">
             Última actualización: 28 de Octubre de 2026 | Versión 2.4 Oficial

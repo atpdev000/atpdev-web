@@ -64,7 +64,7 @@ export default function PoliticaPrivacidadPage() {
             Política de Privacidad & Tratamiento de Datos
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
-            Última actualización: Septiembre de 2026. Esta política describe cómo <strong>Convocatorias Perú</strong> (accesible desde <code>atpdev.dev</code> y <code>chamba.atpdev.dev</code>) gestiona la información, respeta la privacidad de los usuarios conforme a la legislación peruana y se adhiere a las directrices de publicación de <strong>Google AdSense</strong>.
+            Última actualización: Septiembre de 2026. Esta política describe cómo <strong>Convocatorias Perú</strong> (accesible desde <code>convocatoriaspe.com</code>) gestiona la información, respeta la privacidad de los usuarios conforme a la legislación peruana y se adhiere a las directrices de publicación de <strong>Google AdSense</strong>.
           </p>
         </div>
 

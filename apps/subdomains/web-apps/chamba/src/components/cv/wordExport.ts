@@ -9,7 +9,7 @@ export function generateWordHtml(data: CvData, templateId: CvTemplateId): string
   const personal = {
     ...data.personal,
     photoUrl: data.personal.photoUrl?.startsWith('/')
-      ? `https://chamba.atpdev.dev${data.personal.photoUrl}`
+      ? `https://convocatoriaspe.com${data.personal.photoUrl}`
       : data.personal.photoUrl,
   };
 
