@@ -347,7 +347,7 @@ export default async function EmpleosPage({
         telegramUrl={
           process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_URL ||
           config.contact?.telegram_channel_url ||
-          'https://t.me/chambapro_peru'
+          undefined
         }
       />
     </div>

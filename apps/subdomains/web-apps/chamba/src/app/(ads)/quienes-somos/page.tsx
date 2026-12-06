@@ -157,8 +157,16 @@ export default async function QuienesSomosPage() {
         <WhatsAppSubscribeWidget 
           whatsappEnabled={config.modules?.whatsapp_channel_enabled ?? true}
           telegramEnabled={config.modules?.telegram_channel_enabled ?? true}
-          whatsappUrl={config.contact?.whatsapp_channel_url || (config.contact?.whatsapp ? `https://wa.me/${config.contact.whatsapp.replace(/[^0-9]/g, '')}` : undefined)}
-          telegramUrl={config.contact?.telegram_channel_url || 'https://t.me/chambapro_peru'}
+          whatsappUrl={
+            process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL ||
+            config.contact?.whatsapp_channel_url ||
+            (config.contact?.whatsapp ? `https://wa.me/${config.contact.whatsapp.replace(/[^0-9]/g, '')}` : undefined)
+          }
+          telegramUrl={
+            process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_URL ||
+            config.contact?.telegram_channel_url ||
+            undefined
+          }
         />
 
       </div>

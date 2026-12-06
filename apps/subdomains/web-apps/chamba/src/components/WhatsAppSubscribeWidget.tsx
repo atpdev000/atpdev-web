@@ -48,11 +48,20 @@ function hasConfiguredWhatsapp(url?: string): boolean {
   return digits.length >= 9 && digits !== '51987654321' && digits !== '987654321';
 }
 
+function hasConfiguredTelegram(url?: string): boolean {
+  if (!url) return false;
+  const trimmed = url.trim();
+  if (!trimmed || trimmed.includes('chambapro_peru')) return false;
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) return true;
+  const handle = trimmed.replace(/^@/, '');
+  return handle.length >= 4;
+}
+
 export default function WhatsAppSubscribeWidget({
   whatsappEnabled = true,
   telegramEnabled = true,
   whatsappUrl,
-  telegramUrl = 'https://t.me/chambapro_peru',
+  telegramUrl,
 }: WhatsAppSubscribeWidgetProps) {
   const [selectedRegion, setSelectedRegion] = useState('Nacional');
   const [selectedCareer, setSelectedCareer] = useState('Todas las Carreras');
@@ -61,6 +70,7 @@ export default function WhatsAppSubscribeWidget({
   const [feedback, setFeedback] = useState('');
 
   const showWhatsappButton = whatsappEnabled && hasConfiguredWhatsapp(whatsappUrl);
+  const showTelegramButton = telegramEnabled && hasConfiguredTelegram(telegramUrl);
 
   const handleSubscribe = async (e: FormEvent) => {
     e.preventDefault();
@@ -113,10 +123,12 @@ export default function WhatsAppSubscribeWidget({
   };
 
   const handleJoinTelegram = () => {
+    if (!telegramUrl) return;
+    const trimmed = telegramUrl.trim();
     const targetUrl =
-      telegramUrl && telegramUrl.startsWith('http')
-        ? telegramUrl
-        : `https://t.me/${telegramUrl.replace(/^@/, '') || 'chambapro_peru'}`;
+      trimmed.startsWith('http')
+        ? trimmed
+        : `https://t.me/${trimmed.replace(/^@/, '')}`;
     window.open(targetUrl, '_blank', 'noopener,noreferrer');
   };
 
@@ -144,7 +156,7 @@ export default function WhatsAppSubscribeWidget({
                 <span>Canal WhatsApp</span>
               </button>
             )}
-            {telegramEnabled && (
+            {showTelegramButton && (
               <button
                 type="button"
                 onClick={handleJoinTelegram}

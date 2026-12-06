@@ -453,7 +453,7 @@ export default async function HomePage() {
             telegramUrl={
               process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_URL ||
               config.contact?.telegram_channel_url ||
-              "https://t.me/chambapro_peru"
+              undefined
             }
           />
         </section>

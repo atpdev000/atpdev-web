@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getJobPostings } from '@atpdev/database';
+import { SITE_URL } from '@/lib/siteConfig';
 import {
   formatWhatsAppPlainDigest,
   getActiveJobsList,
@@ -13,7 +14,7 @@ export const revalidate = 0;
 
 /**
  * Verificación oficial del Webhook de Meta WhatsApp Cloud API
- * URL a registrar en Meta Developers: https://chamba.atpdev.dev/api/alerts/webhook
+ * URL a registrar en Meta Developers: https://convocatoriaspe.com/api/alerts/webhook
  */
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -62,7 +63,7 @@ export async function POST(request: Request) {
       await sendWhatsAppCloudMessage({
         toPhone: fromPhone,
         textBody:
-          '✅ Hemos pausado tus alertas automáticas de Chamba Pro. Cuando desees volver a activarlas, puedes hacerlo gratis en https://chamba.atpdev.dev/empleos',
+          `✅ Hemos pausado tus alertas automáticas de Convocatorias Perú. Cuando desees volver a activarlas, puedes hacerlo gratis en ${SITE_URL}/empleos`,
       });
       return NextResponse.json({ ok: true, action: 'unsubscribed' });
     }
@@ -89,3 +90,4 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: err?.message || 'Webhook error' }, { status: 500 });
   }
 }
+

@@ -227,7 +227,7 @@ export function formatTelegramDigestHtml(jobs: JobPosting[], totalActive: number
   });
 
   const lines: string[] = [
-    `📢 <b>CHAMBA PRO — TOP CONVOCATORIAS VIGENTES (${escapeHtml(todayFormatted)})</b>`,
+    `📢 <b>CONVOCATORIAS PERÚ — TOP CONVOCATORIAS VIGENTES (${escapeHtml(todayFormatted)})</b>`,
     `🇵🇪 Hay <b>${totalActive} convocatorias activas</b> hoy con bases oficiales verificadas.`,
     '',
   ];
@@ -270,7 +270,7 @@ export function formatWhatsAppPlainDigest(
   });
 
   const lines: string[] = [
-    `🇵🇪 *CHAMBA PRO — Convocatorias Vigentes (${todayFormatted})*`,
+    `🇵🇪 *CONVOCATORIAS PERÚ — Convocatorias Vigentes (${todayFormatted})*`,
     subtitle || `Hay *${totalActive} convocatorias activas* hoy con bases oficiales directas.`,
     '',
   ];
@@ -444,7 +444,7 @@ export async function sendWhatsAppWelcome(subscriber: ChambaAlertSubscriber): Pr
   if (!wa.configured) return;
 
   const textBody = [
-    `✅ *¡Alerta activada en Chamba Pro!*`,
+    `✅ *¡Alerta activada en Convocatorias Perú!*`,
     `📍 Región: *${subscriber.region}*`,
     `💼 Especialidad: *${subscriber.career}*`,
     '',
@@ -488,7 +488,7 @@ export async function notifyAdminNewSubmission(job: {
   const wa = getWhatsAppCloudConfig();
   if (wa.configured && wa.adminPhone) {
     const text = [
-      `🆕 *Nueva Convocatoria Gratuita en Chamba Pro*`,
+      `🆕 *Nueva Convocatoria Gratuita en Convocatorias Perú*`,
       `🏛️ ${job.entity_name}`,
       `📌 ${job.title}`,
       `📍 ${job.region} · ${job.sector_type} · ${job.vacancies_count} vacante(s)`,
@@ -535,7 +535,7 @@ export async function runUnifiedBroadcastDigest(options: {
       response.telegram = {
         configured: tg.configured,
         sent: false,
-        channelId: tg.channelId || '@chambapro_peru',
+        channelId: tg.channelId || '@convocatoriaspe',
         reason: !tg.configured
           ? 'Configura TELEGRAM_BOT_TOKEN y TELEGRAM_CHAT_ID en .env.local.'
           : selectedTop.length === 0
@@ -686,3 +686,4 @@ export async function runUnifiedBroadcastDigest(options: {
 
   return response;
 }
+
