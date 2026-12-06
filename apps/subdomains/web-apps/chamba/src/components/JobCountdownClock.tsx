@@ -104,17 +104,32 @@ export function JobCountdownClock({
 
   const pad = (n: number) => String(n).padStart(2, "0");
 
-  // SSR / Pre-hydration stable fallback (zero hydration mismatch)
+  // SSR / Pre-hydration stable fallback (matches traffic-light color immediately with zero flash)
   if (!mounted) {
+    const ssrClass = isConcluded
+      ? "bg-slate-100 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300"
+      : days === 0
+      ? "bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800/70 text-rose-800 dark:text-rose-300"
+      : days <= 2
+      ? "bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/70 text-amber-900 dark:text-amber-300"
+      : "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300";
+    const ssrIconClass = isConcluded
+      ? "text-slate-500 dark:text-slate-400"
+      : days === 0
+      ? "text-rose-600 dark:text-rose-400"
+      : days <= 2
+      ? "text-amber-600 dark:text-amber-400"
+      : "text-emerald-600 dark:text-emerald-400";
+
     if (size === "chip") {
       return (
         <span
           suppressHydrationWarning
-          className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border font-mono-num text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 whitespace-nowrap"
+          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border font-mono-num text-[11px] font-bold whitespace-nowrap ${ssrClass}`}
           title={`Fecha de cierre: ${endDate}`}
         >
-          <Timer size={11} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-          <span suppressHydrationWarning>{endDate || "Vigente"}</span>
+          <Timer size={11} className={`${ssrIconClass} shrink-0`} />
+          <span suppressHydrationWarning>{isConcluded ? "Cerrada" : endDate || "Vigente"}</span>
         </span>
       );
     }
