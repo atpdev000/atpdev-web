@@ -18,6 +18,7 @@ import {
 import { EntityLogo } from "@/components/EntityLogo";
 import { JobCountdownClock } from "@/components/JobCountdownClock";
 import { SaveJobButton } from "@/components/SaveJobButton";
+import { cleanJobTitle } from "@/lib/entityUtils";
 
 interface JobCardProps {
   job: JobPosting;
@@ -95,7 +96,7 @@ export function JobCard({ job }: JobCardProps) {
     cleanEntityDisplayName(job.entity_name) ||
     decodeHtmlEntities(job.entity_name) ||
     job.entity_name;
-  const cleanTitle = decodeHtmlEntities(job.title) || job.title;
+  const cleanTitle = cleanJobTitle(job.title) || decodeHtmlEntities(job.title) || job.title;
 
   const rawBases =
     job.bases_pdf_url &&

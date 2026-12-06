@@ -76,6 +76,17 @@ export function cleanEntityDisplayName(raw?: string): string {
   return decoded.replace(/^["']+|["']+$/g, '').trim();
 }
 
+export function cleanJobTitle(raw?: string): string {
+  let t = decodeHtmlEntities(raw).trim();
+  if (!t) return '';
+  t = t.replace(/^[\s:–—\-•|]+/, '');
+  t = t.replace(/^(?:para|de\s+la|del|de|en|por|con)\s+(?=[a-záéíóúñ])/i, '');
+  if (t.length > 0 && t[0] === t[0].toLowerCase() && t[0] !== t[0].toUpperCase()) {
+    t = t[0].toUpperCase() + t.slice(1);
+  }
+  return t.trim();
+}
+
 export function isCompetitorUrl(url?: string): boolean {
   if (!url) return false;
   const low = url.toLowerCase().trim();

@@ -68,7 +68,8 @@ const LOCAL_LOGO_MAP: { keywords: string[]; file: string }[] = [
   { keywords: ['RREE', 'RELACIONES EXTERIORES', 'CANCILLERÍA', 'CANCILLERIA'], file: '/logos/rree.jpg' },
   { keywords: ['MTPE', 'TRABAJO Y PROMOCIÓN DEL EMPLEO', 'TRABAJO Y PROMOCION DEL EMPLEO'], file: '/logos/mtpe.jpg' },
   { keywords: ['VIVIENDA', 'MINISTERIO DE VIVIENDA', 'CONSTRUCCIÓN Y SANEAMIENTO', 'VIVIENDA RURAL', 'AGUA TUMBES', 'SEDAPAL', 'OTASS'], file: '/logos/vivienda.jpg' },
-  { keywords: ['MININTER', 'MINISTERIO DEL INTERIOR', 'POLICÍA NACIONAL', 'POLICIA NACIONAL', 'BOMBEROS', 'INTENDENCIA NACIONAL DE BOMBEROS', 'MIGRACIONES', 'SUCAMEC'], file: '/logos/mininter.jpg' },
+  { keywords: ['BOMBEROS', 'INTENDENCIA NACIONAL DE BOMBEROS'], file: '/logos/orgs/th-imagen-INTENDENCIA-NACIONAL-DE-BOMBEROS-DEL-PERU.jpg' },
+  { keywords: ['MININTER', 'MINISTERIO DEL INTERIOR', 'POLICÍA NACIONAL', 'POLICIA NACIONAL', 'MIGRACIONES', 'SUCAMEC'], file: '/logos/mininter.jpg' },
   { keywords: ['CUNA MÁS', 'CUNAMAS', 'PROGRAMA NACIONAL CUNA MAS'], file: '/logos/cunamas.jpg' },
   { keywords: ['PROVIAS', 'PROVÍAS', 'IVP', 'VIAL PROVINCIAL', 'SUTRAN', 'ATU'], file: '/logos/provias.jpg' },
   { keywords: ['INDECI', 'DEFENSA CIVIL', 'CENEPRED'], file: '/logos/indeci.jpg' },
@@ -223,58 +224,50 @@ function findLocalLogo(entityName: string): string | null {
 }
 
 export function EntityLogo({ entityName, logoUrl, size = 'banner' }: EntityLogoProps) {
-  const [imgErr, setImgErr] = useState(false);
-  const isMountedRef = useRef(false);
+  const [attemptIdx, setAttemptIdx] = useState(0);
+  const imgRef = useRef<HTMLImageElement | null>(null);
 
-  useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-    };
-  }, []);
-
-  // Reset error if entity or logoUrl props change
-  useEffect(() => {
-    setImgErr(false);
-  }, [entityName, logoUrl]);
-
-  const handleImgError = () => {
-    if (isMountedRef.current) {
-      setImgErr(true);
-    } else {
-      setTimeout(() => {
-        if (isMountedRef.current) {
-          setImgErr(true);
-        }
-      }, 50);
-    }
-  };
-
-  // Priority 1: Locally downloaded curated logo from /public/logos/
+  // Priority 1: Locally downloaded curated logo from /public/logos/ (instant, never dead)
   const localLogo = findLocalLogo(entityName);
-  
-  // Priority 2: Clean custom logoUrl (allow Base64 data URLs, domain favicons, or direct image links)
+
+  // Priority 2: Safe external logoUrl (exclude known hotlink-blocked or competitor domains)
   const safeScrapedLogo = (
-    logoUrl && 
-    !logoUrl.includes('convocatoriasdetrabajo.com') && 
-    !logoUrl.includes('portaltrabajos.pe') && 
+    logoUrl &&
+    !logoUrl.includes('convocatoriasdetrabajo.com') &&
+    !logoUrl.includes('portaltrabajos.pe') &&
     !logoUrl.includes('blogspot.com')
   ) ? logoUrl : null;
 
-  // Prioritize explicitly uploaded or captured logo if available
-  const hasCustomUpload = Boolean(
+  const isDirectUserUpload = Boolean(
     safeScrapedLogo && (
       safeScrapedLogo.startsWith('data:image/') ||
-      safeScrapedLogo.startsWith('blob:') ||
-      safeScrapedLogo.includes('favicons') ||
-      safeScrapedLogo.includes('google.com/s2') ||
-      !localLogo
+      safeScrapedLogo.startsWith('blob:')
     )
   );
 
-  const imageSrc = !imgErr
-    ? (hasCustomUpload ? safeScrapedLogo : (localLogo || safeScrapedLogo))
-    : null;
+  // Ordered fallback chain: direct user upload -> curated local logo -> safe external logo -> Escudo Nacional
+  const candidates: string[] = [];
+  if (isDirectUserUpload && safeScrapedLogo) candidates.push(safeScrapedLogo);
+  if (localLogo && !candidates.includes(localLogo)) candidates.push(localLogo);
+  if (safeScrapedLogo && !candidates.includes(safeScrapedLogo)) candidates.push(safeScrapedLogo);
+
+  useEffect(() => {
+    setAttemptIdx(0);
+  }, [entityName, logoUrl]);
+
+  const imageSrc = attemptIdx < candidates.length ? candidates[attemptIdx] : null;
+
+  // Catch images that already failed BEFORE React hydrated (prevents empty white squares!)
+  useEffect(() => {
+    const img = imgRef.current;
+    if (img && img.complete && img.naturalWidth === 0 && imageSrc) {
+      setAttemptIdx((prev) => prev + 1);
+    }
+  }, [imageSrc]);
+
+  const handleImgError = () => {
+    setAttemptIdx((prev) => prev + 1);
+  };
 
   const isBanner = size === 'banner';
   const sizeClasses = {
@@ -288,11 +281,12 @@ export function EntityLogo({ entityName, logoUrl, size = 'banner' }: EntityLogoP
     return (
       <div className={`${sizeClasses} bg-white flex items-center justify-center border border-slate-200 dark:border-slate-700/80 relative overflow-hidden transition-colors`}>
         <img
+          ref={imgRef}
           src={imageSrc}
           alt={entityName}
           width={isBanner ? 200 : 96}
           height={isBanner ? 80 : 96}
-          loading="lazy"
+          decoding="async"
           className={`${isBanner ? 'max-h-20 max-w-[85%]' : 'w-full h-full'} object-contain`}
           onError={handleImgError}
         />
@@ -313,7 +307,7 @@ export function EntityLogo({ entityName, logoUrl, size = 'banner' }: EntityLogoP
           alt="Escudo Nacional del Perú"
           width={96}
           height={96}
-          loading="lazy"
+          decoding="async"
           className="w-full h-full object-contain p-0.5"
         />
       </div>
