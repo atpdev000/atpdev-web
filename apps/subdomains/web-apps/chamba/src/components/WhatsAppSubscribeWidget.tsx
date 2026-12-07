@@ -1,7 +1,33 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
-import { Send, BellRing, CheckCircle2, AlertCircle, Loader2, MessageCircle } from 'lucide-react';
+import { BellRing, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
+
+function WhatsAppOfficialIcon({ className = 'w-[18px] h-[18px]' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M12.031 2C6.506 2 2.01 6.495 2.01 12.02c0 1.766.461 3.49 1.337 5.01L2 22l5.107-1.339a9.97 9.97 0 0 0 4.924 1.258h.004c5.524 0 10.02-4.496 10.02-10.02A9.96 9.96 0 0 0 19.12 4.93 9.95 9.95 0 0 0 12.031 2Zm5.828 14.132c-.246.693-1.437 1.326-1.992 1.409-.51.076-1.155.108-1.864-.117-.43-.136-.982-.319-1.691-.624-2.976-1.285-4.92-4.291-5.069-4.49-.148-.198-1.21-1.61-1.21-3.072 0-1.461.766-2.18 1.038-2.477.272-.297.594-.371.792-.371.198 0 .396.002.569.01.183.009.428-.07.669.51.247.594.841 2.056.915 2.205.075.149.124.322.025.52-.099.198-.149.322-.297.495-.148.174-.312.388-.445.521-.149.148-.304.31-.13.607.173.297.77 1.27 1.653 2.058 1.136 1.013 2.094 1.327 2.391 1.476.297.148.47.124.644-.074.173-.198.742-.867.94-1.164.198-.297.396-.248.668-.149.272.1 1.733.818 2.03.966.297.149.495.223.569.347.074.124.074.718-.172 1.411Z" />
+    </svg>
+  );
+}
+
+function TelegramOfficialIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M20.665 3.717 2.935 10.554c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434Z" />
+    </svg>
+  );
+}
 
 interface WhatsAppSubscribeWidgetProps {
   whatsappEnabled?: boolean;
@@ -108,29 +134,24 @@ export default function WhatsAppSubscribeWidget({
     }
   };
 
-  const handleJoinWhatsApp = () => {
-    if (!whatsappUrl) return;
+  const resolvedWhatsappHref = (() => {
+    if (!whatsappUrl) return '';
     const trimmed = whatsappUrl.trim();
-    if (trimmed.startsWith('http')) {
-      window.open(trimmed, '_blank', 'noopener,noreferrer');
-      return;
-    }
+    if (trimmed.startsWith('http')) return trimmed;
     const cleanNumber = trimmed.replace(/[^0-9]/g, '');
     const text = encodeURIComponent(
       `Hola Convocatorias Perú, deseo recibir alertas de empleo para ${selectedCareer} en ${selectedRegion}.`
     );
-    window.open(`https://wa.me/${cleanNumber}?text=${text}`, '_blank', 'noopener,noreferrer');
-  };
+    return `https://wa.me/${cleanNumber}?text=${text}`;
+  })();
 
-  const handleJoinTelegram = () => {
-    if (!telegramUrl) return;
+  const resolvedTelegramHref = (() => {
+    if (!telegramUrl) return '';
     const trimmed = telegramUrl.trim();
-    const targetUrl =
-      trimmed.startsWith('http')
-        ? trimmed
-        : `https://t.me/${trimmed.replace(/^@/, '')}`;
-    window.open(targetUrl, '_blank', 'noopener,noreferrer');
-  };
+    return trimmed.startsWith('http')
+      ? trimmed
+      : `https://t.me/${trimmed.replace(/^@/, '')}`;
+  })();
 
   return (
     <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/8">
@@ -145,26 +166,32 @@ export default function WhatsAppSubscribeWidget({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center md:justify-end gap-2">
+          <div className="flex flex-wrap items-center justify-center md:justify-end gap-2.5">
             {showWhatsappButton && (
-              <button
-                type="button"
-                onClick={handleJoinWhatsApp}
-                className="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              <a
+                href={resolvedWhatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group px-4 py-2.5 bg-[#15803d] hover:bg-[#166534] text-white font-bold text-xs sm:text-[13px] rounded-xl shadow-sm hover:shadow-md transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer border border-[#16a34a]/40"
               >
-                <MessageCircle size={14} />
+                <span className="w-6 h-6 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0 shadow-xs ring-1 ring-white/30 transition-transform duration-150 group-hover:scale-105">
+                  <WhatsAppOfficialIcon className="w-4 h-4" />
+                </span>
                 <span>Canal WhatsApp</span>
-              </button>
+              </a>
             )}
             {showTelegramButton && (
-              <button
-                type="button"
-                onClick={handleJoinTelegram}
-                className="px-4 py-2.5 bg-sky-700 hover:bg-sky-800 text-white font-semibold text-xs rounded-xl shadow-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
+              <a
+                href={resolvedTelegramHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group px-4 py-2.5 bg-[#0369a1] hover:bg-[#075985] text-white font-bold text-xs sm:text-[13px] rounded-xl shadow-sm hover:shadow-md transition-all duration-150 flex items-center justify-center gap-2 cursor-pointer border border-[#38bdf8]/40"
               >
-                <Send size={13} />
+                <span className="w-6 h-6 rounded-full bg-[#26A5E4] text-white flex items-center justify-center shrink-0 shadow-xs ring-1 ring-white/30 transition-transform duration-150 group-hover:scale-105">
+                  <TelegramOfficialIcon className="w-4 h-4" />
+                </span>
                 <span>Canal Telegram</span>
-              </button>
+              </a>
             )}
           </div>
         </div>
