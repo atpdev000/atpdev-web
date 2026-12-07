@@ -95,11 +95,11 @@ export default function Navbar() {
     label: string;
     routePrefixes: string[];
   }> = [
-      { id: "articles", href: `${linkPrefix}/blog`, label: lang === 'es' ? "Guías Técnicas" : "Technical Guides", routePrefixes: ["/blog"] },
-      { id: "portfolio", href: `${linkPrefix}/#portfolio`, label: lang === 'es' ? "Estudios de Caso" : "Case Studies", routePrefixes: ["/apps"] },
-      { id: "about", href: `${linkPrefix}/sobre-mi`, label: lang === 'es' ? "Sobre el Autor" : "About Author", routePrefixes: ["/sobre-mi"] },
-      { id: "contact", href: `${linkPrefix}/${lang === 'es' ? 'contacto' : 'contact'}`, label: tContacto, routePrefixes: ["/contacto", "/contact"] },
-      { id: "contact", href: `${linkPrefix}/${lang === 'es' ? 'contacto' : 'contact'}`, label: tContacto, routePrefixes: ["/contacto", "/contact"] },
+      { id: "about", href: `${linkPrefix}/#about`, label: tSobreMi, routePrefixes: ["/sobre-mi"] },
+      { id: "experience", href: `${linkPrefix}/#experience`, label: tExperiencia, routePrefixes: [] },
+      { id: "portfolio", href: `${linkPrefix}/#portfolio`, label: tProyectos, routePrefixes: ["/apps"] },
+      { id: "articles", href: `${linkPrefix}/blog`, label: dict.linkBlog, routePrefixes: ["/blog"] },
+      { id: "contact", href: `${linkPrefix}/#contact`, label: tContacto, routePrefixes: ["/contact"] },
     ];
 
   const isItemActive = (item: (typeof links)[number]): boolean => {
@@ -125,7 +125,7 @@ export default function Navbar() {
 
         {/* Desktop links */}
         <div className="hidden md:flex items-center gap-8">
-          {links.slice(0, 3).map(l => {
+          {links.slice(0, 4).map(l => {
             const active = isItemActive(l);
             return (
               <Link
@@ -201,7 +201,7 @@ export default function Navbar() {
             style={{ backgroundColor: 'var(--glass-bg)', borderColor: 'var(--glass-border)', backdropFilter: 'blur(20px)' }}
             onClick={e => e.stopPropagation()}
           >
-            {links.slice(0, 3).map(l => {
+            {links.slice(0, 4).map(l => {
               const active = isItemActive(l);
               return (
                 <Link

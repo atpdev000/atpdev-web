@@ -79,11 +79,11 @@ export async function generateMetadata(
   }
   const config = await getSiteConfig();
 
-  const descBase = "Publicación técnica de Ingeniería de Software: guías prácticas de Android Offline-First, Next.js, Core Web Vitals, WebAssembly, visión computacional e infraestructura web.";
+  const descBase = config?.bio_short ?? "Ingeniero de Sistemas. Android, Next.js, Supabase e IA. Apps en Google Play. Disponible para proyectos freelance.";
   
   const title = lang === 'es'
-    ? "ATP Dev — Guías de Ingeniería de Software, Android, Web e IA"
-    : "ATP Dev — Software Engineering, Android, Web & Applied AI Guides";
+    ? "Percy Acha Taipe | ATP Dev – Ingeniería de Software, Android & Fullstack"
+    : "Percy Acha Taipe | ATP Dev – Software Engineering, Android & Fullstack Architecture";
   const description = lang === 'es' ? descBase : await translateText(descBase, lang);
 
   const path = lang === 'es' ? '' : `/${lang}`;
@@ -128,13 +128,6 @@ export async function generateMetadata(
     verification: {
       google: "xLX9HT_roi66Iips-tYL5paIvBDDP_EftOni_R9KyYw",
     },
-    ...(shouldIndex
-      ? {
-          other: {
-            "google-adsense-account": config?.adsense_id?.trim() || "ca-pub-5414009811868137",
-          },
-        }
-      : {}),
     openGraph: {
       type: "website",
       locale: localeToOgLocale(lang),
@@ -278,11 +271,9 @@ export default async function RootLayout({
                 },
                 {
                   "@type": "WebSite",
-                  "name": "ATP Dev — Ingeniería de Software",
+                  "name": "ATP Dev",
                   "url": BASE_URL,
-                  "description": lang === 'es'
-                    ? "Publicación técnica de Ingeniería de Software, Android Offline-First, Next.js, WebAssembly e Inteligencia Artificial Aplicada."
-                    : "Technical publication covering Software Engineering, Offline-First Android, Next.js, WebAssembly, and Applied AI."
+                  "description": await translateText("Portafolio Profesional de Percy Acha Taipe, Ingeniero de Sistemas y Desarrollador.", lang)
                 }
               ]
             })

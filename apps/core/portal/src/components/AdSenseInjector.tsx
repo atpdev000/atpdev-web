@@ -28,6 +28,11 @@ interface AdSenseInjectorProps {
 export default function AdSenseInjector({ adsenseId, clientId }: AdSenseInjectorProps) {
     const pathname = usePathname();
 
+    // Portfolio principal atpdev.dev 100% libre de anuncios por defecto (AdMob app-ads.txt intacto).
+    if (process.env.NEXT_PUBLIC_ENABLE_PORTAL_ADSENSE !== "true") {
+        return null;
+    }
+
     const rawId =
         adsenseId ||
         clientId ||

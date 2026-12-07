@@ -3,8 +3,9 @@
 import { useEffect } from "react";
 
 export function AdSenseBanner({ adsenseId, slot }: { adsenseId?: string | null; slot?: string }) {
+  const adsEnabled = process.env.NEXT_PUBLIC_ENABLE_PORTAL_ADSENSE === "true";
   const validSlot = slot?.trim();
-  const canRenderManualSlot = Boolean(adsenseId && validSlot && /^\d+$/.test(validSlot));
+  const canRenderManualSlot = Boolean(adsEnabled && adsenseId && validSlot && /^\d+$/.test(validSlot));
 
   useEffect(() => {
     if (!canRenderManualSlot) return;

@@ -104,7 +104,7 @@ export default function CookieBanner() {
           <div className="flex-1">
             <p className="text-white font-semibold text-sm mb-1">🍪 Usamos cookies</p>
             <p className="text-gray-400 text-xs leading-relaxed">
-              Utilizamos cookies propias y de terceros (incluyendo Google AdSense) para mejorar la experiencia y mostrar anuncios personalizados.{" "}
+              Utilizamos cookies técnicas y de analítica para mejorar la experiencia y medir el rendimiento del portafolio.{" "}
               <Link href="/privacy" className="text-blue-400 hover:text-blue-300 underline underline-offset-2">
                 Política de Privacidad
               </Link>

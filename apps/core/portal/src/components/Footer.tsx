@@ -34,6 +34,7 @@ export default function Footer({
         <div>
           <h4 className="font-bold mb-4 uppercase tracking-widest text-xs" style={{ color: 'var(--text-color)' }}>{isEn ? "Web Tools & Ecosystem" : "Herramientas & Ecosistema"}</h4>
           <ul className="space-y-2.5 text-sm">
+            <li><a href="https://convocatoriaspe.com" className="hover:text-[var(--accent-text)] transition-colors" style={{ color: 'var(--text-muted)' }}>{isEn ? "Convocatorias Perú — Public & Remote Jobs" : "Convocatorias Perú — Empleos del Estado"}</a></li>
             <li><a href="https://dni.atpdev.dev" className="hover:text-[var(--accent-text)] transition-colors" style={{ color: 'var(--text-muted)' }}>{isEn ? "DNI Scanner Online (A4 PDF)" : "DNI Scanner Online (PDF A4)"}</a></li>
             <li><a href="https://lectorqr.atpdev.dev" className="hover:text-[var(--accent-text)] transition-colors" style={{ color: 'var(--text-muted)' }}>{isEn ? "QR Code Scanner & Generator" : "Lector y Generador QR Pro"}</a></li>
             <li><a href="https://masteratpdf.atpdev.dev" className="hover:text-[var(--accent-text)] transition-colors" style={{ color: 'var(--text-muted)' }}>{isEn ? "MasterAtPDF — 23 PDF Tools" : "MasterAtPDF — Unir y Convertir PDF"}</a></li>
