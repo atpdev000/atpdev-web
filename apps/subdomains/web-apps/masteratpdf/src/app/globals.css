@@ -172,3 +172,55 @@ body {
   margin: 0 auto 16px auto !important;
   box-shadow: var(--shadow-card);
 }
+
+/* ==========================================================================
+   MASTERATPDF — DARK MODE ANCHOR & BUTTON CONTRAST ARMOR (Unlayered)
+   Prevents browser extensions or UA defaults (a { color: #000 }) from making
+   header links, nav items, or icon buttons unreadable in Dark Mode.
+   ========================================================================== */
+@media (prefers-color-scheme: dark) {
+  :where(a) {
+    color: var(--ink);
+  }
+  :where(a:hover) {
+    color: #ffffff;
+  }
+  a.text-ink {
+    color: var(--ink) !important;
+  }
+  a.text-ink-2 {
+    color: var(--ink-2) !important;
+  }
+  a.text-ink-2:hover,
+  a.text-ink:hover {
+    color: #ffffff !important;
+  }
+  a.text-muted {
+    color: var(--muted) !important;
+  }
+  a.text-brand {
+    color: var(--brand) !important;
+  }
+  a.text-white,
+  a[class*="bg-brand"],
+  button.text-white,
+  button[class*="bg-brand"] {
+    color: #ffffff !important;
+  }
+  button.text-ink,
+  button.bg-surface {
+    color: var(--ink);
+  }
+  button.text-ink-2 {
+    color: var(--ink-2);
+  }
+  button.text-muted {
+    color: var(--muted);
+  }
+  button.text-brand {
+    color: var(--brand);
+  }
+  button:disabled {
+    color: var(--ink-2);
+  }
+}

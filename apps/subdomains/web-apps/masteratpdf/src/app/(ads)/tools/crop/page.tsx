@@ -346,7 +346,7 @@ export default function CropPage() {
                             onClick={() => setCurrentPage((p) => Math.max(0, p - 1))}
                             disabled={currentPage <= 0}
                             aria-label="Página anterior"
-                            className="p-1.5 rounded-lg bg-surface border border-line disabled:opacity-40 cursor-pointer"
+                            className="p-1.5 rounded-lg bg-surface border border-line text-ink hover:border-line-strong disabled:opacity-40 cursor-pointer"
                         >
                             <ChevronLeft className="w-4 h-4" />
                         </button>
@@ -355,7 +355,7 @@ export default function CropPage() {
                             onClick={() => setCurrentPage((p) => Math.min(Math.max(0, numPages - 1), p + 1))}
                             disabled={currentPage >= numPages - 1}
                             aria-label="Página siguiente"
-                            className="p-1.5 rounded-lg bg-surface border border-line disabled:opacity-40 cursor-pointer"
+                            className="p-1.5 rounded-lg bg-surface border border-line text-ink hover:border-line-strong disabled:opacity-40 cursor-pointer"
                         >
                             <ChevronRight className="w-4 h-4" />
                         </button>
