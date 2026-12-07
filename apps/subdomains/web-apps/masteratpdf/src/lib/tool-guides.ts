@@ -544,6 +544,30 @@ export const TOOL_GUIDES: Record<string, ToolGuideData> = {
         a: 'No. Tanto la purga estructural en servidor como el aplanado de página eliminan los caracteres subyacentes.'
       }
     ]
+  },
+  poster: {
+    headline: 'Cómo imprimir una página PDF en varias hojas (formato póster o mural)',
+    intro:
+      'Convierte cualquier cronograma, plano, infografía o tabla de una sola hoja en un póster grande dividido en 2, 4, 6 o 9 hojas A4 o Carta. El recorte vectorial mantiene el texto 100% nítido al ampliarlo y añade guías de corte con numeración de filas y columnas.',
+    steps: [
+      'Sube tu documento PDF y elige la página que deseas ampliar.',
+      'Selecciona la cuadrícula (por ejemplo 2×2 para 4 hojas A4 o 3×3 para un mural de 9 hojas) y ajusta el margen de impresora y solapamiento.',
+      'Descarga el PDF multipágina e imprímelo a escala 100% (tamaño real) para recortar y pegar.'
+    ],
+    tips: [
+      'Activa 5 mm de solapamiento para alinear y pegar las hojas fácilmente sin perder texto en los bordes.',
+      'Al imprimir desde Chrome, Edge o Adobe Reader, asegúrate de seleccionar "Tamaño real" (Escala 100%).'
+    ],
+    faqs: [
+      {
+        q: '¿Las letras se ven pixeladas al ampliar 1 página en 4 o 9 hojas?',
+        a: 'No. Usamos recorte vectorial nativo sobre el PDF original para que las fuentes y líneas conserven toda su nitidez al imprimir en grande.'
+      },
+      {
+        q: '¿Para qué sirven las guías de corte y etiquetas Fila · Col?',
+        a: 'Indican exactamente en qué posición va cada hoja impresa (por ejemplo Fila 1, Col 2) y dónde cortar el margen blanco para unir el póster.'
+      }
+    ]
   }
 };
 
