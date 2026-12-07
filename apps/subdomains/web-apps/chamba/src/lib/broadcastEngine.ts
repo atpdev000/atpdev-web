@@ -142,8 +142,37 @@ function parseSalaryValue(job: JobPosting): number {
   return match ? parseInt(match[0], 10) : 0;
 }
 
+export type BroadcastSlot = 'morning' | 'midday' | 'evening';
+
+function getPeruNowParts(): { isoDate: string; hour: number } {
+  const now = new Date();
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'America/Lima',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    hour12: false,
+  }).formatToParts(now);
+  const map: Record<string, string> = {};
+  for (const p of parts) map[p.type] = p.value;
+  return {
+    isoDate: `${map.year}-${map.month}-${map.day}`,
+    hour: Number(map.hour || 0),
+  };
+}
+
+export function resolveBroadcastSlot(raw?: string | null): BroadcastSlot {
+  const v = (raw || '').toLowerCase().trim();
+  if (v === 'morning' || v === 'midday' || v === 'evening') return v;
+  const { hour } = getPeruNowParts();
+  if (hour < 11) return 'morning';
+  if (hour < 16) return 'midday';
+  return 'evening';
+}
+
 export function getActiveJobsList(allJobs: JobPosting[]): JobPosting[] {
-  const todayIso = new Date().toISOString().split('T')[0];
+  const { isoDate: todayIso } = getPeruNowParts();
   return allJobs.filter((j) => {
     if (!j || !j.slug || !j.title || !j.entity_name) return false;
     if (j.status !== 'Vigente') return false;
@@ -151,6 +180,61 @@ export function getActiveJobsList(allJobs: JobPosting[]): JobPosting[] {
     if (end && /^\d{4}-\d{2}-\d{2}$/.test(end) && end < todayIso) return false;
     return true;
   });
+}
+
+export function pickJobsForSlot(
+  activeJobs: JobPosting[],
+  alreadySent: Set<string>,
+  slot: BroadcastSlot,
+  limit = 6
+): JobPosting[] {
+  if (slot === 'morning') {
+    return pickTopDailyJobs(activeJobs, alreadySent, limit);
+  }
+
+  const fresh = activeJobs.filter((j) => !alreadySent.has(j.slug));
+  const pool = fresh.length >= limit ? fresh : activeJobs;
+
+  if (slot === 'midday') {
+    return [...pool]
+      .sort((a, b) => {
+        const dateA = (a.created_at || a.start_date || '').slice(0, 19);
+        const dateB = (b.created_at || b.start_date || '').slice(0, 19);
+        if (dateB !== dateA) return dateB.localeCompare(dateA);
+        return parseSalaryValue(b) - parseSalaryValue(a);
+      })
+      .slice(0, limit);
+  }
+
+  // evening: prioritize jobs closing today or tomorrow (Peru time)
+  const { isoDate: todayIso } = getPeruNowParts();
+  const tomorrow = new Date(`${todayIso}T12:00:00-05:00`);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const tomorrowIso = tomorrow.toISOString().slice(0, 10);
+
+  const urgent = pool
+    .filter((j) => {
+      const end = (j.end_date || '').trim().slice(0, 10);
+      return Boolean(end && end >= todayIso && end <= tomorrowIso);
+    })
+    .sort((a, b) => {
+      const endA = (a.end_date || '').slice(0, 10);
+      const endB = (b.end_date || '').slice(0, 10);
+      if (endA !== endB) return endA.localeCompare(endB);
+      return parseSalaryValue(b) - parseSalaryValue(a);
+    });
+
+  if (urgent.length >= limit) {
+    return urgent.slice(0, limit);
+  }
+
+  const pickedSlugs = new Set(urgent.map((j) => j.slug));
+  const remainder = pickTopDailyJobs(
+    pool.filter((j) => !pickedSlugs.has(j.slug)),
+    new Set(),
+    limit - urgent.length
+  );
+  return [...urgent, ...remainder].slice(0, limit);
 }
 
 export function pickTopDailyJobs(
@@ -218,7 +302,11 @@ export function matchJobsForSubscriber(
   return pickTopDailyJobs(pool, new Set(), limit);
 }
 
-export function formatTelegramDigestHtml(jobs: JobPosting[], totalActive: number): string {
+export function formatTelegramDigestHtml(
+  jobs: JobPosting[],
+  totalActive: number,
+  slot: BroadcastSlot = 'morning'
+): string {
   const todayFormatted = new Date().toLocaleDateString('es-PE', {
     day: '2-digit',
     month: 'long',
@@ -226,9 +314,23 @@ export function formatTelegramDigestHtml(jobs: JobPosting[], totalActive: number
     timeZone: 'America/Lima',
   });
 
+  const slotTitle =
+    slot === 'midday'
+      ? `🕛 <b>CONVOCATORIAS PERÚ — NUEVAS DEL MEDIODÍA (${escapeHtml(todayFormatted)})</b>`
+      : slot === 'evening'
+        ? `🔥 <b>CONVOCATORIAS PERÚ — CIERRES URGENTES Y ÚLTIMAS (${escapeHtml(todayFormatted)})</b>`
+        : `☀️ <b>CONVOCATORIAS PERÚ — TOP CONVOCATORIAS VIGENTES (${escapeHtml(todayFormatted)})</b>`;
+
+  const slotSubtitle =
+    slot === 'midday'
+      ? `🆕 Recién publicadas hoy. Hay <b>${totalActive} convocatorias activas</b> con bases oficiales.`
+      : slot === 'evening'
+        ? `⏳ Últimas horas para postular + destacadas de hoy (<b>${totalActive} activas</b>).`
+        : `🇵🇪 Hay <b>${totalActive} convocatorias activas</b> hoy con bases oficiales verificadas.`;
+
   const lines: string[] = [
-    `📢 <b>CONVOCATORIAS PERÚ — TOP CONVOCATORIAS VIGENTES (${escapeHtml(todayFormatted)})</b>`,
-    `🇵🇪 Hay <b>${totalActive} convocatorias activas</b> hoy con bases oficiales verificadas.`,
+    slotTitle,
+    slotSubtitle,
     '',
   ];
 
@@ -260,7 +362,8 @@ export function formatTelegramDigestHtml(jobs: JobPosting[], totalActive: number
 export function formatWhatsAppPlainDigest(
   jobs: JobPosting[],
   totalActive: number,
-  subtitle?: string
+  subtitle?: string,
+  options?: { slot?: BroadcastSlot; forChannelForward?: boolean }
 ): string {
   const todayFormatted = new Date().toLocaleDateString('es-PE', {
     day: '2-digit',
@@ -269,9 +372,24 @@ export function formatWhatsAppPlainDigest(
     timeZone: 'America/Lima',
   });
 
+  const slot = options?.slot || 'morning';
+  const header =
+    slot === 'midday'
+      ? `🕛 *CONVOCATORIAS PERÚ — Nuevas del Mediodía (${todayFormatted})*`
+      : slot === 'evening'
+        ? `🔥 *CONVOCATORIAS PERÚ — Cierres Urgentes y Últimas (${todayFormatted})*`
+        : `☀️ *CONVOCATORIAS PERÚ — Top Convocatorias Vigentes (${todayFormatted})*`;
+
+  const defaultSub =
+    slot === 'midday'
+      ? `🆕 Recién publicadas hoy · *${totalActive} convocatorias activas* con bases oficiales.`
+      : slot === 'evening'
+        ? `⏳ Últimas horas para postular y destacadas de hoy (*${totalActive} plazas activas*).`
+        : `🇵🇪 Hay *${totalActive} convocatorias activas* hoy con bases oficiales directas.`;
+
   const lines: string[] = [
-    `🇵🇪 *CONVOCATORIAS PERÚ — Convocatorias Vigentes (${todayFormatted})*`,
-    subtitle || `Hay *${totalActive} convocatorias activas* hoy con bases oficiales directas.`,
+    header,
+    subtitle || defaultSub,
     '',
   ];
 
@@ -286,10 +404,17 @@ export function formatWhatsAppPlainDigest(
     );
   });
 
-  lines.push(
-    `🔎 Ver todas las plazas: ${SITE_URL}/empleos`,
-    `_Responde BAJA si deseas pausar estas alertas gratuitas._`
-  );
+  if (options?.forChannelForward) {
+    lines.push(
+      `🔎 Explora las *${totalActive} plazas vigentes* y evalúa tu CV gratis:`,
+      `${SITE_URL}/empleos`
+    );
+  } else {
+    lines.push(
+      `🔎 Ver todas las plazas: ${SITE_URL}/empleos`,
+      `_Responde BAJA si deseas pausar estas alertas gratuitas._`
+    );
+  }
 
   return lines.join('\n');
 }
@@ -505,21 +630,28 @@ export async function runUnifiedBroadcastDigest(options: {
   channel: 'all' | 'telegram' | 'whatsapp';
   dryRun?: boolean;
   limit?: number;
+  slot?: BroadcastSlot;
 }) {
   const dryRun = Boolean(options.dryRun);
   const limit = Math.min(10, Math.max(1, options.limit || 6));
+  const slot: BroadcastSlot = resolveBroadcastSlot(options.slot);
 
   const allJobs = await getJobPostings();
   const activeJobs = getActiveJobsList(allJobs);
   const totalActive = activeJobs.length;
 
   const tgSentRecords = loadSentRecords('telegram_sent_slugs.json');
-  const tgSentSet = new Set(tgSentRecords.map((r) => r.slug));
-  const selectedTop = pickTopDailyJobs(activeJobs, tgSentSet, limit);
+  const waSentRecords = loadSentRecords('whatsapp_channel_sent_slugs.json');
+  const combinedSentSet = new Set([
+    ...tgSentRecords.map((r) => r.slug),
+    ...waSentRecords.map((r) => r.slug),
+  ]);
+  const selectedTop = pickJobsForSlot(activeJobs, combinedSentSet, slot, limit);
 
   const response: Record<string, any> = {
     ok: true,
     dryRun,
+    slot,
     channel: options.channel,
     totalActive,
     selectedCount: selectedTop.length,
@@ -529,7 +661,7 @@ export async function runUnifiedBroadcastDigest(options: {
   // 1. Telegram Channel Broadcast
   if (options.channel === 'all' || options.channel === 'telegram') {
     const tg = getTelegramConfig();
-    const digestHtml = formatTelegramDigestHtml(selectedTop, totalActive);
+    const digestHtml = formatTelegramDigestHtml(selectedTop, totalActive, slot);
 
     if (dryRun || !tg.configured || selectedTop.length === 0) {
       response.telegram = {
@@ -562,12 +694,15 @@ export async function runUnifiedBroadcastDigest(options: {
     }
   }
 
-  // 2. WhatsApp Cloud API (Suscriptores personalizados + copia al admin si está configurado)
+  // 2. WhatsApp Cloud API (Suscriptores personalizados + copia al admin lista para reenviar al Canal)
   if (options.channel === 'all' || options.channel === 'whatsapp') {
     const wa = getWhatsAppCloudConfig();
     const allSubscribers = loadAlertSubscribers();
     const waSubscribers = allSubscribers.filter((s) => s.channel === 'whatsapp');
-    const previewText = formatWhatsAppPlainDigest(selectedTop.slice(0, 4), totalActive);
+    const previewText = formatWhatsAppPlainDigest(selectedTop.slice(0, 5), totalActive, undefined, {
+      slot,
+      forChannelForward: true,
+    });
 
     if (dryRun || !wa.configured) {
       response.whatsapp = {
@@ -583,18 +718,21 @@ export async function runUnifiedBroadcastDigest(options: {
         previewText,
       };
     } else {
-      const todayIso = new Date().toISOString().split('T')[0];
+      const { isoDate: todayIso } = getPeruNowParts();
       const sentLog = loadWhatsAppSentLog();
       let sent = 0;
       let skipped = 0;
       let failed = 0;
       const errors: string[] = [];
 
-      // Enviar copia resumen al admin si está configurado (ideal para reenviar en 1 toque al Canal de WhatsApp)
+      // Enviar copia resumen al admin por turno (7 AM, 1 PM, 6 PM) lista para reenviar en 1 toque al Canal de WhatsApp
       if (wa.adminPhone) {
-        const adminKey = `admin:${wa.adminPhone}:${todayIso}`;
+        const adminKey = `admin:${wa.adminPhone}:${todayIso}:${slot}`;
         if (!sentLog[adminKey]) {
-          const adminMsg = formatWhatsAppPlainDigest(selectedTop, totalActive);
+          const adminMsg = formatWhatsAppPlainDigest(selectedTop, totalActive, undefined, {
+            slot,
+            forChannelForward: true,
+          });
           const resAdmin = await sendWhatsAppCloudMessage({
             toPhone: wa.adminPhone,
             templateName: wa.templateName || undefined,
@@ -612,7 +750,12 @@ export async function runUnifiedBroadcastDigest(options: {
             textBody: adminMsg,
           });
           if (resAdmin.ok) {
-            sentLog[adminKey] = new Date().toISOString();
+            const nowIso = new Date().toISOString();
+            sentLog[adminKey] = nowIso;
+            saveSentRecords('whatsapp_channel_sent_slugs.json', [
+              ...selectedTop.map((j) => ({ slug: j.slug, sentAt: nowIso })),
+              ...waSentRecords,
+            ]);
             sent++;
           } else {
             failed++;

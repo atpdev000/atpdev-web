@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { runUnifiedBroadcastDigest } from '@/lib/broadcastEngine';
+import { resolveBroadcastSlot, runUnifiedBroadcastDigest } from '@/lib/broadcastEngine';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -28,8 +28,9 @@ async function handleBroadcast(request: Request) {
     rawChannel === 'telegram' || rawChannel === 'whatsapp' ? rawChannel : 'all';
   const limitParam = Number(url.searchParams.get('limit') || 6);
   const limit = Number.isFinite(limitParam) ? Math.min(10, Math.max(1, limitParam)) : 6;
+  const slot = resolveBroadcastSlot(url.searchParams.get('slot'));
 
-  const result = await runUnifiedBroadcastDigest({ channel, dryRun, limit });
+  const result = await runUnifiedBroadcastDigest({ channel, dryRun, limit, slot });
   return NextResponse.json(result);
 }
 
@@ -40,3 +41,4 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   return handleBroadcast(request);
 }
+
