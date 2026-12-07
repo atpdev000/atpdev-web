@@ -143,6 +143,9 @@ export async function generateMetadata(): Promise<Metadata> {
         "max-snippet": -1,
       },
     },
+    other: {
+      "google-adsense-account": validAdsense,
+    },
     ...(gscToken || process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
       ? {
         verification: {
@@ -205,10 +208,11 @@ export default function RootLayout({
     },
   };
   const gaId =
-    config.seo?.google_analytics_id ||
     process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ||
-    "GTM-KGJN7SDL";
-  const clarityId = config.seo?.microsoft_clarity_id || "zak4lzyye9";
+    "GTM-NTNBL2SV";
+  const clarityId =
+    process.env.NEXT_PUBLIC_CLARITY_ID ||
+    "zpfpmmxy5k";
   const googleAdsId = process.env.NEXT_PUBLIC_GOOGLE_ADS_ID;
   const accentHex = theme.accent_color || theme.primary_color || "#10b981";
   const neonThickness = theme.neon_thickness || "4px";
