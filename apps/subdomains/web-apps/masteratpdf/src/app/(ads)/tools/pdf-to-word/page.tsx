@@ -69,10 +69,10 @@ export default function PdfToWordPage() {
             formData.append('method', selectedMethod);
             formData.append('enable_ocr', String(enableOCR));
 
-            setProgress(40, 'Reconstruyendo párrafos, estilos y tablas…');
+            setProgress(40, 'Reconstruyendo formato original, imágenes, tablas y estilos…');
 
             try {
-                const response = await postToBackend('/api/convert/pdf-to-word', formData, 180000);
+                const response = await postToBackend('/api/convert/pdf-to-word', formData, 360000);
 
                 setProgress(90, 'Generando archivo DOCX editable…');
                 const blob = await response.blob();
@@ -89,6 +89,17 @@ export default function PdfToWordPage() {
                 if (isHttpClientError(err)) {
                     throw err;
                 }
+                // Si fue un error del servidor o timeout en un PDF extenso, mostrar error claro en vez de degradar silenciosamente a texto plano sin formato
+                const errMsg = err instanceof Error ? err.message : String(err || '');
+                const isNetworkDown =
+                    errMsg.toLowerCase().includes('failed to fetch') ||
+                    errMsg.toLowerCase().includes('networkerror');
+                if (!isNetworkDown) {
+                    throw new Error(
+                        errMsg ||
+                            'No se pudo completar la conversión de alta fidelidad en el servidor. Inténtalo nuevamente.'
+                    );
+                }
                 console.warn('Microservicio no disponible, usando motor DOCX local en navegador:', err);
                 setProgress(45, 'Procesando con el motor DOCX local en navegador…');
                 const { convertPdfToDocxClient } = await import('@/lib/pdf/pdfToDocxClient');
@@ -99,7 +110,7 @@ export default function PdfToWordPage() {
                 return {
                     blob,
                     fileName: `${baseName}.docx`,
-                    meta: { engine: 'Local WebAssembly (texto y estructura básica)' },
+                    meta: { engine: 'Local WebAssembly (sin servidor — formato básico)' },
                 };
             }
         });
@@ -193,22 +204,22 @@ export default function PdfToWordPage() {
                         <SidebarSection title="Motor de conversión">
                             <div className="space-y-2.5">
                                 <OptionCard
-                                    title="Automático Inteligente"
-                                    description="Detecta si el documento tiene tablas complejas o texto plano para aplicar la mejor heurística."
+                                    title="Fidelidad Original + OCR"
+                                    description="Mantiene logos, imágenes, portadas centradas, fuentes y tablas exactas del PDF, aplicando OCR en páginas escaneadas."
                                     icon={Sparkles}
                                     selected={selectedMethod === 'auto'}
                                     onClick={() => setSelectedMethod('auto')}
                                 />
                                 <OptionCard
-                                    title="Motor Tablas Avanzadas"
-                                    description="Especializado en reconstruir matrices tabulares, columnas y cuadrículas financieras."
+                                    title="Motor Tablas y Diseño Avanzado"
+                                    description="Reconstrucción visual completa por lotes para tesis, informes largos, matrices tabulares y columnas."
                                     icon={Cpu}
                                     selected={selectedMethod === 'pdf2docx'}
                                     onClick={() => setSelectedMethod('pdf2docx')}
                                 />
                                 <OptionCard
                                     title="Motor Alta Velocidad"
-                                    description="Procesamiento ultrarrápido recomendado para libros, monografías y contratos extensos."
+                                    description="Conversión ultrarrápida conservando imágenes, alineación, estilos y tablas para documentos muy extensos."
                                     icon={Zap}
                                     selected={selectedMethod === 'pymupdf'}
                                     onClick={() => setSelectedMethod('pymupdf')}
