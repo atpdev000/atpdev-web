@@ -64,7 +64,8 @@ export default function WatermarkPage() {
     };
 
     const handleApplyWatermark = () => {
-        if (!originalFile || pages.length === 0 || !text.trim()) {
+        if (!originalFile) return;
+        if (!text.trim()) {
             setError('Por favor escribe un texto para la marca de agua.');
             return;
         }
@@ -228,7 +229,7 @@ export default function WatermarkPage() {
                 title="Marca de agua"
                 actionLabel="Insertar marca de agua"
                 onAction={handleApplyWatermark}
-                actionDisabled={!originalFile || !text.trim()}
+                actionDisabled={loading || !originalFile || !text.trim()}
                 error={error || thumbError}
                 toolbar={
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -351,7 +352,18 @@ export default function WatermarkPage() {
                         <SidebarSection title="Resumen">
                             <div className="rounded-xl bg-canvas p-3 border border-line space-y-1">
                                 <StatRow label="Páginas a estampar" value={`${pages.length} págs`} />
-                                <StatRow label="Posición" value={placement === 'diagonal' ? 'Diagonal 45°' : 'Centrado'} />
+                                <StatRow
+                                    label="Posición"
+                                    value={
+                                        placement === 'diagonal'
+                                            ? 'Diagonal 45°'
+                                            : placement === 'top'
+                                              ? 'Superior'
+                                              : placement === 'bottom'
+                                                ? 'Inferior'
+                                                : 'Centrado'
+                                    }
+                                />
                                 <StatRow label="Opacidad" value={`${Math.round(opacity * 100)}%`} />
                             </div>
                         </SidebarSection>

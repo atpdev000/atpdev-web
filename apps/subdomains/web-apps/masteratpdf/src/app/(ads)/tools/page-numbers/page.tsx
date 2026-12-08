@@ -67,7 +67,7 @@ export default function PageNumbersPage() {
     };
 
     const handleApplyNumbers = () => {
-        if (!originalFile || pages.length === 0) return;
+        if (!originalFile) return;
 
         run(async (setProgress) => {
             setProgress(10, 'Analizando dimensiones de las páginas…');
