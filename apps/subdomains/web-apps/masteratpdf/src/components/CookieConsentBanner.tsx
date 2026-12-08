@@ -5,6 +5,7 @@ import Link from 'next/link';
 
 type WindowWithGtag = Window & {
   gtag?: (...args: unknown[]) => void;
+  clarity?: (...args: unknown[]) => void;
 };
 
 export function CookieConsentBanner() {
@@ -17,13 +18,18 @@ export function CookieConsentBanner() {
       const win = typeof window !== 'undefined' ? (window as WindowWithGtag) : undefined;
       if (!saved) {
         showTimer = window.setTimeout(() => setVisible(true), 0);
-      } else if (saved === 'granted' && typeof win?.gtag === 'function') {
-        win.gtag('consent', 'update', {
-          ad_storage: 'granted',
-          ad_user_data: 'granted',
-          ad_personalization: 'granted',
-          analytics_storage: 'granted',
-        });
+      } else if (saved === 'granted') {
+        if (typeof win?.gtag === 'function') {
+          win.gtag('consent', 'update', {
+            ad_storage: 'granted',
+            ad_user_data: 'granted',
+            ad_personalization: 'granted',
+            analytics_storage: 'granted',
+          });
+        }
+        if (typeof win?.clarity === 'function') {
+          win.clarity('consentv2', { ad_Storage: 'granted', analytics_Storage: 'granted' });
+        }
       }
     } catch {
       // ignore
@@ -73,6 +79,9 @@ export function CookieConsentBanner() {
           ad_personalization: choice,
           analytics_storage: choice,
         });
+      }
+      if (typeof win?.clarity === 'function') {
+        win.clarity('consentv2', { ad_Storage: choice, analytics_Storage: choice });
       }
     } catch {
       // ignore

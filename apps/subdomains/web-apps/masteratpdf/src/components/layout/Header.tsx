@@ -17,6 +17,7 @@ import {
     Image as ImageIcon
 } from 'lucide-react';
 import { TOOLS, CATEGORIES } from '@/lib/tools';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export const Header = () => {
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -178,11 +179,13 @@ export const Header = () => {
                     </nav>
 
                     {/* Right Action Bar */}
-                    <div className="hidden sm:flex items-center gap-3">
+                    <div className="hidden sm:flex items-center gap-2.5">
                         <div className="hidden md:flex items-center gap-1.5 text-xs text-ok font-semibold px-2.5 py-1 rounded-full bg-ok-soft border border-ok/30">
                             <ShieldCheck className="w-3.5 h-3.5 text-ok" />
                             <span>100% Local & Privado</span>
                         </div>
+
+                        <ThemeToggle />
 
                         <a
                             href="https://atpdev.dev"
@@ -196,14 +199,19 @@ export const Header = () => {
                         </a>
                     </div>
 
-                    {/* Mobile Hamburger Button */}
-                    <button
-                        onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                        className="lg:hidden p-2 rounded-xl text-ink-2 hover:bg-canvas transition-colors"
-                        aria-label="Abrir menú"
-                    >
-                        {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-                    </button>
+                    {/* Mobile Theme + Hamburger Button */}
+                    <div className="flex lg:hidden items-center gap-1.5">
+                        <div className="sm:hidden">
+                            <ThemeToggle />
+                        </div>
+                        <button
+                            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                            className="p-2 rounded-xl text-ink hover:bg-canvas transition-colors"
+                            aria-label="Abrir menú"
+                        >
+                            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                        </button>
+                    </div>
                 </div>
 
                 {/* Mobile Dropdown Menu */}

@@ -1,7 +1,21 @@
 'use client';
 
 export function getBackendUrl(): string {
-    return (process.env.NEXT_PUBLIC_PDF_BACKEND_URL || 'http://localhost:8000').replace(/\/$/, '');
+    const configured = (
+        process.env.NEXT_PUBLIC_PDF_BACKEND_URL ||
+        process.env.NEXT_PUBLIC_BACKEND_URL ||
+        ''
+    ).trim();
+    if (configured) {
+        return configured.replace(/\/$/, '');
+    }
+    if (typeof window !== 'undefined') {
+        const host = window.location.hostname;
+        if (host !== 'localhost' && host !== '127.0.0.1') {
+            return '';
+        }
+    }
+    return 'http://localhost:8000';
 }
 
 export async function postToBackend(
@@ -43,4 +57,3 @@ export function isHttpClientError(err: unknown): err is Error & { status: number
     const status = (err as { status?: unknown }).status;
     return typeof status === 'number' && status >= 400 && status < 500;
 }
-

@@ -43,7 +43,7 @@ export const Footer = () => {
                             </span>
                         </Link>
                         <p className="text-xs text-ink-2 leading-relaxed max-w-sm">
-                            La suite integral de 23 herramientas PDF con arquitectura híbrida profesional. Une, divide, comprime, rota, cifra con AES-256, convierte a Office y organiza documentos de hasta 250 MB con total privacidad y velocidad.
+                            La suite integral de 24 herramientas PDF con arquitectura híbrida profesional. Une, divide, comprime, recorta, imprime en póster, rota, cifra con AES-256, convierte a Office y organiza documentos de hasta 250 MB con total privacidad y velocidad.
                         </p>
                         <div className="pt-2">
                             <a
@@ -72,7 +72,7 @@ export const Footer = () => {
                                     >
                                         <span>{t.name}</span>
                                         {t.isNew && (
-                                            <span className="text-[9px] px-1 py-0.2 rounded bg-pink-100 text-pink-700 font-bold">
+                                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-brand-soft text-brand font-bold">
                                                 NUEVO
                                             </span>
                                         )}
@@ -96,7 +96,7 @@ export const Footer = () => {
                                     >
                                         <span>{t.name}</span>
                                         {t.isNew && (
-                                            <span className="text-[9px] px-1 py-0.2 rounded bg-pink-100 text-pink-700 font-bold">
+                                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-brand-soft text-brand font-bold">
                                                 NUEVO
                                             </span>
                                         )}
@@ -120,7 +120,7 @@ export const Footer = () => {
                                     >
                                         <span>{t.name}</span>
                                         {t.isNew && (
-                                            <span className="text-[9px] px-1 py-0.2 rounded bg-pink-100 text-pink-700 font-bold">
+                                            <span className="text-[9px] px-1.5 py-0.5 rounded bg-brand-soft text-brand font-bold">
                                                 NUEVO
                                             </span>
                                         )}

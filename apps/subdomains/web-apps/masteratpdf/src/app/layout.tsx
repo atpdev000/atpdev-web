@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   authors: [{ name: "ATP DEV Ecosystem" }],
   openGraph: {
     title: "MasterAtPDF Pro • Herramientas PDF Profesionales Online",
-    description: "Suite definitiva de 23 herramientas PDF con arquitectura híbrida WebAssembly + PyMuPDF C++ y privacidad por diseño.",
+    description: "Suite definitiva de 24 herramientas PDF con arquitectura híbrida WebAssembly + PyMuPDF C++ y privacidad por diseño.",
     url: "https://masteratpdf.atpdev.dev",
     siteName: "MasterAtPDF Pro",
     images: [
@@ -31,7 +31,7 @@ export const metadata: Metadata = {
         url: "https://www.atpdev.dev/og-image.png",
         width: 1200,
         height: 630,
-        alt: "MasterAtPDF Pro — Suite de 23 Herramientas PDF Online",
+        alt: "MasterAtPDF Pro — Suite de 24 Herramientas PDF Online",
       },
     ],
     type: "website",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "MasterAtPDF Pro • Herramientas PDF Profesionales Online",
-    description: "Suite definitiva de 23 herramientas PDF con arquitectura híbrida WebAssembly + PyMuPDF C++.",
+    description: "Suite definitiva de 24 herramientas PDF con arquitectura híbrida WebAssembly + PyMuPDF C++.",
     images: ["https://www.atpdev.dev/og-image.png"],
   },
 };
@@ -60,7 +60,7 @@ const rootJsonLd = {
         priceCurrency: "USD",
       },
       description:
-        "Suite gratuita de 23 herramientas PDF online con arquitectura híbrida WebAssembly y PyMuPDF C++ para unir, dividir, comprimir, convertir a Office, cifrar con AES-256, redactar, reparar y firmar documentos PDF.",
+        "Suite gratuita de 24 herramientas PDF online con arquitectura híbrida WebAssembly y PyMuPDF C++ para unir, dividir, comprimir, recortar, imprimir en póster, convertir a Office, cifrar con AES-256, redactar, reparar y firmar documentos PDF.",
       author: {
         "@type": "Person",
         name: "Percy Acha Taipe",
@@ -80,9 +80,31 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "GTM-KGJN7SDL";
+  const clarityId = process.env.NEXT_PUBLIC_CLARITY_ID || "zak4lzyye9";
+
   return (
     <html lang="es" suppressHydrationWarning>
       <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var saved = localStorage.getItem('masteratpdf_theme');
+                  var root = document.documentElement;
+                  if (saved === 'dark' || saved === 'light') {
+                    root.classList.add(saved);
+                    root.style.colorScheme = saved;
+                  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+                    root.classList.add('dark');
+                    root.style.colorScheme = 'dark';
+                  }
+                } catch (e) {}
+              })();
+            `,
+          }}
+        />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(rootJsonLd) }}
@@ -106,7 +128,44 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${inter.variable} antialiased min-h-screen flex flex-col bg-[var(--background)] text-[var(--foreground)] selection:bg-indigo-500 selection:text-white`}>
+      <body className={`${inter.variable} antialiased min-h-screen flex flex-col bg-canvas text-ink selection:bg-brand selection:text-white`}>
+        {gaId && (
+          <>
+            <Script
+              id="masteratpdf-google-tag"
+              src={
+                gaId.startsWith("GTM-")
+                  ? `https://www.googletagmanager.com/gtm.js?id=${gaId}`
+                  : `https://www.googletagmanager.com/gtag/js?id=${gaId}`
+              }
+              strategy="afterInteractive"
+            />
+            <Script id="masteratpdf-google-tag-init" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                ${gaId.startsWith("G-") ? `gtag('config', '${gaId}', { page_path: window.location.pathname });` : ""}
+              `}
+            </Script>
+          </>
+        )}
+        {clarityId && (
+          <Script
+            id="masteratpdf-clarity"
+            strategy="afterInteractive"
+            dangerouslySetInnerHTML={{
+              __html: `
+                (function(c,l,a,r,i,t,y){
+                  c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+                  t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+                  y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+                })(window, document, "clarity", "script", "${clarityId}");
+                window.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "denied" });
+              `,
+            }}
+          />
+        )}
         <Header />
         <main className="flex-1 w-full">
           {children}
