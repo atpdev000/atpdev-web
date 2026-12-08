@@ -172,6 +172,88 @@ function checkDateExpired(cleanDate: string, nowMs: number): boolean {
   return Boolean(target && !isNaN(target) && target < nowMs);
 }
 
+// Códigos postales oficiales de Perú por departamento (Google for Jobs PostalAddress)
+const PERU_POSTAL_CODES: Record<string, string> = {
+  amazonas: "01001",
+  ancash: "02001",
+  apurimac: "03001",
+  arequipa: "04001",
+  ayacucho: "05001",
+  cajamarca: "06001",
+  callao: "07001",
+  cusco: "08001",
+  huancavelica: "09001",
+  huanuco: "10001",
+  ica: "11001",
+  junin: "12001",
+  "la libertad": "13001",
+  lambayeque: "14001",
+  lima: "15001",
+  loreto: "16001",
+  "madre de dios": "17001",
+  moquegua: "18001",
+  pasco: "19001",
+  piura: "20001",
+  puno: "21001",
+  "san martin": "22001",
+  tacna: "23001",
+  tumbes: "24001",
+  ucayali: "25001",
+};
+
+function resolvePeruPostalCode(region?: string): string {
+  const norm = (region || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  for (const [dep, code] of Object.entries(PERU_POSTAL_CODES)) {
+    if (norm.includes(dep)) return code;
+  }
+  return "15001";
+}
+
+// Valores exactos permitidos por Google Search Central para educationRequirements.credentialCategory
+function mapGoogleCredentialCategory(
+  educationLevel?: string
+): "high school" | "associate degree" | "bachelor degree" | "postgraduate degree" | "professional certificate" {
+  const norm = (educationLevel || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  if (/maestr|doctor|posgrado|postgrado|magister/.test(norm)) {
+    return "postgraduate degree";
+  }
+  if (/universit|titulad|bachiller|licenciad|colegiad|egresad|profesional|ingenier|abogad|medic|contad/.test(norm)) {
+    return "bachelor degree";
+  }
+  if (/tecnic|instituto|superior|estudiante|practic/.test(norm)) {
+    return "associate degree";
+  }
+  if (/secundaria|primaria|auxiliar|chofer|operario|sin estudios|basica/.test(norm)) {
+    return "high school";
+  }
+  if (/certificad|diplomad|curso|especializ/.test(norm)) {
+    return "professional certificate";
+  }
+  return "bachelor degree";
+}
+
+// Extracción robusta de salario en soles (soporta S/ 2,500.00, S/. 3 500, 1250.50, etc.)
+function extractSalaryRange(salaryText?: string, salaryMin?: number, salaryMax?: number): { min?: number; max?: number } {
+  const cleaned = (salaryText || "")
+    .replace(/(\d)[,.](\d{2})(?!\d)/g, "$1")   // quita decimales .00 / ,00
+    .replace(/(\d)[,.\s](\d{3})(?!\d)/g, "$1$2"); // une miles 2,500 -> 2500
+  const nums = cleaned
+    .match(/\d{3,5}/g)
+    ?.map(Number)
+    .filter((n) => n >= 400 && n <= 60000);
+  const parsedMin = nums && nums.length > 0 ? Math.min(...nums) : undefined;
+  const parsedMax = nums && nums.length > 0 ? Math.max(...nums) : undefined;
+  const min = salaryMin && salaryMin >= 400 ? salaryMin : parsedMin;
+  const max = salaryMax && salaryMax >= 400 ? salaryMax : parsedMax || min;
+  return { min, max };
+}
+
 export default async function JobDetailPage({
   params,
 }: {
@@ -219,12 +301,14 @@ export default async function JobDetailPage({
     job.description?.toLowerCase().includes("teletrabajo")
   );
 
-  // Extracción robusta de salario para Google for Jobs Rich Snippet
-  const rawSalaryNums = (job.salary_text || '').replace(/[,.]/g, ' ').match(/\d+/g)?.map(Number).filter(n => n >= 800 && n <= 50000);
-  const fallbackSalaryMin = rawSalaryNums && rawSalaryNums.length > 0 ? Math.min(...rawSalaryNums) : undefined;
-  const fallbackSalaryMax = rawSalaryNums && rawSalaryNums.length > 0 ? Math.max(...rawSalaryNums) : undefined;
-  const resolvedSalaryMin = job.salary_min || fallbackSalaryMin;
-  const resolvedSalaryMax = job.salary_max || fallbackSalaryMax || resolvedSalaryMin;
+  // Extracción robusta de salario para Google for Jobs Rich Snippet (soporta comas de miles y decimales)
+  const { min: resolvedSalaryMin, max: resolvedSalaryMax } = extractSalaryRange(
+    job.salary_text,
+    job.salary_min,
+    job.salary_max
+  );
+  const resolvedPostalCode = resolvePeruPostalCode(job.region);
+  const resolvedCredentialCategory = mapGoogleCredentialCategory(job.education_level);
 
   // Formato ISO 8601 estricto para fechas y cálculo de expiración
   const { isoDatePosted, isoValidThrough, nowMs } = computeIsoDates(job);
@@ -282,17 +366,15 @@ export default async function JobDetailPage({
               streetAddress: `${job.entity_name}, ${job.region}`,
               addressLocality: job.region,
               addressRegion: job.region,
+              postalCode: resolvedPostalCode,
               addressCountry: "PE",
             },
           },
         }),
     industry: job.category || (job.sector_type?.includes("CAS") ? "Administración Pública y Estado" : "Servicios"),
-    educationRequirements: job.education_level ? {
+    educationRequirements: {
       "@type": "EducationalOccupationalCredential",
-      credentialCategory: job.education_level,
-    } : {
-      "@type": "EducationalOccupationalCredential",
-      credentialCategory: "associate degree",
+      credentialCategory: resolvedCredentialCategory,
     },
     experienceRequirements:
       job.sector_type?.toLowerCase().includes("práctica") ||
