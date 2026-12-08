@@ -21,6 +21,14 @@ export const metadata: Metadata = {
   description: "Suite definitiva de herramientas PDF de alto rendimiento: unir, dividir, organizar, rotar, comprimir y convertir documentos con máxima privacidad en tu navegador.",
   keywords: "PDF tools, unir PDF, dividir PDF, comprimir PDF, organizar PDF, reemplazar pagina PDF, PDF a Word, Word a PDF, PDF a JPG, ATP DEV",
   authors: [{ name: "ATP DEV Ecosystem" }],
+  icons: {
+    icon: [
+      { url: "/favicon-48.png", sizes: "48x48", type: "image/png" },
+      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    shortcut: "/favicon-48.png",
+    apple: [{ url: "/icon-192.png", sizes: "192x192", type: "image/png" }],
+  },
   openGraph: {
     title: "MasterAtPDF Pro • Herramientas PDF Profesionales Online",
     description: "Suite definitiva de 24 herramientas PDF con arquitectura híbrida WebAssembly + PyMuPDF C++ y privacidad por diseño.",
@@ -28,7 +36,7 @@ export const metadata: Metadata = {
     siteName: "MasterAtPDF Pro",
     images: [
       {
-        url: "https://www.atpdev.dev/og-image.png",
+        url: "https://masteratpdf.atpdev.dev/og-image.png",
         width: 1200,
         height: 630,
         alt: "MasterAtPDF Pro — Suite de 24 Herramientas PDF Online",
@@ -40,7 +48,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "MasterAtPDF Pro • Herramientas PDF Profesionales Online",
     description: "Suite definitiva de 24 herramientas PDF con arquitectura híbrida WebAssembly + PyMuPDF C++.",
-    images: ["https://www.atpdev.dev/og-image.png"],
+    images: ["https://masteratpdf.atpdev.dev/og-image.png"],
   },
 };
 
