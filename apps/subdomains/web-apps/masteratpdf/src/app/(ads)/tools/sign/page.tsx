@@ -159,8 +159,20 @@ export default function SignPage() {
             const dataUrl = String(reader.result || '');
             const img = new Image();
             img.onload = () => {
-                setSigAspect(img.naturalWidth / Math.max(1, img.naturalHeight));
-                setSignatureDataUrl(dataUrl);
+                const w = Math.max(1, img.naturalWidth);
+                const h = Math.max(1, img.naturalHeight);
+                setSigAspect(w / h);
+                // Normalizar cualquier formato (WebP, GIF, SVG, JPG, PNG) a PNG transparente para pdf-lib
+                const canvas = document.createElement('canvas');
+                canvas.width = w;
+                canvas.height = h;
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                    ctx.drawImage(img, 0, 0, w, h);
+                    setSignatureDataUrl(canvas.toDataURL('image/png'));
+                } else {
+                    setSignatureDataUrl(dataUrl);
+                }
             };
             img.src = dataUrl;
         };

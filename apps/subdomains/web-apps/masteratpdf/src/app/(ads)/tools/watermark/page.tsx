@@ -77,6 +77,11 @@ export default function WatermarkPage() {
             const font = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
 
             const total = pdfDoc.getPageCount();
+            // Sanitizar texto a rango WinAnsi (ISO-8859-1) soportado por StandardFonts de pdf-lib
+            const safeText = text
+                .trim()
+                .replace(/[^\x20-\x7E\xA0-\xFF]/g, '')
+                .trim() || 'CONFIDENCIAL';
 
             // Color values
             let textColor = rgb(0.5, 0.5, 0.5);
@@ -88,8 +93,10 @@ export default function WatermarkPage() {
             for (let i = 0; i < total; i++) {
                 const page = pdfDoc.getPage(i);
                 const { width, height } = page.getSize();
-                const textWidth = font.widthOfTextAtSize(text, fontSize);
-                const textHeight = font.heightAtSize(fontSize);
+                const effectiveSize =
+                    placement === 'top' || placement === 'bottom' ? Math.min(28, fontSize) : fontSize;
+                const textWidth = font.widthOfTextAtSize(safeText, effectiveSize);
+                const textHeight = font.heightAtSize(effectiveSize);
 
                 if (placement === 'diagonal') {
                     // Center diagonal 45 degrees
@@ -101,38 +108,38 @@ export default function WatermarkPage() {
                     const x = (width - (textWidth * cos - textHeight * sin)) / 2;
                     const y = (height - (textWidth * sin + textHeight * cos)) / 2;
 
-                    page.drawText(text, {
+                    page.drawText(safeText, {
                         x,
                         y,
-                        size: fontSize,
+                        size: effectiveSize,
                         font,
                         color: textColor,
                         opacity,
                         rotate: degrees(angle),
                     });
                 } else if (placement === 'center') {
-                    page.drawText(text, {
+                    page.drawText(safeText, {
                         x: (width - textWidth) / 2,
                         y: (height - textHeight) / 2,
-                        size: fontSize,
+                        size: effectiveSize,
                         font,
                         color: textColor,
                         opacity,
                     });
                 } else if (placement === 'top') {
-                    page.drawText(text, {
+                    page.drawText(safeText, {
                         x: (width - textWidth) / 2,
                         y: height - 50,
-                        size: Math.min(28, fontSize),
+                        size: effectiveSize,
                         font,
                         color: textColor,
                         opacity,
                     });
                 } else if (placement === 'bottom') {
-                    page.drawText(text, {
+                    page.drawText(safeText, {
                         x: (width - textWidth) / 2,
                         y: 40,
-                        size: Math.min(28, fontSize),
+                        size: effectiveSize,
                         font,
                         color: textColor,
                         opacity,

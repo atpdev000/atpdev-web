@@ -86,6 +86,7 @@ export default function PageNumbersPage() {
 
             const total = pdfDoc.getPageCount();
             const startIdx = Math.max(0, startFromPage - 1);
+            const lastNumber = firstNumber + Math.max(0, total - startIdx - 1);
 
             setProgress(30, 'Numerando páginas del documento…');
 
@@ -96,11 +97,11 @@ export default function PageNumbersPage() {
 
                 let text = '';
                 if (format === 'page_n_of_total') {
-                    text = `Página ${currentNumber} de ${total - startIdx}`;
+                    text = `Página ${currentNumber} de ${lastNumber}`;
                 } else if (format === 'page_n') {
                     text = `Página ${currentNumber}`;
                 } else if (format === 'n_of_total') {
-                    text = `${currentNumber} / ${total - startIdx}`;
+                    text = `${currentNumber} / ${lastNumber}`;
                 } else {
                     text = `${currentNumber}`;
                 }

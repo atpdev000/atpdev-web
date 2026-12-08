@@ -16,7 +16,11 @@ export async function POST(req: NextRequest) {
         }
 
         // Si el backend Python está disponible en servidor, reenviar el ticket allí
-        const backendUrl = process.env.NEXT_PUBLIC_PDF_BACKEND_URL;
+        const backendUrl =
+            process.env.BACKEND_URL ||
+            process.env.NEXT_PUBLIC_BACKEND_URL ||
+            process.env.NEXT_PUBLIC_PDF_BACKEND_URL ||
+            'http://127.0.0.1:8001';
         if (backendUrl) {
             try {
                 const upstream = await fetch(`${backendUrl.replace(/\/$/, '')}/api/convert/contact`, {
