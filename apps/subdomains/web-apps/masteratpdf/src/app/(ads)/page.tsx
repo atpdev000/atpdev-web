@@ -76,7 +76,7 @@ export default function HomePage() {
                                 onClick={() => setSelectedCategory(cat.id)}
                                 className={`px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all cursor-pointer ${
                                     selectedCategory === cat.id
-                                        ? 'bg-ink text-white shadow-sm'
+                                        ? 'bg-ink text-surface shadow-sm'
                                         : 'bg-surface border border-line text-ink-2 hover:border-line-strong hover:text-ink'
                                 }`}
                             >
@@ -135,7 +135,7 @@ export default function HomePage() {
 
                                         <div className="flex items-center gap-1.5">
                                             {tool.isNew && (
-                                                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-pink-100 text-pink-700 border border-pink-200">
+                                                <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-soft text-brand border border-brand/25">
                                                     NUEVO
                                                 </span>
                                             )}
