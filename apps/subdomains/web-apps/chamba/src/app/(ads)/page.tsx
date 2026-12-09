@@ -22,43 +22,46 @@ import {
   ChevronDown,
   Globe,
 } from "lucide-react";
-import { SITE_URL } from "@/lib/siteConfig";
+import { SITE_URL, getPeruYear } from "@/lib/siteConfig";
 import { getAllGuias } from "@/data/guias";
 
-export const metadata: Metadata = {
-  title: {
-    absolute: "Convocatorias Perú — Convocatorias CAS 2026, Empleos del Estado y Remoto",
-  },
-  description:
-    "Convocatorias de trabajo en Perú 2026: plazas CAS 1057, D.L. 728, sector privado y empleo remoto internacional en USD. Bases oficiales PDF, requisitos y sueldos.",
-  alternates: {
-    canonical: SITE_URL,
-  },
-  openGraph: {
-    title: "Convocatorias Perú — Convocatorias CAS 2026, Empleos del Estado y Remoto",
-    description:
-      "Convocatorias de trabajo en Perú 2026: plazas CAS 1057, D.L. 728, sector privado y empleo remoto internacional en USD. Bases oficiales PDF, requisitos y sueldos.",
-    url: SITE_URL,
-    siteName: "Convocatorias Perú",
-    locale: "es_PE",
-    type: "website",
-    images: [
-      {
-        url: `${SITE_URL}/opengraph-image`,
-        width: 1200,
-        height: 630,
-        alt: "Convocatorias Perú — Convocatorias de Trabajo y Empleos Perú 2026",
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Convocatorias Perú — Convocatorias de Trabajo y Empleos Perú 2026",
-    description:
-      "Convocatorias de trabajo y chamba en Perú 2026: plazas CAS 1057, 728 y sector privado. Bases oficiales, requisitos y salarios en portales del Estado.",
-    images: [`${SITE_URL}/opengraph-image`],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const year = getPeruYear();
+  const title = `ConvocatoriasPE — Convocatorias Perú CAS ${year} y Empleos del Estado`;
+  const description = `ConvocatoriasPE: convocatorias de trabajo en Perú ${year} — plazas CAS 1057, D.L. 728, sector privado y empleo remoto internacional. Bases oficiales PDF, requisitos y sueldos.`;
+
+  return {
+    title: {
+      absolute: title,
+    },
+    description,
+    alternates: {
+      canonical: SITE_URL,
+    },
+    openGraph: {
+      title,
+      description,
+      url: SITE_URL,
+      siteName: "ConvocatoriasPE",
+      locale: "es_PE",
+      type: "website",
+      images: [
+        {
+          url: `${SITE_URL}/opengraph-image`,
+          width: 1200,
+          height: 630,
+          alt: title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [`${SITE_URL}/opengraph-image`],
+    },
+  };
+}
 
 export const revalidate = 300; // Cache ISR 5 min para TTFB ultrarrápido y convocatorias frescas
 
