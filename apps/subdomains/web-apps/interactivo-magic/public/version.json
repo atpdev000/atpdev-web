@@ -1,11 +1,11 @@
 {
-    "version": "1.2.0",
-    "releaseDate": "2026-02-05",
+    "version": "1.3.0",
+    "releaseDate": "2026-12-09",
     "whatsNew": [
-        "✨ Nuevas vistas previas en alta calidad (PNG)",
-        "📖 Mejoras en la navegación del Libro del Amor",
-        "🚀 Optimización de carga y corrección de errores",
-        "💖 Más plantillas activadas con fotos reales"
+        "🎄 Nuevo Árbol de Navidad 3D con 5 cajas de regalo interactivas",
+        "🥂 Nueva plantilla Año Nuevo Dorado con fuegos artificiales 60 FPS",
+        "✨ 32 plantillas revisadas y optimizadas al 100 % sin enlaces rotos",
+        "🚀 Experiencia más rápida, diseño renovado y anuncios no intrusivos"
     ],
     "minRequiredVersion": "1.0.0",
     "downloadLinks": {

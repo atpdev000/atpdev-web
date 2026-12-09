@@ -21,8 +21,15 @@ export const initializeAdMob = async () => {
 };
 
 let isBannerVisible = false;
+let bannerListenerBound = false;
 let lastInterstitialAt = 0;
 const MIN_INTERSTITIAL_INTERVAL_MS = 120000; // 2 min cooldown (AdMob Policy safe)
+
+const setBannerHeightVar = (px) => {
+    if (typeof document !== 'undefined') {
+        document.documentElement.style.setProperty('--admob-banner-height', `${Math.max(0, Number(px) || 0)}px`);
+    }
+};
 
 /**
  * Show banner ad at bottom of screen (anchored below reserved safe-area spacer)
@@ -31,6 +38,14 @@ export const showBannerAd = async () => {
     if (!isNativePlatform() || isBannerVisible) return;
 
     try {
+        if (!bannerListenerBound) {
+            bannerListenerBound = true;
+            AdMob.addListener('bannerAdSizeChanged', (info) => {
+                if (info && typeof info.height === 'number' && info.height > 0) {
+                    setBannerHeightVar(info.height);
+                }
+            }).catch(() => {});
+        }
         const options = {
             adId: getAdId('BANNER'),
             adSize: BannerAdSize.ADAPTIVE_BANNER,
@@ -39,6 +54,7 @@ export const showBannerAd = async () => {
             isTesting: USE_TEST_ADS,
         };
 
+        setBannerHeightVar(68);
         await AdMob.showBanner(options);
         isBannerVisible = true;
         console.log('AdMob: Banner shown');
@@ -55,6 +71,7 @@ export const hideBannerAd = async () => {
     try {
         await AdMob.hideBanner();
         isBannerVisible = false;
+        setBannerHeightVar(0);
     } catch (error) {
         console.error('AdMob: Error hiding banner:', error);
     }
