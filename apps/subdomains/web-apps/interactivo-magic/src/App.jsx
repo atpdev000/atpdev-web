@@ -21,6 +21,60 @@ import UpdateNotification from './components/UpdateNotification';
 import { DOWNLOAD_LINKS } from './config/versionConfig';
 import './styles/index.css';
 
+const CHRISTMAS_GIFT_PRESETS = {
+  amor: {
+    label: '❤️ Pareja / Amor',
+    message: 'Esta Navidad mi mejor regalo eres tú. Gracias por llenar mis días de luz, risas y abrazos que se sienten como hogar. ¡Feliz Navidad, mi amor!',
+    gifts: [
+      'Un abrazo eterno que te recuerde cuánto te amo en cada momento.',
+      'Mil risas compartidas y aventuras inolvidables juntos este nuevo año.',
+      'Mi mano siempre lista para acompañarte en cada sueño que quieras cumplir.',
+      'Noches de películas, café caliente y conversaciones hasta tarde contigo.',
+      'Gracias por ser mi persona favorita y hacer más bonita mi vida.'
+    ]
+  },
+  familia: {
+    label: '🎄 Familia',
+    message: 'Que la magia de esta Navidad abrace nuestro hogar con salud, unión y paz. Gracias por el apoyo incondicional de cada día. ¡Feliz Navidad!',
+    gifts: [
+      'Salud abundante y energía bonita para cada día del año que viene.',
+      'Que nuestra mesa nunca deje de llenarse de risas y buenos recuerdos.',
+      'Paz en el corazón y fuerzas renovadas para cada nuevo proyecto.',
+      'Un abrazo enorme lleno de gratitud por estar siempre ahí.',
+      'Que esta Nochebuena ilumine cada rincón de nuestro hogar.'
+    ]
+  },
+  amistad: {
+    label: '🥂 Amistad',
+    message: '¡Feliz Navidad! Gracias por tu amistad sincera, las buenas charlas y los momentos geniales de este año. Que el próximo venga cargado de éxitos.',
+    gifts: [
+      'Que nunca falten motivos para celebrar ni buenas noticias en tu camino.',
+      'Mucho éxito en tus metas, trabajo y proyectos personales.',
+      'Más salidas, cafés y risas inolvidables el próximo año.',
+      'Calma, buena salud y gente valiosa siempre cerca de ti.',
+      'Gracias por ser una amistad real en la que siempre se puede confiar.'
+    ]
+  }
+};
+
+const NEW_YEAR_PRESETS = {
+  exito: {
+    label: '✨ Éxito y Metas',
+    message: 'Que este nuevo año te abra puertas increíbles, multiplique tus logros y te regale salud y momentos inolvidables junto a quienes más quieres.',
+    wishes: ['Nuevos logros y éxito', 'Salud, amor y calma', 'Viajes y aventuras']
+  },
+  amor: {
+    label: '❤️ Amor',
+    message: 'Brindo por otro año a tu lado, lleno de sueños compartidos, risas sinceras y recuerdos hermosos que apenas comienzan. ¡Feliz Año Nuevo!',
+    wishes: ['Más momentos juntos', 'Sueños cumplidos', 'Amor y paz siempre']
+  },
+  familia: {
+    label: '🏡 Familia',
+    message: 'Que el año que comienza bendiga nuestro hogar con salud, prosperidad, unión y muchas razones para seguir celebrando juntos.',
+    wishes: ['Salud para todos', 'Unión y alegría', 'Prosperidad en casa']
+  }
+};
+
 const CATEGORIES = [
   { id: 'todos', name: 'Todos', icon: <Layers size={18} /> },
   { id: 'amor', name: 'Amor', icon: <Heart size={18} /> },
@@ -952,6 +1006,14 @@ function App() {
       hasImage: tpl.hasImage || false,
       hasAudio: tpl.optionalAudio ? false : (tpl.hasAudio || false),
       hasItems: tpl.hasItems || false,
+      ...(tpl.id === 'christmas-gifts' ? {
+        message: CHRISTMAS_GIFT_PRESETS.amor.message,
+        extraText: CHRISTMAS_GIFT_PRESETS.amor.gifts.join('|||')
+      } : {}),
+      ...(tpl.id === 'new-year-gala' ? {
+        message: NEW_YEAR_PRESETS.exito.message,
+        extraText: NEW_YEAR_PRESETS.exito.wishes.join('|||')
+      } : {}),
       audioOption: prev.audioOption,
       youtubeUrl: prev.youtubeUrl,
       audioFile: prev.audioFile,
@@ -2067,6 +2129,118 @@ function App() {
                               boxShadow: errors.extraText ? '0 0 15px rgba(255, 77, 148, 0.3)' : 'none'
                             }}
                           />
+                        ) : selectedTemplate.id === 'christmas-gifts' ? (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                            <div style={{
+                              padding: '0.85rem 1rem',
+                              borderRadius: '14px',
+                              background: 'var(--bg-elevated)',
+                              border: '1px solid var(--glass-border)'
+                            }}>
+                              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-light)', marginBottom: '0.55rem' }}>
+                                ✨ ¿No sabes qué escribir? Autocompleta carta y 5 regalos en 1 clic:
+                              </div>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                                {Object.entries(CHRISTMAS_GIFT_PRESETS).map(([k, preset]) => (
+                                  <button
+                                    key={k}
+                                    type="button"
+                                    className="category-chip"
+                                    style={{ padding: '0.45rem 0.85rem', fontSize: '0.8rem' }}
+                                    onClick={() => {
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        message: preset.message,
+                                        extraText: preset.gifts.join('|||')
+                                      }));
+                                      setErrors(prevErr => ({ ...prevErr, message: null, extraText: null }));
+                                    }}
+                                  >
+                                    {preset.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            {(() => {
+                              const currentGifts = (formData.extraText || '').split('|||');
+                              const labels = ['🎁 Regalo 1 (Rojo)', '🎁 Regalo 2 (Dorado)', '🎁 Regalo 3 (Verde)', '🎁 Regalo 4 (Azul)', '🎁 Regalo 5 (Violeta)'];
+                              return labels.map((lbl, idx) => (
+                                <div key={lbl}>
+                                  <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.3rem', color: 'var(--text-muted)' }}>
+                                    {lbl}
+                                  </label>
+                                  <input
+                                    type="text"
+                                    name={`gift_${idx + 1}`}
+                                    value={currentGifts[idx] || ''}
+                                    placeholder={CHRISTMAS_GIFT_PRESETS.amor.gifts[idx]}
+                                    onChange={(e) => {
+                                      const next = Array.from({ length: 5 }, (_, j) => (j === idx ? e.target.value : (currentGifts[j] || '')));
+                                      setFormData(prev => ({ ...prev, extraText: next.join('|||') }));
+                                    }}
+                                    style={{ padding: '0.72rem 0.95rem', fontSize: '0.9rem', borderRadius: '11px' }}
+                                  />
+                                </div>
+                              ));
+                            })()}
+                          </div>
+                        ) : selectedTemplate.id === 'new-year-gala' ? (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
+                            <div style={{
+                              padding: '0.85rem 1rem',
+                              borderRadius: '14px',
+                              background: 'var(--bg-elevated)',
+                              border: '1px solid var(--glass-border)'
+                            }}>
+                              <div style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-light)', marginBottom: '0.55rem' }}>
+                                ✨ Autocompletar carta y 3 deseos de Año Nuevo en 1 clic:
+                              </div>
+                              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
+                                {Object.entries(NEW_YEAR_PRESETS).map(([k, preset]) => (
+                                  <button
+                                    key={k}
+                                    type="button"
+                                    className="category-chip"
+                                    style={{ padding: '0.45rem 0.85rem', fontSize: '0.8rem' }}
+                                    onClick={() => {
+                                      setFormData(prev => ({
+                                        ...prev,
+                                        message: preset.message,
+                                        extraText: preset.wishes.join('|||')
+                                      }));
+                                      setErrors(prevErr => ({ ...prevErr, message: null, extraText: null }));
+                                    }}
+                                  >
+                                    {preset.label}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '0.65rem' }}>
+                              {(() => {
+                                const currentWishes = (formData.extraText || '').split('|||');
+                                const labels = ['🌟 Deseo 1', '💛 Deseo 2', '✈️ Deseo 3'];
+                                return labels.map((lbl, idx) => (
+                                  <div key={lbl}>
+                                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.3rem', color: 'var(--text-muted)' }}>
+                                      {lbl}
+                                    </label>
+                                    <input
+                                      type="text"
+                                      name={`wish_${idx + 1}`}
+                                      value={currentWishes[idx] || ''}
+                                      placeholder={NEW_YEAR_PRESETS.exito.wishes[idx]}
+                                      onChange={(e) => {
+                                        const next = Array.from({ length: 3 }, (_, j) => (j === idx ? e.target.value : (currentWishes[j] || '')));
+                                        setFormData(prev => ({ ...prev, extraText: next.join('|||') }));
+                                      }}
+                                      style={{ padding: '0.7rem 0.85rem', fontSize: '0.88rem', borderRadius: '11px' }}
+                                    />
+                                  </div>
+                                ));
+                              })()}
+                            </div>
+                          </div>
                         ) : selectedTemplate.id === 'our-year' ? (
                           <select
                             name="extraText"

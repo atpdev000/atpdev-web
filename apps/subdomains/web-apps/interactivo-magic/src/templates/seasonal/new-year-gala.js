@@ -207,7 +207,8 @@ export const NEW_YEAR_GALA_TEMPLATE = `<!DOCTYPE html>
         { em: '💛', txt: 'Salud, amor y calma' },
         { em: '✈️', txt: 'Aventuras inolvidables' }
       ];
-      const parts = rawExtra ? rawExtra.split(/\s*[|,;\n]\s*/).filter(Boolean) : [];
+      const sep = rawExtra.indexOf('|||') !== -1 ? '|||' : '|';
+      const parts = rawExtra ? rawExtra.split(sep).map(function (s) { return s.trim(); }).filter(Boolean) : [];
       const wishesEl = document.getElementById('wishes-grid');
       defaultWishes.forEach((w, i) => {
         const div = document.createElement('div');
@@ -314,3 +315,4 @@ export const NEW_YEAR_GALA_TEMPLATE = `<!DOCTYPE html>
   </script>
 </body>
 </html>`;
+
