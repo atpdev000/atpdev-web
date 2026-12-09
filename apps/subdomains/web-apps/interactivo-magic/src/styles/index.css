@@ -484,6 +484,34 @@ body.light-theme .glass:hover {
 }
 
 /* Python Code Studio */
+.py-featured-wa {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1.15rem 1.35rem;
+  margin-bottom: 1rem;
+  border-radius: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: var(--glass-shadow);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.py-featured-wa:hover {
+  border-color: #16a34a;
+  transform: translateY(-2px);
+}
+
+.py-featured-wa.active {
+  border-color: #16a34a;
+  box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.2), var(--glass-shadow);
+}
+
 .py-projects-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

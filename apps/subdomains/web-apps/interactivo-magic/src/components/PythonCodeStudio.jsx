@@ -12,6 +12,10 @@ import {
   Flower2,
   Play,
   Code2,
+  Send,
+  Clock,
+  Phone,
+  Users,
 } from 'lucide-react';
 
 function pyStr(value) {
@@ -23,7 +27,189 @@ function getUpcomingYear() {
   return now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear();
 }
 
+function cleanPhone(raw) {
+  const digits = String(raw || '').replace(/[^0-9]/g, '');
+  return digits ? `+${digits}` : '+51999888777';
+}
+
+const WA_QUICK_MESSAGES = [
+  { label: '🎄 Navidad', text: '¡Feliz Navidad, {nombre}! 🎄✨ Que esta noche llene tu hogar de paz, salud y abrazos sinceros.' },
+  { label: '🥂 Año Nuevo', text: `¡Feliz Año Nuevo ${getUpcomingYear()}, {nombre}! 🥂🎆 Que este año venga cargado de éxitos y alegrías.` },
+  { label: '❤️ Dedicatoria', text: 'Hola {nombre} ❤️ Solo pasaba a recordarte lo especial que eres para mí. ¡Que tengas un día increíble!' },
+  { label: '📅 Recordatorio', text: 'Hola {nombre}, te envío este mensaje programado con Python para recordarte nuestra reunión de hoy. ¡Nos vemos!' },
+];
+
+const WA_MODES = [
+  {
+    id: 'pywhatkit-instant',
+    label: 'Automático inmediato (pywhatkit)',
+    pipCmd: 'pip install pywhatkit',
+    runtime: 'Python + pywhatkit',
+  },
+  {
+    id: 'pywhatkit-schedule',
+    label: 'Programar hora exacta (pywhatkit)',
+    pipCmd: 'pip install pywhatkit',
+    runtime: 'Python + pywhatkit',
+  },
+  {
+    id: 'stdlib-web',
+    label: 'Sin instalar nada (estándar)',
+    pipCmd: '',
+    runtime: 'Solo librería estándar',
+  },
+  {
+    id: 'pywhatkit-list',
+    label: 'Lista de contactos (saludo personalizado)',
+    pipCmd: 'pip install pywhatkit',
+    runtime: 'Python + pywhatkit',
+  },
+];
+
+function buildWhatsAppPythonCode({ waMode, phone, name, sender, message, hour, minute, contactsText }) {
+  const safePhone = cleanPhone(phone);
+  const resolvedMsg = (message || '').replace(/\{nombre\}/gi, name || 'amigo(a)');
+  const fullMsg = sender ? `${resolvedMsg}\n\n— ${sender}` : resolvedMsg;
+  const h = Math.max(0, Math.min(23, Number.parseInt(hour, 10) || 0));
+  const m = Math.max(0, Math.min(59, Number.parseInt(minute, 10) || 0));
+
+  if (waMode === 'stdlib-web') {
+    return `# -*- coding: utf-8 -*-
+# Generado en InteractivoMagic (https://magic.atpdev.dev)
+# 100 % librería estándar (NO requiere pip install)
+# Ejecuta con: python enviar_whatsapp.py
+
+import webbrowser
+import urllib.parse
+
+TELEFONO = ${pyStr(safePhone.replace('+', ''))}  # Código país + número sin '+'
+MENSAJE = ${pyStr(fullMsg)}
+
+url = f"https://wa.me/{TELEFONO}?text={urllib.parse.quote(MENSAJE)}"
+print("Abriendo WhatsApp con tu mensaje listo para enviar...")
+webbrowser.open(url)
+`;
+  }
+
+  if (waMode === 'pywhatkit-schedule') {
+    return `# -*- coding: utf-8 -*-
+# Generado en InteractivoMagic (https://magic.atpdev.dev)
+# Paso 1 (solo la primera vez): pip install pywhatkit
+# Paso 2: ten abierta tu sesión de WhatsApp Web en tu navegador
+# Paso 3: ejecuta -> python programar_whatsapp.py
+
+import pywhatkit
+
+TELEFONO = ${pyStr(safePhone)}  # Incluye código de país (ej. +51 Perú)
+MENSAJE = ${pyStr(fullMsg)}
+HORA = ${h}       # Formato 24h (0 a 23)
+MINUTO = ${m}     # Minuto exacto (0 a 59)
+
+print(f"Programando mensaje para {TELEFONO} a las {HORA:02d}:{MINUTO:02d}...")
+
+pywhatkit.sendwhatmsg(
+    phone_no=TELEFONO,
+    message=MENSAJE,
+    time_hour=HORA,
+    time_min=MINUTO,
+    wait_time=15,
+    tab_close=True,
+    close_time=4,
+)
+
+print("¡Mensaje enviado por WhatsApp con éxito!")
+`;
+  }
+
+  if (waMode === 'pywhatkit-list') {
+    const rawLines = String(contactsText || '')
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+    const parsedContacts = (rawLines.length > 0
+      ? rawLines
+      : [`${name || 'María'}, ${safePhone}`, 'Carlos, +51988777666']
+    ).slice(0, 15).map((line) => {
+      const parts = line.split(/[,;|]|\s+-\s+/).map((p) => p.trim());
+      return {
+        nombre: parts[0] || 'Amigo(a)',
+        telefono: cleanPhone(parts[1] || safePhone),
+      };
+    });
+
+    const contactsPy = parsedContacts
+      .map((c) => `    {"nombre": ${pyStr(c.nombre)}, "telefono": ${pyStr(c.telefono)}},`)
+      .join('\n');
+
+    return `# -*- coding: utf-8 -*-
+# Generado en InteractivoMagic (https://magic.atpdev.dev)
+# Paso 1 (solo la primera vez): pip install pywhatkit
+# Paso 2: inicia sesión en WhatsApp Web y ejecuta -> python saludos_whatsapp.py
+
+import time
+import pywhatkit
+
+PLANTILLA = ${pyStr(sender ? `${message || ''}\n\n— ${sender}` : (message || ''))}
+
+CONTACTOS = [
+${contactsPy}
+]
+
+for c in CONTACTOS:
+    texto = PLANTILLA.replace("{nombre}", c["nombre"])
+    print(f"Enviando saludo a {c['nombre']} ({c['telefono']})...")
+    pywhatkit.sendwhatmsg_instantly(
+        phone_no=c["telefono"],
+        message=texto,
+        wait_time=15,
+        tab_close=True,
+        close_time=4,
+    )
+    print(f"Enviado a {c['nombre']} ✓")
+    time.sleep(10)  # Pausa segura entre contactos
+
+print("¡Todos los saludos fueron enviados!")
+`;
+  }
+
+  // Default: pywhatkit-instant
+  return `# -*- coding: utf-8 -*-
+# Generado en InteractivoMagic (https://magic.atpdev.dev)
+# Paso 1 (solo la primera vez): pip install pywhatkit
+# Paso 2: inicia sesión en WhatsApp Web en tu navegador
+# Paso 3: ejecuta -> python enviar_whatsapp.py
+
+import pywhatkit
+
+TELEFONO = ${pyStr(safePhone)}  # Incluye código de país (ej. +51 Perú)
+MENSAJE = ${pyStr(fullMsg)}
+
+print(f"Enviando mensaje automático a {TELEFONO}...")
+
+pywhatkit.sendwhatmsg_instantly(
+    phone_no=TELEFONO,
+    message=MENSAJE,
+    wait_time=15,
+    tab_close=True,
+    close_time=4,
+)
+
+print("¡Mensaje enviado por WhatsApp con éxito!")
+`;
+}
+
 const PYTHON_PROJECTS = [
+  {
+    id: 'py-whatsapp',
+    featured: true,
+    title: 'Enviar Mensaje por WhatsApp (Python)',
+    badge: 'Más pedido',
+    runtime: 'pywhatkit / Estándar',
+    description: 'Genera tu script Python real para enviar o programar mensajes automáticos por WhatsApp Web a uno o varios contactos.',
+    icon: Send,
+    defaultAccent: '#16a34a',
+    defaultMessage: WA_QUICK_MESSAGES[0].text,
+  },
   {
     id: 'py-christmas',
     title: 'Árbol de Navidad + Regalos',
@@ -96,22 +282,18 @@ def draw_gift(x, y, size, box_color, ribbon_color):
     rect(x + size * 0.42, y, size * 0.16, size, ribbon_color)
     rect(x, y + size * 0.42, size, size * 0.16, ribbon_color)
 
-# 1. Nieve y estrellas en el cielo
 for _ in range(85):
     t.penup()
     t.goto(random.randint(-360, 360), random.randint(-280, 330))
     t.dot(random.randint(2, 5), "#f8fafc")
 
-# 2. Tronco y capas del árbol
 rect(-22, -165, 44, 58, "#6b3e26")
 triangle(0, -110, 260, 125, "#0d5c3a")
 triangle(0, -30, 210, 115, "#147a4c")
 triangle(0, 45, 150, 105, "#1d9a61")
 
-# 3. Estrella dorada
 draw_star(0, 162, 42, "#ffd54f")
 
-# 4. Esferas y luces navideñas
 ornaments = [
     (-75, -80, ACENTO), (0, -90, "#ffd54f"), (72, -78, "#38bdf8"),
     (-52, -15, "#ffd54f"), (14, -22, ACENTO), (58, -10, "#72efdd"),
@@ -122,12 +304,10 @@ for ox, oy, col in ornaments:
     t.goto(ox, oy)
     t.dot(14, col)
 
-# 5. Tres cajas de regalo al pie del árbol
 draw_gift(-125, -172, 46, ACENTO, "#ffd54f")
 draw_gift(-23, -180, 48, "#1d8a5b", "#ffd54f")
 draw_gift(78, -172, 46, "#2563eb", "#ffe082")
 
-# 6. Dedicatoria personalizada
 t.penup()
 t.goto(0, 235)
 t.pencolor("#ffe082")
@@ -180,15 +360,11 @@ t = turtle.Turtle()
 t.hideturtle()
 t.speed(0)
 
-palette = ["#fff1b8", "#f3c44d", ACENTO, "#fb7185", "#38bdf8", "#a78bfa"]
-
-# Estrellas de fondo
 for _ in range(70):
     t.penup()
     t.goto(random.randint(-370, 370), random.randint(-300, 310))
     t.dot(random.randint(2, 4), "#e2e8f0")
 
-# Fuegos artificiales en el cielo
 def draw_firework(cx, cy, radius, color):
     rays = 24
     for i in range(rays):
@@ -213,7 +389,6 @@ bursts = [
 for bx, by, br, bc in bursts:
     draw_firework(bx, by, br, bc)
 
-# Año dorado central y dedicatoria
 t.penup()
 t.goto(0, 40)
 t.pencolor("#f3c44d")
@@ -266,7 +441,6 @@ t = turtle.Turtle()
 t.hideturtle()
 t.speed(0)
 
-# 1. Tallo verde y hojas
 t.penup()
 t.goto(0, 10)
 t.setheading(-90)
@@ -291,9 +465,6 @@ def leaf(x, y, heading):
 leaf(0, -110, 20)
 leaf(0, -135, 130)
 
-# 2. Pétalos amarillos en corona
-t.penup()
-t.goto(0, 40)
 for i in range(20):
     t.penup()
     t.goto(0, 40)
@@ -308,7 +479,6 @@ for i in range(20):
     t.circle(46, 65)
     t.end_fill()
 
-# 3. Centro espiral de semillas (ángulo áureo 137.5°)
 phi = 137.508 * (math.pi / 180.0)
 for n in range(130):
     r = 3.6 * math.sqrt(n)
@@ -319,7 +489,6 @@ for n in range(130):
     t.goto(x, y)
     t.dot(6, "#451a03" if n % 2 == 0 else "#78350f")
 
-# 4. Dedicatoria
 t.penup()
 t.goto(0, 245)
 t.pencolor("#fde047")
@@ -372,7 +541,6 @@ def heart_point(k, scale):
     y = (13 * math.cos(k) - 5 * math.cos(2 * k) - 2 * math.cos(3 * k) - math.cos(4 * k)) * scale
     return x, y + 30
 
-# Capas concéntricas del corazón
 scales = [13.5, 11.8, 10.2]
 colors = [COLOR, "#fb7185", "#fda4af"]
 
@@ -388,7 +556,6 @@ for sc, col in zip(scales, colors):
         x, y = heart_point(k, sc)
         t.goto(x, y)
 
-# Texto central y firma
 t.penup()
 t.goto(0, 35)
 t.pencolor("#ffffff")
@@ -410,7 +577,7 @@ turtle.done()
     title: 'Rosa Geométrica Polar',
     badge: 'Romántico',
     runtime: 'turtle (Estándar)',
-    description: 'Dibuja una rosa matemática r = a·cos(kθ) con tallo verde y dedicatoria elegante.',
+    description: 'Dibuja una rosa matemática r = a·sen(5θ) con tallo verde y dedicatoria elegante.',
     icon: Flower2,
     defaultAccent: '#e12d6c',
     defaultMessage: 'Una rosa que nunca se marchita, hecha especialmente para ti.',
@@ -436,7 +603,6 @@ t = turtle.Turtle()
 t.hideturtle()
 t.speed(0)
 
-# Tallo
 t.penup()
 t.goto(0, 45)
 t.setheading(-90)
@@ -445,7 +611,6 @@ t.pensize(8)
 t.pendown()
 t.forward(235)
 
-# Capas de pétalos con curva polar r = a * cos(5 * theta)
 for radius, col, width in [(145, COLOR, 3), (105, "#fb7185", 2.2), (65, "#ffe4e6", 1.8)]:
     t.penup()
     t.pencolor(col)
@@ -461,7 +626,6 @@ for radius, col, width in [(145, COLOR, 3), (105, "#fb7185", 2.2), (65, "#ffe4e6
         else:
             t.goto(x, y)
 
-# Dedicatoria
 t.penup()
 t.goto(0, 245)
 t.pencolor("#fda4af")
@@ -548,6 +712,121 @@ const ACCENT_SWATCHES = [
   { label: 'Azul Estelar', hex: '#38bdf8' },
 ];
 
+function WhatsAppPreviewCard({ name, phone, sender, message, waMode, hour, minute }) {
+  const resolved = (message || '').replace(/\{nombre\}/gi, name || 'María');
+  const displayTime =
+    waMode === 'pywhatkit-schedule'
+      ? `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`
+      : 'Ahora';
+
+  return (
+    <div
+      style={{
+        borderRadius: '16px',
+        overflow: 'hidden',
+        border: '1px solid var(--glass-border)',
+        background: '#0b141a',
+        color: '#e9edef',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      {/* WhatsApp Top Bar */}
+      <div
+        style={{
+          background: '#1f2c34',
+          padding: '0.7rem 1rem',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: '0.6rem',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+          <div
+            style={{
+              width: '34px',
+              height: '34px',
+              borderRadius: '999px',
+              background: '#16a34a',
+              color: '#ffffff',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontWeight: 800,
+              fontSize: '0.9rem',
+            }}
+          >
+            {(name || 'M').slice(0, 1).toUpperCase()}
+          </div>
+          <div style={{ textAlign: 'left' }}>
+            <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#ffffff' }}>
+              {name || 'María'}
+            </div>
+            <div style={{ fontSize: '0.72rem', color: '#8696a0' }}>
+              {cleanPhone(phone)} · en línea
+            </div>
+          </div>
+        </div>
+        <span
+          style={{
+            fontSize: '0.7rem',
+            fontWeight: 700,
+            padding: '3px 8px',
+            borderRadius: '999px',
+            background: 'rgba(22, 163, 74, 0.2)',
+            color: '#4ade80',
+          }}
+        >
+          WhatsApp Web
+        </span>
+      </div>
+
+      {/* Chat Area */}
+      <div
+        style={{
+          padding: '1.15rem 1rem',
+          background: 'radial-gradient(circle at 20% 20%, rgba(22, 163, 74, 0.08), transparent 60%), #0b141a',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'flex-end',
+          gap: '0.5rem',
+          minHeight: '150px',
+          justifyContent: 'center',
+        }}
+      >
+        <div
+          style={{
+            maxWidth: '88%',
+            background: '#005c4b',
+            color: '#e9edef',
+            borderRadius: '14px 2px 14px 14px',
+            padding: '0.7rem 0.9rem',
+            fontSize: '0.86rem',
+            lineHeight: 1.5,
+            textAlign: 'left',
+            whiteSpace: 'pre-line',
+            boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
+          }}
+        >
+          {resolved}
+          {sender ? `\n\n— ${sender}` : ''}
+          <div
+            style={{
+              marginTop: '0.35rem',
+              fontSize: '0.68rem',
+              color: '#99c4bc',
+              textAlign: 'right',
+            }}
+          >
+            {displayTime} ✓✓
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function PythonPreviewCanvas({ projectId, name, sender, message, accent }) {
   const canvasRef = useRef(null);
 
@@ -562,14 +841,12 @@ function PythonPreviewCanvas({ projectId, name, sender, message, accent }) {
     canvas.height = H * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Background
     ctx.fillStyle = projectId === 'py-christmas' ? '#071320' : '#0b0a10';
     ctx.fillRect(0, 0, W, H);
 
-    // Subtle stars
     for (let i = 0; i < 42; i++) {
-      const sx = ((i * 97) % W);
-      const sy = ((i * 53) % H);
+      const sx = (i * 97) % W;
+      const sy = (i * 53) % H;
       ctx.fillStyle = 'rgba(255,255,255,0.45)';
       ctx.beginPath();
       ctx.arc(sx, sy, (i % 2) + 0.8, 0, Math.PI * 2);
@@ -579,10 +856,8 @@ function PythonPreviewCanvas({ projectId, name, sender, message, accent }) {
     const cx = W / 2;
 
     if (projectId === 'py-christmas') {
-      // Trunk
       ctx.fillStyle = '#6b3e26';
       ctx.fillRect(cx - 12, 224, 24, 30);
-      // 3 pine triangles
       const tri = (yBot, w, h, col) => {
         ctx.fillStyle = col;
         ctx.beginPath();
@@ -595,12 +870,10 @@ function PythonPreviewCanvas({ projectId, name, sender, message, accent }) {
       tri(228, 160, 78, '#0d5c3a');
       tri(180, 128, 70, '#147a4c');
       tri(136, 92, 62, '#1d9a61');
-      // Star
       ctx.fillStyle = '#ffd54f';
       ctx.beginPath();
       ctx.arc(cx, 70, 9, 0, Math.PI * 2);
       ctx.fill();
-      // Ornaments
       [
         [cx - 38, 206, accent], [cx + 2, 212, '#ffd54f'], [cx + 42, 204, '#38bdf8'],
         [cx - 26, 162, '#ffd54f'], [cx + 16, 164, accent], [cx, 120, '#ff9f1c'],
@@ -610,7 +883,6 @@ function PythonPreviewCanvas({ projectId, name, sender, message, accent }) {
         ctx.arc(ox, oy, 4.5, 0, Math.PI * 2);
         ctx.fill();
       });
-      // 3 gifts
       const gift = (gx, gy, col) => {
         ctx.fillStyle = col;
         ctx.fillRect(gx, gy, 28, 24);
@@ -621,7 +893,6 @@ function PythonPreviewCanvas({ projectId, name, sender, message, accent }) {
       gift(cx - 76, 232, accent);
       gift(cx - 14, 236, '#1d8a5b');
       gift(cx + 48, 232, '#2563eb');
-      // Title
       ctx.fillStyle = '#ffe082';
       ctx.font = '700 18px Outfit, sans-serif';
       ctx.textAlign = 'center';
@@ -650,14 +921,12 @@ function PythonPreviewCanvas({ projectId, name, sender, message, accent }) {
       ctx.font = '700 17px Outfit, sans-serif';
       ctx.fillText(`¡Feliz Año Nuevo, ${name || 'María'}!`, cx, 200);
     } else if (projectId === 'py-sunflower') {
-      // Stem
       ctx.strokeStyle = '#16a34a';
       ctx.lineWidth = 6;
       ctx.beginPath();
       ctx.moveTo(cx, 150);
       ctx.lineTo(cx, 274);
       ctx.stroke();
-      // Petals
       for (let i = 0; i < 18; i++) {
         const a = (Math.PI * 2 * i) / 18;
         ctx.save();
@@ -669,7 +938,6 @@ function PythonPreviewCanvas({ projectId, name, sender, message, accent }) {
         ctx.fill();
         ctx.restore();
       }
-      // Seeds
       ctx.fillStyle = '#451a03';
       ctx.beginPath();
       ctx.arc(cx, 145, 28, 0, Math.PI * 2);
@@ -726,7 +994,6 @@ function PythonPreviewCanvas({ projectId, name, sender, message, accent }) {
       ctx.textAlign = 'center';
       ctx.fillText(`Una rosa para ${name || 'María'}`, cx, 36);
     } else {
-      // Terminal ANSI Preview
       ctx.fillStyle = '#11111b';
       ctx.fillRect(24, 20, W - 48, H - 40);
       ctx.strokeStyle = 'rgba(255,255,255,0.12)';
@@ -763,7 +1030,6 @@ function PythonPreviewCanvas({ projectId, name, sender, message, accent }) {
       ctx.fillText(`Con cariño, ${sender || 'Percy'} ❤️`, cx, 256);
     }
 
-    // Bottom message preview for turtle canvases
     if (projectId !== 'py-terminal') {
       ctx.fillStyle = '#e2e8f0';
       ctx.font = '500 12px Outfit, sans-serif';
@@ -792,17 +1058,28 @@ function PythonPreviewCanvas({ projectId, name, sender, message, accent }) {
 }
 
 export default function PythonCodeStudio() {
-  const [activeId, setActiveId] = useState(PYTHON_PROJECTS[0].id);
+  const [activeId, setActiveId] = useState('py-whatsapp');
+  const [waMode, setWaMode] = useState('pywhatkit-instant');
+  const [phone, setPhone] = useState('+51 999 888 777');
+  const [hour, setHour] = useState('00');
+  const [minute, setMinute] = useState('00');
+  const [contactsText, setContactsText] = useState('María, +51999888777\nCarlos, +51988777666\nSofía, +51977666555');
   const [name, setName] = useState('María');
   const [sender, setSender] = useState('Percy');
-  const [message, setMessage] = useState(PYTHON_PROJECTS[0].defaultMessage);
-  const [accent, setAccent] = useState(PYTHON_PROJECTS[0].defaultAccent);
+  const [message, setMessage] = useState(WA_QUICK_MESSAGES[0].text);
+  const [accent, setAccent] = useState('#16a34a');
   const [copied, setCopied] = useState(false);
+
+  const featuredProject = PYTHON_PROJECTS[0];
+  const creativeProjects = PYTHON_PROJECTS.slice(1);
 
   const activeProject = useMemo(
     () => PYTHON_PROJECTS.find((p) => p.id === activeId) || PYTHON_PROJECTS[0],
     [activeId]
   );
+
+  const isWhatsApp = activeProject.id === 'py-whatsapp';
+  const activeWaModeObj = WA_MODES.find((m) => m.id === waMode) || WA_MODES[0];
 
   const handleSelectProject = (proj) => {
     setActiveId(proj.id);
@@ -811,10 +1088,26 @@ export default function PythonCodeStudio() {
     setCopied(false);
   };
 
-  const generatedCode = useMemo(
-    () => activeProject.buildCode({ name: name || 'Persona Especial', sender: sender || 'Con cariño', message: message || activeProject.defaultMessage, accent }),
-    [activeProject, name, sender, message, accent]
-  );
+  const generatedCode = useMemo(() => {
+    if (isWhatsApp) {
+      return buildWhatsAppPythonCode({
+        waMode,
+        phone,
+        name: name || 'María',
+        sender: sender || '',
+        message: message || WA_QUICK_MESSAGES[0].text,
+        hour,
+        minute,
+        contactsText,
+      });
+    }
+    return activeProject.buildCode({
+      name: name || 'Persona Especial',
+      sender: sender || 'Con cariño',
+      message: message || activeProject.defaultMessage,
+      accent,
+    });
+  }, [isWhatsApp, waMode, phone, name, sender, message, hour, minute, contactsText, activeProject, accent]);
 
   const handleCopy = async () => {
     try {
@@ -834,13 +1127,14 @@ export default function PythonCodeStudio() {
   };
 
   const handleDownloadPy = () => {
-    const safeSlug = (name || 'dedicatoria')
+    const safeSlug = (name || 'mensaje')
       .toLowerCase()
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .replace(/[^a-z0-9]+/g, '_')
-      .replace(/^_+|_+$/g, '') || 'dedicatoria';
-    const fileName = `${activeProject.id.replace('py-', '')}_${safeSlug}.py`;
+      .replace(/^_+|_+$/g, '') || 'mensaje';
+    const prefix = isWhatsApp ? `whatsapp_${waMode.replace('pywhatkit-', '')}` : activeProject.id.replace('py-', '');
+    const fileName = `${prefix}_${safeSlug}.py`;
     const blob = new Blob([generatedCode], { type: 'text/x-python;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -852,9 +1146,16 @@ export default function PythonCodeStudio() {
     URL.revokeObjectURL(url);
   };
 
+  const directWaHref = useMemo(() => {
+    const digits = cleanPhone(phone).replace('+', '');
+    const resolved = (message || '').replace(/\{nombre\}/gi, name || 'María');
+    const full = sender ? `${resolved}\n\n— ${sender}` : resolved;
+    return `https://wa.me/${digits}?text=${encodeURIComponent(full)}`;
+  }, [phone, name, sender, message]);
+
   return (
-    <section id="python-studio" className="container" style={{ marginTop: '2.5rem', marginBottom: '5rem' }}>
-      <div style={{ textAlign: 'center', marginBottom: '2.25rem' }}>
+    <section id="python-studio" className="container" style={{ marginTop: '2rem', marginBottom: '5rem' }}>
+      <div style={{ textAlign: 'center', marginBottom: '2rem' }}>
         <span
           style={{
             display: 'inline-flex',
@@ -869,7 +1170,7 @@ export default function PythonCodeStudio() {
             marginBottom: '0.75rem',
           }}
         >
-          <Code2 size={15} /> Código Python 100 % ejecutable · Cero pip install
+          <Code2 size={15} /> Código Python 100 % real · Copia y ejecuta en tu PC
         </span>
         <h2
           style={{
@@ -880,16 +1181,74 @@ export default function PythonCodeStudio() {
             marginBottom: '0.6rem',
           }}
         >
-          Estudio de Dedicatorias en Python
+          Estudio Python: WhatsApp Automático y Dedicatorias
         </h2>
-        <p style={{ color: 'var(--text-muted)', fontSize: '1.02rem', maxWidth: '54ch', margin: '0 auto', lineHeight: 1.55 }}>
-          Personaliza nombres y mensaje, previsualiza el resultado y copia o descarga el archivo <code>.py</code> listo para ejecutar en VS Code, IDLE, Thonny, Replit o Pydroid 3.
+        <p style={{ color: 'var(--text-muted)', fontSize: '1.02rem', maxWidth: '58ch', margin: '0 auto', lineHeight: 1.55 }}>
+          Genera código Python listo para enviar o programar mensajes por WhatsApp, o crea animaciones de Navidad, Año Nuevo y flores en <code>turtle</code>.
         </p>
       </div>
 
-      {/* 6 Python Templates Selector */}
+      {/* Featured Full-Width Card: WhatsApp Python Automation */}
+      <button
+        type="button"
+        onClick={() => handleSelectProject(featuredProject)}
+        className={`py-featured-wa ${isWhatsApp ? 'active' : ''}`}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.9rem', textAlign: 'left' }}>
+          <span
+            style={{
+              width: '44px',
+              height: '44px',
+              borderRadius: '12px',
+              background: 'rgba(22, 163, 74, 0.16)',
+              color: '#16a34a',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              flexShrink: 0,
+            }}
+          >
+            <Send size={20} />
+          </span>
+          <div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.2rem' }}>
+              <strong style={{ fontSize: '1.05rem', color: 'var(--text-light)' }}>{featuredProject.title}</strong>
+              <span
+                style={{
+                  fontSize: '0.7rem',
+                  fontWeight: 700,
+                  padding: '2px 8px',
+                  borderRadius: '999px',
+                  background: 'rgba(22, 163, 74, 0.15)',
+                  color: '#16a34a',
+                }}
+              >
+                Envío inmediato · Programado · Lista de contactos
+              </span>
+            </div>
+            <span style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+              {featuredProject.description}
+            </span>
+          </div>
+        </div>
+        <span
+          style={{
+            padding: '0.45rem 0.9rem',
+            borderRadius: '999px',
+            background: isWhatsApp ? '#16a34a' : 'var(--bg-elevated)',
+            color: isWhatsApp ? '#ffffff' : 'var(--text-light)',
+            fontSize: '0.78rem',
+            fontWeight: 700,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          {isWhatsApp ? 'Activo ✓' : 'Seleccionar'}
+        </span>
+      </button>
+
+      {/* 6 Creative Visual Scripts (Symmetrical 3x2 grid) */}
       <div className="py-projects-grid">
-        {PYTHON_PROJECTS.map((proj) => {
+        {creativeProjects.map((proj) => {
           const Icon = proj.icon;
           const isSelected = proj.id === activeProject.id;
           return (
@@ -912,102 +1271,250 @@ export default function PythonCodeStudio() {
         })}
       </div>
 
-      {/* Main Split Workbench: Form + Live Canvas Preview | Code Output */}
+      {/* Main Split Workbench */}
       <div className="py-workbench">
-        {/* Left column: Controls + Visual Preview */}
+        {/* Left Column: Controls + Preview */}
         <div className="py-panel">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem' }}>
             <h3 style={{ fontSize: '1.08rem', color: 'var(--text-light)', margin: 0, display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-              <Sparkles size={17} color="var(--primary)" /> Personaliza tu script
+              {isWhatsApp ? <Send size={17} color="#16a34a" /> : <Sparkles size={17} color="var(--primary)" />}
+              {isWhatsApp ? 'Configura tu envío por WhatsApp' : 'Personaliza tu script'}
             </h3>
             <span style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-muted)' }}>
-              {activeProject.runtime}
+              {isWhatsApp ? activeWaModeObj.runtime : activeProject.runtime}
             </span>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.85rem' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.35rem', color: 'var(--text-muted)' }}>
-                Para (Nombre)
-              </label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Ej. María"
-                style={{ padding: '0.7rem 0.9rem', fontSize: '0.92rem', borderRadius: '11px' }}
-              />
+          {isWhatsApp && (
+            <>
+              {/* WhatsApp Mode Pills */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', marginBottom: '0.95rem' }}>
+                {WA_MODES.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setWaMode(m.id)}
+                    className={`category-chip ${waMode === m.id ? 'active' : ''}`}
+                    style={{ padding: '0.42rem 0.78rem', fontSize: '0.77rem' }}
+                  >
+                    {m.label}
+                  </button>
+                ))}
+              </div>
+
+              {/* Phone + Name */}
+              {waMode !== 'pywhatkit-list' ? (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.85rem' }}>
+                  <div>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.35rem', color: 'var(--text-muted)' }}>
+                      <Phone size={13} /> Número WhatsApp (con código país)
+                    </label>
+                    <input
+                      type="text"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+51 999 888 777"
+                      style={{ padding: '0.7rem 0.9rem', fontSize: '0.92rem', borderRadius: '11px' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.35rem', color: 'var(--text-muted)' }}>
+                      Nombre del destinatario
+                    </label>
+                    <input
+                      type="text"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="Ej. María"
+                      style={{ padding: '0.7rem 0.9rem', fontSize: '0.92rem', borderRadius: '11px' }}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div style={{ marginBottom: '0.85rem' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '0.35rem', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.35rem', color: 'var(--text-muted)' }}>
+                    <Users size={13} /> Contactos (1 por línea: Nombre, +CódigoNúmero)
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={contactsText}
+                    onChange={(e) => setContactsText(e.target.value)}
+                    placeholder="María, +51999888777&#10;Carlos, +51988777666"
+                    style={{ padding: '0.68rem 0.85rem', fontSize: '0.86rem', borderRadius: '11px', fontFamily: 'monospace' }}
+                  />
+                </div>
+              )}
+
+              {/* Scheduled time picker when schedule mode is active */}
+              {waMode === 'pywhatkit-schedule' && (
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.85rem' }}>
+                  <div>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: '0.3rem', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.35rem', color: 'var(--text-muted)' }}>
+                      <Clock size={13} /> Hora (0–23)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={23}
+                      value={hour}
+                      onChange={(e) => setHour(e.target.value)}
+                      style={{ padding: '0.68rem 0.9rem', fontSize: '0.92rem', borderRadius: '11px' }}
+                    />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.35rem', color: 'var(--text-muted)' }}>
+                      Minuto (0–59)
+                    </label>
+                    <input
+                      type="number"
+                      min={0}
+                      max={59}
+                      value={minute}
+                      onChange={(e) => setMinute(e.target.value)}
+                      style={{ padding: '0.68rem 0.9rem', fontSize: '0.92rem', borderRadius: '11px' }}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {/* Quick Autocomplete Message Chips */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.65rem' }}>
+                {WA_QUICK_MESSAGES.map((q) => (
+                  <button
+                    key={q.label}
+                    type="button"
+                    onClick={() => setMessage(q.text)}
+                    style={{
+                      padding: '0.32rem 0.7rem',
+                      borderRadius: '999px',
+                      border: '1px solid var(--glass-border)',
+                      background: 'var(--bg-elevated)',
+                      color: 'var(--text-light)',
+                      fontSize: '0.74rem',
+                      fontWeight: 700,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {q.label}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+
+          {!isWhatsApp && (
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginBottom: '0.85rem' }}>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.35rem', color: 'var(--text-muted)' }}>
+                  Para (Nombre)
+                </label>
+                <input
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Ej. María"
+                  style={{ padding: '0.7rem 0.9rem', fontSize: '0.92rem', borderRadius: '11px' }}
+                />
+              </div>
+              <div>
+                <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.35rem', color: 'var(--text-muted)' }}>
+                  De parte de
+                </label>
+                <input
+                  type="text"
+                  value={sender}
+                  onChange={(e) => setSender(e.target.value)}
+                  placeholder="Ej. Percy"
+                  style={{ padding: '0.7rem 0.9rem', fontSize: '0.92rem', borderRadius: '11px' }}
+                />
+              </div>
             </div>
-            <div>
-              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.35rem', color: 'var(--text-muted)' }}>
-                De parte de
-              </label>
-              <input
-                type="text"
-                value={sender}
-                onChange={(e) => setSender(e.target.value)}
-                placeholder="Ej. Percy"
-                style={{ padding: '0.7rem 0.9rem', fontSize: '0.92rem', borderRadius: '11px' }}
-              />
-            </div>
-          </div>
+          )}
 
           <div style={{ marginBottom: '0.85rem' }}>
             <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.35rem', color: 'var(--text-muted)' }}>
-              Mensaje personalizado
+              {isWhatsApp ? 'Mensaje (usa {nombre} para personalizar)' : 'Mensaje personalizado'}
             </label>
             <textarea
               rows={2}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              placeholder="Escribe tu dedicatoria..."
+              placeholder="Escribe tu mensaje..."
               style={{ padding: '0.7rem 0.9rem', fontSize: '0.92rem', borderRadius: '11px', resize: 'vertical' }}
             />
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.1rem' }}>
-            <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)' }}>Color destacado:</span>
-            <div style={{ display: 'flex', gap: '0.5rem' }}>
-              {ACCENT_SWATCHES.map((sw) => (
-                <button
-                  key={sw.hex}
-                  type="button"
-                  title={sw.label}
-                  aria-label={sw.label}
-                  onClick={() => setAccent(sw.hex)}
-                  style={{
-                    width: '26px',
-                    height: '26px',
-                    borderRadius: '999px',
-                    background: sw.hex,
-                    border: accent === sw.hex ? '2px solid var(--text-light)' : '2px solid transparent',
-                    outline: accent === sw.hex ? '2px solid var(--primary)' : 'none',
-                    cursor: 'pointer',
-                  }}
-                />
-              ))}
+          {isWhatsApp ? (
+            <div style={{ marginBottom: '1rem' }}>
+              <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.35rem', color: 'var(--text-muted)' }}>
+                Firma opcional (De parte de)
+              </label>
+              <input
+                type="text"
+                value={sender}
+                onChange={(e) => setSender(e.target.value)}
+                placeholder="Ej. Percy (déjalo vacío si no deseas firma)"
+                style={{ padding: '0.68rem 0.9rem', fontSize: '0.9rem', borderRadius: '11px' }}
+              />
             </div>
-          </div>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.1rem' }}>
+              <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)' }}>Color destacado:</span>
+              <div style={{ display: 'flex', gap: '0.5rem' }}>
+                {ACCENT_SWATCHES.map((sw) => (
+                  <button
+                    key={sw.hex}
+                    type="button"
+                    title={sw.label}
+                    aria-label={sw.label}
+                    onClick={() => setAccent(sw.hex)}
+                    style={{
+                      width: '26px',
+                      height: '26px',
+                      borderRadius: '999px',
+                      background: sw.hex,
+                      border: accent === sw.hex ? '2px solid var(--text-light)' : '2px solid transparent',
+                      outline: accent === sw.hex ? '2px solid var(--primary)' : 'none',
+                      cursor: 'pointer',
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
 
           <div style={{ marginBottom: '0.5rem', fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <Play size={14} color="var(--primary)" /> Vista previa del resultado
+            <Play size={14} color={isWhatsApp ? '#16a34a' : 'var(--primary)'} /> Vista previa del resultado
           </div>
-          <PythonPreviewCanvas
-            projectId={activeProject.id}
-            name={name}
-            sender={sender}
-            message={message}
-            accent={accent}
-          />
+
+          {isWhatsApp ? (
+            <WhatsAppPreviewCard
+              name={name}
+              phone={phone}
+              sender={sender}
+              message={message}
+              waMode={waMode}
+              hour={hour}
+              minute={minute}
+            />
+          ) : (
+            <PythonPreviewCanvas
+              projectId={activeProject.id}
+              name={name}
+              sender={sender}
+              message={message}
+              accent={accent}
+            />
+          )}
         </div>
 
-        {/* Right column: Copyable Python Code + Run Instructions */}
+        {/* Right Column: Copyable Python Code + Run Guide */}
         <div className="py-panel py-code-panel">
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '0.9rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Terminal size={17} color="var(--primary)" />
+              <Terminal size={17} color={isWhatsApp ? '#16a34a' : 'var(--primary)'} />
               <strong style={{ fontSize: '0.95rem', color: 'var(--text-light)' }}>
-                {activeProject.id.replace('py-', '')}.py
+                {isWhatsApp ? 'enviar_whatsapp.py' : `${activeProject.id.replace('py-', '')}.py`}
               </strong>
             </div>
 
@@ -1020,6 +1527,18 @@ export default function PythonCodeStudio() {
                 <Download size={16} />
                 <span>Descargar .py</span>
               </button>
+              {isWhatsApp && waMode !== 'pywhatkit-list' && (
+                <a
+                  href={directWaHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-whatsapp"
+                  style={{ padding: '0.55rem 1rem', fontSize: '0.85rem' }}
+                >
+                  <Send size={15} />
+                  <span>Probar ahora</span>
+                </a>
+              )}
             </div>
           </div>
 
@@ -1028,12 +1547,28 @@ export default function PythonCodeStudio() {
           </pre>
 
           <div className="py-run-tips">
-            <strong>¿Cómo ejecutarlo en 10 segundos?</strong>
-            <span>
-              <strong>PC (Windows / Mac / Linux):</strong> guarda o descarga el archivo y corre <code>python archivo.py</code> en VS Code, IDLE o Thonny.{' '}
-              <strong>Sin instalar nada:</strong> pégalo en <em>trinket.io/turtle</em> o <em>Replit</em>.{' '}
-              <strong>Android:</strong> ábrelo con la app gratuita <em>Pydroid 3</em>.
-            </span>
+            <strong>¿Cómo ejecutarlo en tu PC en 10 segundos?</strong>
+            {isWhatsApp ? (
+              <span>
+                {activeWaModeObj.pipCmd ? (
+                  <>
+                    1. Instala una sola vez en tu terminal: <code>{activeWaModeObj.pipCmd}</code>.{' '}
+                    2. Mantén abierta tu sesión en <strong>web.whatsapp.com</strong>.{' '}
+                    3. Guarda o descarga el archivo y corre <code>python enviar_whatsapp.py</code>.
+                  </>
+                ) : (
+                  <>
+                    No necesita instalar librerías. Descarga o copia el código y corre <code>python enviar_whatsapp.py</code> en VS Code, IDLE o terminal.
+                  </>
+                )}
+              </span>
+            ) : (
+              <span>
+                <strong>PC (Windows / Mac / Linux):</strong> guarda o descarga el archivo y corre <code>python archivo.py</code> en VS Code, IDLE o Thonny.{' '}
+                <strong>Sin instalar nada:</strong> pégalo en <em>trinket.io/turtle</em> o <em>Replit</em>.{' '}
+                <strong>Android:</strong> ábrelo con <em>Pydroid 3</em>.
+              </span>
+            )}
           </div>
         </div>
       </div>
