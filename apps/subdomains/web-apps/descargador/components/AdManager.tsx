@@ -33,9 +33,9 @@ export default function AdManager() {
 
   return (
     <>
-      {/* APP: Mostrar AdMob solo si es nativo y el usuario no es PRO */}
+      {/* APP: Banner AdMob anclado sin superponer contenido */}
       {isNative && (
-        <div className="fixed bottom-0 left-0 right-0 z-50 bg-white">
+        <div className="fixed bottom-0 left-0 right-0 z-50 pointer-events-none bg-transparent">
           <AdMobBanner />
         </div>
       )}

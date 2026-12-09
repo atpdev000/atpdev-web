@@ -1041,16 +1041,25 @@ function App() {
     }
   };
 
-  // Initialize AdMob when running as native mobile app
+  // Initialize AdMob when running as native mobile app (sin intersticial al abrir — cumplimiento AdMob)
   useEffect(() => {
     if (isMobileApp) {
       initializeAdMob().then(() => {
-        showBannerAd();
-        showInterstitial();
         prepareRewardedAd();
       });
     }
   }, [isMobileApp]);
+
+  // Evitar que el banner AdMob cubra vistas previas, modales, pantallas de resultado o menú móvil
+  useEffect(() => {
+    if (!isMobileApp) return;
+    const shouldHideBanner = Boolean(viewData || showResult || activeLightbox || menuOpen || showCookieConsent);
+    if (shouldHideBanner) {
+      hideBannerAd();
+    } else {
+      showBannerAd();
+    }
+  }, [isMobileApp, viewData, showResult, activeLightbox, menuOpen, showCookieConsent]);
 
   // Handle incoming shared links (?z=, ?msg=, or ?v=)
   useEffect(() => {
@@ -1565,7 +1574,7 @@ function App() {
   }
 
   return (
-    <div className="App">
+    <div className={`App ${isMobileApp ? 'is-native-app' : ''}`}>
       <UpdateNotification />
       <div className="gradient-bg" />
 

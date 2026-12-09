@@ -1825,3 +1825,8 @@ body.light-theme .btn-add-inline.image-accent {
   color: #0284c7;
   border-color: rgba(2, 132, 199, 0.4);
 }
+
+/* Native Android APK: reserve dedicated bottom space so AdMob banner never obscures UI content */
+.App.is-native-app {
+  padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+}

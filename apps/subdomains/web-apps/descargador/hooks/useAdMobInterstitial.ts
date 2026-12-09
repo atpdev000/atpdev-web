@@ -4,11 +4,13 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useProPlan } from './useProPlan'
 
 const INTERSTITIAL_AD_UNIT_ID = 'ca-app-pub-5414009811868137/9123842162'
+const MIN_INTERSTITIAL_COOLDOWN_MS = 120_000 // Máximo 1 intersticial cada 2 minutos (cumplimiento AdMob)
 
 export function useAdMobInterstitial() {
   const [isLoaded, setIsLoaded] = useState(false)
   const isLoadedRef = useRef(false)
   const isLoadingRef = useRef(false)
+  const lastShownAtRef = useRef(0)
   const { isPro } = useProPlan()
 
   const prepareNext = useCallback(async () => {
@@ -59,11 +61,14 @@ export function useAdMobInterstitial() {
 
   const showInterstitial = useCallback(async () => {
     if (!Capacitor.isNativePlatform() || isPro) return
+    const now = Date.now()
+    if (now - lastShownAtRef.current < MIN_INTERSTITIAL_COOLDOWN_MS) return
 
     try {
       if (isLoadedRef.current) {
         isLoadedRef.current = false
         setIsLoaded(false)
+        lastShownAtRef.current = now
         await AdMob.showInterstitial()
         setTimeout(() => {
           prepareNext()

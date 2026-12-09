@@ -20,22 +20,27 @@ export const initializeAdMob = async () => {
     }
 };
 
+let isBannerVisible = false;
+let lastInterstitialAt = 0;
+const MIN_INTERSTITIAL_INTERVAL_MS = 120000; // 2 min cooldown (AdMob Policy safe)
+
 /**
- * Show banner ad at bottom of screen
+ * Show banner ad at bottom of screen (anchored below reserved safe-area spacer)
  */
 export const showBannerAd = async () => {
-    if (!isNativePlatform()) return;
+    if (!isNativePlatform() || isBannerVisible) return;
 
     try {
         const options = {
             adId: getAdId('BANNER'),
-            adSize: BannerAdSize.BANNER,
+            adSize: BannerAdSize.ADAPTIVE_BANNER,
             position: BannerAdPosition.BOTTOM_CENTER,
             margin: 0,
             isTesting: USE_TEST_ADS,
         };
 
         await AdMob.showBanner(options);
+        isBannerVisible = true;
         console.log('AdMob: Banner shown');
     } catch (error) {
         console.error('AdMob: Error showing banner:', error);
@@ -46,9 +51,10 @@ export const showBannerAd = async () => {
  * Hide banner ad
  */
 export const hideBannerAd = async () => {
-    if (!isNativePlatform()) return;
+    if (!isNativePlatform() || !isBannerVisible) return;
     try {
         await AdMob.hideBanner();
+        isBannerVisible = false;
     } catch (error) {
         console.error('AdMob: Error hiding banner:', error);
     }
@@ -131,8 +137,7 @@ export const showRewardedAd = async (onReward) => {
         }
 
         if (!isRewardedAdReady) {
-            console.warn('AdMob: Rewarded NOT ready, launching Interstitial fallback...');
-            await showInterstitial();
+            console.warn('AdMob: Rewarded NOT ready, proceeding cleanly without surprise interstitial.');
             if (onReward) onReward();
             return true;
         }
@@ -187,12 +192,15 @@ export const showRewardedAd = async (onReward) => {
  */
 export const showInterstitial = async () => {
     if (!isNativePlatform()) return;
+    const now = Date.now();
+    if (now - lastInterstitialAt < MIN_INTERSTITIAL_INTERVAL_MS) return;
     try {
         const options = {
             adId: getAdId('INTERSTITIAL'),
             isTesting: USE_TEST_ADS,
         };
         await AdMob.prepareInterstitial(options);
+        lastInterstitialAt = now;
         await AdMob.showInterstitial();
     } catch (error) {
         console.error('AdMob: Error showing interstitial:', error);

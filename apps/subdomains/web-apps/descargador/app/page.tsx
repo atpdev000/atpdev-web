@@ -128,8 +128,7 @@ export default function Home() {
     } catch (e) {}
   }, [])
 
-  // 📺 ANUNCIO AL INICIAR APP (App Open Ad simulado con Interstitial)
-  // 🔐 SOLICITAR PERMISOS AL INICIAR (Request Permissions on init)
+  // 🔐 SOLICITAR PERMISOS AL INICIAR (Sin anuncios intrusivos al abrir la app — cumplimiento AdMob)
   useEffect(() => {
     if (isNative && !hasShownInitialAd.current) {
       hasShownInitialAd.current = true
@@ -148,16 +147,8 @@ export default function Home() {
       }
 
       requestPermissions();
-
-      const timer = setTimeout(() => {
-        showInterstitial()
-      }, 4000)
-
-      return () => {
-        clearTimeout(timer)
-      }
     }
-  }, [isNative, showInterstitial])
+  }, [isNative])
 
   const youtubeVisible = isYoutubeVisible(modules, isNative, isPlayStore)
 
@@ -167,13 +158,10 @@ export default function Home() {
     }
   }, [youtubeVisible, activePlatform])
 
-  // 🔄 CAMBIAR PLATAFORMA + ANUNCIO
+  // 🔄 CAMBIAR PLATAFORMA (Navegación limpia sin intersticiales intrusivos — cumplimiento AdMob)
   const handlePlatformChange = (platform: Platform) => {
     if (!youtubeVisible && platform === 'youtube') return
     setActivePlatform(platform)
-    if (isNative) {
-      showInterstitial().catch(() => {})
-    }
   }
 
   const handleClipboardDetected = (info: DetectedUrlInfo, autoSearch: boolean) => {
@@ -226,8 +214,8 @@ export default function Home() {
           <AppHeader />
         </header>
 
-        {/* Contenido Centrado Limpio */}
-        <main className="container mx-auto px-3.5 sm:px-4 py-4 max-w-xl">
+        {/* Contenido Centrado Limpio (espacio inferior reservado para el banner AdMob) */}
+        <main className="container mx-auto px-3.5 sm:px-4 py-4 pb-28 max-w-xl">
           <div className="bg-white dark:bg-slate-900 rounded-3xl shadow-sm p-4 sm:p-6 border border-gray-100 dark:border-slate-800 transition-colors">
             {/* Selector de Plataformas Completo (Limpio y directo) */}
             <div className="mb-5">
@@ -239,12 +227,10 @@ export default function Home() {
 
           <div className="mt-6 text-center pb-6">
             <p className="text-xs text-gray-500 dark:text-slate-400">
-              Descargador Pro • v1.0.0
+              Descargador Pro • v1.2.0
             </p>
           </div>
         </main>
-
-        <AdMobBanner />
       </div>
     )
   }
