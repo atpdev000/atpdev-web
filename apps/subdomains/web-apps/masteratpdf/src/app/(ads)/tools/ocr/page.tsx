@@ -69,9 +69,21 @@ export default function OcrPage() {
                 formData.append('language', language);
                 formData.append('output_mode', outputMode);
 
-                setProgress(30, 'Ejecutando reconocimiento óptico (OCR) en servidor…');
-                const res = await postToBackend('/api/convert/ocr', formData, 180000);
-                setProgress(90, 'Generando archivo con texto indexado…');
+                const res = await postToBackend(
+                    '/api/convert/ocr',
+                    formData,
+                    240000,
+                    ({ phase, percent }) => {
+                        if (phase === 'upload') {
+                            setProgress(5 + Math.round((percent / 100) * 23), `Subiendo PDF para OCR… ${percent}%`);
+                        } else if (phase === 'processing') {
+                            setProgress(30, 'Ejecutando reconocimiento óptico Tesseract OCR en el servidor…');
+                        } else if (phase === 'download') {
+                            setProgress(92 + Math.round((percent / 100) * 7), 'Descargando documento con capa de texto…');
+                        }
+                    }
+                );
+                setProgress(99, 'Generando archivo con texto indexado…');
                 const blob = await res.blob();
                 setProgress(100, '¡OCR completado con éxito!');
 

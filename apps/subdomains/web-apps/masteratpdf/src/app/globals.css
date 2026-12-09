@@ -188,6 +188,15 @@ body {
   animation: indeterminate 1.3s ease-in-out infinite;
 }
 
+@keyframes progressShimmer {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(220%); }
+}
+
+.progress-shimmer {
+  animation: progressShimmer 1.6s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

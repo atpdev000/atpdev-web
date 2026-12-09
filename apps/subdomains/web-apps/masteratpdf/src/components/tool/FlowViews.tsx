@@ -1,27 +1,92 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Download, RotateCcw, ChevronRight } from 'lucide-react';
 import { getTool } from '@/lib/tools';
 
 /* ---------- Processing ---------- */
 
+function formatElapsed(seconds: number): string {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
 export function ProcessingView({ title, progress, message }: { title: string; progress: number | null; message?: string }) {
+    const [displayProgress, setDisplayProgress] = useState<number>(progress === 100 ? 100 : 1);
+    const [elapsedSec, setElapsedSec] = useState<number>(0);
+    const targetRef = useRef<number>(progress ?? 0);
+
+    useEffect(() => {
+        if (typeof progress === 'number') {
+            targetRef.current = Math.max(targetRef.current, Math.min(100, progress));
+        }
+    }, [progress]);
+
+    useEffect(() => {
+        const startedAt = Date.now();
+        const timer = window.setInterval(() => {
+            setElapsedSec(Math.floor((Date.now() - startedAt) / 1000));
+            setDisplayProgress((prev) => {
+                const target = targetRef.current;
+                if (target >= 100) {
+                    const next = prev + Math.max(4, (100 - prev) * 0.45);
+                    return next >= 99.6 ? 100 : next;
+                }
+                if (prev < target) {
+                    // Glide smoothly in a straight line toward reported milestone
+                    const step = Math.max(0.6, (target - prev) * 0.18);
+                    return Math.min(target, prev + step);
+                }
+                // Keep advancing smoothly while waiting on server/WASM work (never freeze!)
+                if (prev < 96) {
+                    const remaining = 96 - prev;
+                    const creep = Math.max(0.04, remaining * 0.0085);
+                    return Math.min(96, prev + creep);
+                }
+                return prev;
+            });
+        }, 80);
+
+        return () => window.clearInterval(timer);
+    }, []);
+
+    const pct = Math.min(100, Math.max(1, Math.round(displayProgress)));
+
     return (
         <section className="animate-stage min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center px-4 text-center">
             <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-ink">{title}</h2>
-            <p className="mt-3 text-sm text-ink-2 min-h-[1.25rem]">{message || 'No cierres esta pestaña mientras termina.'}</p>
+            <p className="mt-3 text-sm text-ink-2 min-h-[1.25rem] max-w-lg">
+                {message || 'No cierres esta pestaña mientras termina.'}
+            </p>
 
-            <div className="mt-10 w-full max-w-md">
-                <div className="h-2.5 w-full rounded-full bg-line overflow-hidden" role="progressbar" aria-valuenow={progress ?? undefined} aria-valuemin={0} aria-valuemax={100}>
-                    {progress === null ? (
-                        <div className="h-full rounded-full bg-brand progress-indeterminate" />
-                    ) : (
-                        <div className="h-full rounded-full bg-brand transition-[width] duration-200" style={{ width: `${progress}%` }} />
-                    )}
+            <div className="mt-10 w-full max-w-lg">
+                <div
+                    className="relative h-3 w-full rounded-full bg-line overflow-hidden"
+                    role="progressbar"
+                    aria-valuenow={pct}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                >
+                    <div
+                        className="relative h-full rounded-full bg-brand transition-[width] duration-150 ease-linear overflow-hidden"
+                        style={{ width: `${displayProgress.toFixed(2)}%` }}
+                    >
+                        <div className="absolute inset-y-0 left-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent progress-shimmer" />
+                    </div>
                 </div>
-                {progress !== null && <p className="mt-3 text-sm font-bold text-ink tabular-nums">{progress}%</p>}
+
+                <div className="mt-3.5 flex items-center justify-between text-xs sm:text-sm">
+                    <span className="inline-flex items-center gap-2 text-ink-2 font-medium">
+                        <span className="w-2 h-2 rounded-full bg-brand animate-pulse" />
+                        <span>{pct >= 100 ? 'Completado' : 'Procesando en curso…'}</span>
+                    </span>
+                    <div className="flex items-center gap-3 tabular-nums">
+                        <span className="text-muted font-medium">{formatElapsed(elapsedSec)}</span>
+                        <span className="font-extrabold text-ink min-w-[3.2ch] text-right">{pct}%</span>
+                    </div>
+                </div>
             </div>
         </section>
     );

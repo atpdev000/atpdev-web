@@ -62,19 +62,41 @@ export default function PdfToWordPage() {
         if (!originalFile) return;
 
         run(async (setProgress) => {
-            setProgress(15, 'Preparando documento para análisis tipográfico…');
+            setProgress(4, 'Preparando documento para subida segura…');
 
             const formData = new FormData();
             formData.append('file', originalFile);
             formData.append('method', selectedMethod);
             formData.append('enable_ocr', String(enableOCR));
 
-            setProgress(40, 'Reconstruyendo formato original, imágenes, tablas y estilos…');
-
             try {
-                const response = await postToBackend('/api/convert/pdf-to-word', formData, 360000);
+                const response = await postToBackend(
+                    '/api/convert/pdf-to-word',
+                    formData,
+                    600000,
+                    ({ phase, percent, loaded, total }) => {
+                        if (phase === 'upload') {
+                            const mapped = 4 + Math.round((percent / 100) * 24);
+                            const detail =
+                                loaded && total
+                                    ? ` (${formatBytes(loaded)} / ${formatBytes(total)})`
+                                    : '';
+                            setProgress(mapped, `Subiendo archivo al servidor…${detail}`);
+                        } else if (phase === 'processing') {
+                            setProgress(
+                                30,
+                                pages.length > 25
+                                    ? `Convirtiendo ${pages.length} páginas en lotes de alta fidelidad (imágenes, tablas y OCR)…`
+                                    : 'Reconstruyendo formato original, imágenes, tablas y estilos…'
+                            );
+                        } else if (phase === 'download') {
+                            const mapped = 92 + Math.round((percent / 100) * 7);
+                            setProgress(mapped, 'Descargando archivo Word (.docx)…');
+                        }
+                    }
+                );
 
-                setProgress(90, 'Generando archivo DOCX editable…');
+                setProgress(99, 'Finalizando documento DOCX editable…');
                 const blob = await response.blob();
                 const usedMethod = response.headers.get('X-Conversion-Method') || selectedMethod;
                 setProgress(100, '¡Documento convertido!');

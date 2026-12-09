@@ -27,18 +27,22 @@ export function useToolFlow() {
     const [error, setError] = useState<string | null>(null);
 
     const setProgress: ProgressFn = useCallback((percent, msg) => {
-        setProgressValue(Math.max(0, Math.min(100, Math.round(percent))));
+        const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+        setProgressValue((prev) => (prev === null ? clamped : Math.max(prev, clamped)));
         if (msg !== undefined) setMessage(msg);
     }, []);
 
     const run = useCallback(async (task: (progress: ProgressFn) => Promise<ToolResult>) => {
         setError(null);
-        setProgressValue(null);
-        setMessage('');
+        setProgressValue(1);
+        setMessage('Iniciando proceso…');
         setStage('processing');
         window.scrollTo({ top: 0 });
         try {
             const r = await task(setProgress);
+            setProgressValue(100);
+            setMessage('¡Listo! Preparando descarga…');
+            await new Promise((resolve) => setTimeout(resolve, 260));
             setResult(r);
             saveAs(r.blob, r.fileName);
             setStage('done');
