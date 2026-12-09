@@ -1053,13 +1053,13 @@ function App() {
   // Evitar que el banner AdMob cubra vistas previas, modales, pantallas de resultado o menú móvil
   useEffect(() => {
     if (!isMobileApp) return;
-    const shouldHideBanner = Boolean(viewData || showResult || activeLightbox || menuOpen || showCookieConsent);
+    const shouldHideBanner = Boolean(viewData || showResult || activeLightbox || menuOpen);
     if (shouldHideBanner) {
       hideBannerAd();
     } else {
       showBannerAd();
     }
-  }, [isMobileApp, viewData, showResult, activeLightbox, menuOpen, showCookieConsent]);
+  }, [isMobileApp, viewData, showResult, activeLightbox, menuOpen]);
 
   // Handle incoming shared links (?z=, ?msg=, or ?v=)
   useEffect(() => {
