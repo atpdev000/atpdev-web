@@ -15,10 +15,37 @@ export const SOCCER_CARD_TEMPLATE = `<!DOCTYPE html>
             background: #000;
             min-height: 100vh;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            overflow: hidden;
+            gap: 20px;
+            padding: 24px 16px 110px;
+            overflow-y: auto;
+            overflow-x: hidden;
             color: #1a1a1a;
+        }
+        .controls {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            justify-content: center;
+        }
+        .btn-save {
+            padding: 12px 26px;
+            border-radius: 999px;
+            border: 1px solid rgba(240, 201, 3, 0.55);
+            background: linear-gradient(135deg, #f0d78c, #d9b65d);
+            color: #111;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .btn-save:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 14px 30px rgba(240, 201, 3, 0.35);
         }
 
         .bg-gradient {
@@ -192,7 +219,7 @@ export const SOCCER_CARD_TEMPLATE = `<!DOCTYPE html>
         </div>
 
         <div class="player-frame">
-            <img src="{{sc_img}}" class="player-img" alt="Jugador" onerror="this.src='https://via.placeholder.com/300?text=+'">
+            <img src="{{sc_img}}" class="player-img" alt="Jugador" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 200 200%22><rect width=%22200%22 height=%22200%22 fill=%22%231a1a1a%22/><circle cx=%22100%22 cy=%2274%22 r=%2236%22 fill=%22%23d9b65d%22/><path d=%22M40 175c0-33 27-55 60-55s60 22 60 55%22 fill=%22%23d9b65d%22/></svg>'; this.onerror=null;">
         </div>
 
         <div class="info-section">

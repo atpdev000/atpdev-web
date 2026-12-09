@@ -137,16 +137,12 @@ export const showRewardedAd = async (onReward) => {
             return true;
         }
 
-        let rewarded = false;
-
         // Reward listeners
         const rewardListener = await AdMob.addListener('onRewardedVideoAdRewarded', (reward) => {
-            rewarded = true;
             if (onReward) onReward(reward);
         });
 
         const riRewardListener = await AdMob.addListener('onRewardedInterstitialAdRewardReceived', (reward) => {
-            rewarded = true;
             if (onReward) onReward(reward);
         });
 

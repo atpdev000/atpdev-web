@@ -365,7 +365,7 @@
             <span class="ornament" style="bottom: -20px; left: -20px; animation-delay: 1s;">🌹</span>
             <span class="ornament" style="bottom: -20px; right: -20px; animation-delay: 1.5s;">💍</span>
 
-            <div class="photo-wrap">
+            <div class="photo-wrap" style="display: {{image_display}};">
                 <div class="photo-aura"></div>
                 <img src="{{image_src}}" class="victory-photo" alt="Love" onerror="this.style.display='none'">
             </div>

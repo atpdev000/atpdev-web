@@ -220,7 +220,7 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
 
     <div class="header">
         <div class="star-top">⭐</div>
-        <h1>🎄 Feliz Navidad, mi amor ❤️</h1>
+        <h1>🎄 Feliz Navidad, {{name}} ❤️</h1>
     </div>
 
     <div class="tree-container" id="tree-photos">

@@ -204,6 +204,7 @@
             <div class="issuance-date">
                 Emitido para: <b>{{name}}</b><br>
                 Por: <b>{{sender}}</b><br>
+                <span style="display: {{extra_display}}; color: #be185d; font-weight: 800; margin: 4px 0;">{{extra_text}}</span>
                 El <span id="current-date"></span> a las <span id="current-time"></span>
             </div>
         </div>

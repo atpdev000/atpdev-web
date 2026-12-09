@@ -238,7 +238,7 @@
         </div>
     </div>
 
-    <div class="audio-hud" id="audio-ui">
+    <div class="audio-hud" id="audio-ui" style="display: none;">
         <div class="play-btn" id="play-toggle">▶</div>
         <div class="hud-bar-bg"><div class="hud-bar" id="hud-bar"></div></div>
     </div>
@@ -312,7 +312,10 @@
         function startHappyFlow() {
             confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
             
-            if(hasAudio) initializeAudio();
+            if(hasAudio) {
+                document.getElementById('audio-ui').style.display = 'flex';
+                initializeAudio();
+            }
 
             // Switch to happy rain
             startRain(['❤️', '💖', '✨', '🌸'][Math.floor(Math.random()*4)]);
@@ -366,10 +369,18 @@
             const btn = document.getElementById('play-toggle');
             if(play) {
                 btn.textContent = '||';
-                if(ytPlayer) ytPlayer.playVideo(); else player.play();
+                if(youtubeId && youtubeId.length > 5) {
+                    if(ytPlayer && typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
+                } else if (player && player.getAttribute('src')) {
+                    player.play().catch(() => {});
+                }
             } else {
                 btn.textContent = '▶';
-                if(ytPlayer) ytPlayer.pauseVideo(); else player.pause();
+                if(youtubeId && youtubeId.length > 5) {
+                    if(ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+                } else if (player) {
+                    player.pause();
+                }
             }
         }
 

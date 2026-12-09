@@ -56,12 +56,12 @@ export const DEDICATE_SONG_TEMPLATE = `<!DOCTYPE html>
                 </div>
             </div>
             <div class="main-controls">
-                <button class="btn-control"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6L18 6v12z"/></svg></button>
+                <button class="btn-control" id="prev-btn" aria-label="Retroceder 10 segundos"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6L18 6v12z"/></svg></button>
                 <button class="btn-control btn-play" id="play-btn">
                     <span id="play-icon">▶</span>
                     <span id="pause-icon" style="display:none">||</span>
                 </button>
-                <button class="btn-control"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6zm9-12h2v12h-2z"/></svg></button>
+                <button class="btn-control" id="next-btn" aria-label="Adelantar 10 segundos"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6zm9-12h2v12h-2z"/></svg></button>
             </div>
         </div>
         <div class="lyrics-container">
@@ -77,9 +77,11 @@ export const DEDICATE_SONG_TEMPLATE = `<!DOCTYPE html>
             const hasAudio = '{{has_audio}}' === 'true';
             const youtubeId = "{{youtube_id}}".replace(/[{}]/g, '');
             const lyricsMsg = "{{message}}";
-            let audio = document.getElementById('bg-audio');
+            const audio = document.getElementById('bg-audio');
+            const controlsEl = document.querySelector('.player-controls');
+            if (!hasAudio && controlsEl) controlsEl.style.display = 'none';
             let activePlatform = (youtubeId && youtubeId.length > 2) ? 'youtube' : 'native';
-            let ytPlayer = null;
+            let ytReady = false;
             let isPlaying = false;
             function createHeart() {
                 const container = document.getElementById('hearts');
@@ -97,8 +99,8 @@ export const DEDICATE_SONG_TEMPLATE = `<!DOCTYPE html>
                 setTimeout(() => { document.getElementById('lyrics-display').innerText = lyricsMsg || "SINTONÍA DE AMOR... ✨"; }, 1000);
                 if (hasAudio) {
                     if (activePlatform === 'youtube') {
-                        if (window.ytPlayerReady) window.ytPlayer.playVideo();
-                    } else {
+                        if (window.ytPlayerReady && window.ytPlayer) window.ytPlayer.playVideo();
+                    } else if (audio.getAttribute('src')) {
                         audio.play().catch(() => {});
                     }
                     updateUI(true);
@@ -115,7 +117,7 @@ export const DEDICATE_SONG_TEMPLATE = `<!DOCTYPE html>
                     height: '0', width: '0', videoId: youtubeId,
                     playerVars: { 'autoplay': 0, 'controls': 0, 'loop': 1, 'playlist': youtubeId },
                     events: {
-                        'onReady': () => { window.ytPlayerReady = true; },
+                        'onReady': () => { window.ytPlayerReady = true; ytReady = true; },
                         'onStateChange': (e) => {
                             updateUI(e.data === 1);
                             if(e.data === 1) requestAnimationFrame(updateProgress);
@@ -136,25 +138,50 @@ export const DEDICATE_SONG_TEMPLATE = `<!DOCTYPE html>
             function updateProgress() {
                 if (!isPlaying) return;
                 let current = 0, duration = 1;
-                if (activePlatform === 'youtube' && window.ytPlayer) {
-                    current = window.ytPlayer.getCurrentTime();
-                    duration = window.ytPlayer.getDuration();
+                if (activePlatform === 'youtube' && window.ytPlayer && typeof window.ytPlayer.getCurrentTime === 'function') {
+                    current = window.ytPlayer.getCurrentTime() || 0;
+                    duration = window.ytPlayer.getDuration() || 1;
                 } else {
-                    current = audio.currentTime;
+                    current = audio.currentTime || 0;
                     duration = audio.duration || 1;
                 }
-                const pct = (current / duration) * 100;
+                const pct = Math.min(100, (current / Math.max(duration, 1)) * 100);
                 document.getElementById('progress-fill').style.width = pct + '%';
                 document.getElementById('time-current').innerText = formatTime(current);
                 document.getElementById('time-total').innerText = formatTime(duration);
                 requestAnimationFrame(updateProgress);
             }
+            function seekDelta(delta) {
+                if (!hasAudio) return;
+                if (activePlatform === 'youtube' && window.ytPlayer && ytReady && typeof window.ytPlayer.getCurrentTime === 'function') {
+                    const dur = window.ytPlayer.getDuration() || 0;
+                    const next = Math.max(0, Math.min(dur, (window.ytPlayer.getCurrentTime() || 0) + delta));
+                    window.ytPlayer.seekTo(next, true);
+                } else if (audio && Number.isFinite(audio.duration)) {
+                    audio.currentTime = Math.max(0, Math.min(audio.duration, audio.currentTime + delta));
+                }
+            }
+            document.getElementById('prev-btn').onclick = () => seekDelta(-10);
+            document.getElementById('next-btn').onclick = () => seekDelta(10);
+            document.getElementById('progress-container').onclick = (e) => {
+                if (!hasAudio) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(rect.width, 1)));
+                if (activePlatform === 'youtube' && window.ytPlayer && ytReady && typeof window.ytPlayer.getDuration === 'function') {
+                    window.ytPlayer.seekTo(pct * (window.ytPlayer.getDuration() || 0), true);
+                } else if (audio && Number.isFinite(audio.duration)) {
+                    audio.currentTime = pct * audio.duration;
+                }
+            };
             document.getElementById('play-btn').onclick = () => {
-                if (activePlatform === 'youtube' && window.ytPlayer) {
-                    if (isPlaying) window.ytPlayer.pauseVideo();
-                    else window.ytPlayer.playVideo();
-                } else {
-                    if (audio.paused) audio.play(); else audio.pause();
+                if (!hasAudio) return;
+                if (activePlatform === 'youtube') {
+                    if (window.ytPlayer && ytReady) {
+                        if (isPlaying) window.ytPlayer.pauseVideo();
+                        else window.ytPlayer.playVideo();
+                    }
+                } else if (audio.getAttribute('src')) {
+                    if (audio.paused) audio.play().catch(() => {}); else audio.pause();
                     updateUI(!audio.paused);
                     if(!audio.paused) updateProgress();
                 }

@@ -172,6 +172,7 @@
         <div id="youtube-player"></div>
     </div>
 
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script>
         const audio = document.getElementById('bg-audio');
         const youtubeId = "{{youtube_id}}";
@@ -321,7 +322,9 @@
                 setTimeout(() => {
                     document.getElementById('game-ui').style.display = 'none';
                     document.getElementById('win-ui').style.display = 'block';
-                    document.getElementById('audio-ui').style.transform = 'translateY(100px)';
+                    if (typeof confetti === 'function') {
+                        confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#ff4d94', '#ff00ff', '#ffd700'] });
+                    }
                 }, 800);
             }
         }

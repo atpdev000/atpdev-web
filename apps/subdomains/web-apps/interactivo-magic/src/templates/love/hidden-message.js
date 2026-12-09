@@ -185,6 +185,7 @@ export const HIDDEN_MESSAGE_TEMPLATE = `<!DOCTYPE html>
     <div class="reveal-background" id="reveal-bg"></div>
     
     <div class="neon-content" id="neon-content">
+        <div style="font-size: 0.78rem; font-weight: 800; color: rgba(255,255,255,0.75); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 6px;">PARA: {{name}}</div>
         <div class="neon-text">{{extra_text}}</div>
         <div class="special-message">{{message}}</div>
         <div class="sender-info">CON AMOR: {{sender}}</div>
@@ -228,16 +229,13 @@ export const HIDDEN_MESSAGE_TEMPLATE = `<!DOCTYPE html>
                 this.y = Math.random() * height;
                 this.destX = this.x;
                 this.destY = this.y;
-                // Maximum size for zero-gap coverage
-                this.size = Math.random() * 8 + 4;
+                this.size = isMobile ? (Math.random() * 12 + 16) : (Math.random() * 14 + 18);
                 this.vx = 0;
                 this.vy = 0;
-                this.acc = 0.05;
-                this.friction = 0.95;
-                // Solid vivid colors
+                this.acc = 0.06;
+                this.friction = 0.92;
                 const colors = ['#ffffff', '#ff4d94', '#ffacce', '#ff0066', '#ff80bf'];
-                this.color = colors[Math.floor(Math.random() * colors.length)];
-                this.opacity = 1.0; // Total opacity to block everything
+                this.colorIndex = Math.floor(Math.random() * colors.length);
             }
 
             update() {
@@ -245,14 +243,13 @@ export const HIDDEN_MESSAGE_TEMPLATE = `<!DOCTYPE html>
                 let dy = mouse.y - this.y;
                 let dist = Math.sqrt(dx*dx + dy*dy);
                 
-                if (dist < mouse.radius) {
+                if (dist < mouse.radius && dist > 0.001) {
                     let force = (mouse.radius - dist) / mouse.radius;
                     let angle = Math.atan2(dy, dx);
                     this.vx -= Math.cos(angle) * force * 15;
                     this.vy -= Math.sin(angle) * force * 15;
                 }
 
-                // Drag back to original pos
                 this.vx += (this.destX - this.x) * this.acc;
                 this.vy += (this.destY - this.y) * this.acc;
                 
@@ -261,38 +258,49 @@ export const HIDDEN_MESSAGE_TEMPLATE = `<!DOCTYPE html>
                 this.x += this.vx;
                 this.y += this.vy;
             }
-
-            draw() {
-                ctx.globalAlpha = 1.0;
-                ctx.fillStyle = this.color;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
-            }
         }
+
+        const spriteColors = ['#ffffff', '#ff4d94', '#ffacce', '#ff0066', '#ff80bf'];
+        const sprites = spriteColors.map((col) => {
+            const off = document.createElement('canvas');
+            off.width = 64;
+            off.height = 64;
+            const octx = off.getContext('2d');
+            octx.fillStyle = col;
+            octx.beginPath();
+            octx.arc(32, 32, 30, 0, Math.PI * 2);
+            octx.fill();
+            return off;
+        });
 
         function resize() {
             width = canvas.width = window.innerWidth;
             height = canvas.height = window.innerHeight;
-            if (isMobile) mouse.radius = 80;
+            if (isMobile) mouse.radius = 90;
             initParticles();
         }
 
         function initParticles() {
             particles.length = 0;
-            // Doubled density again as requested: 20k for desktop, 7k for mobile
-            const density = isMobile ? 7000 : 20000;
+            const area = Math.max(width * height, 320 * 480);
+            const targetCount = Math.ceil(area / 620);
+            const maxCap = isMobile ? 950 : 1800;
+            const density = Math.min(maxCap, Math.max(450, targetCount));
             for (let i = 0; i < density; i++) {
                 particles.push(new Heart());
             }
         }
 
         function animate() {
-            ctx.clearRect(0, 0, width, height);
-            particles.forEach(p => {
-                p.update();
-                p.draw();
-            });
+            if (!document.hidden) {
+                ctx.clearRect(0, 0, width, height);
+                for (let i = 0; i < particles.length; i++) {
+                    const p = particles[i];
+                    p.update();
+                    const d = p.size * 2;
+                    ctx.drawImage(sprites[p.colorIndex], p.x - p.size, p.y - p.size, d, d);
+                }
+            }
             requestAnimationFrame(animate);
         }
 
@@ -359,11 +367,13 @@ export const HIDDEN_MESSAGE_TEMPLATE = `<!DOCTYPE html>
         // --- Experience Trigger ---
         window.startExperience = function() {
             document.getElementById('intro-overlay').classList.add('hidden');
-            document.getElementById('music-hud').classList.add('visible');
             document.getElementById('neon-content').style.opacity = 1;
             
             if ('{{has_audio}}' === 'true') {
+                document.getElementById('music-hud').classList.add('visible');
                 toggleAudio();
+            } else {
+                document.getElementById('music-hud').style.display = 'none';
             }
 
             isStarted = true;

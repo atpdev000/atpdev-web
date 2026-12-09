@@ -51,7 +51,7 @@ export const PROPOSAL_PREMIUM_TEMPLATE = `<!DOCTYPE html>
         <div style="margin-top: 2.5rem; opacity: 0.4; font-size: 0.8rem; letter-spacing: 2px;">ENVIADO POR: <br><span style="color: #ffcc00; font-weight: 900; font-size: 1.1rem;">{{sender}}</span></div>
     </div>
     <div class="card" id="success">
-        <div class="photo-frame" style="display: {{image_display}}"><div class="photo-inner"><img src="{{image_src}}" alt="Amor"></div></div>
+        <div class="photo-frame" style="display: {{image_display}}"><div class="photo-inner"><img src="{{image_src}}" alt="Amor" onerror="this.closest('.photo-frame').style.display='none'"></div></div>
         <h2 class="success-title">¡Dijo que SÍ! 💍</h2>
         <div class="extra-msg">{{extra_text}}</div>
         <p style="color: rgba(255,255,255,0.6);">Te quiero más que a nada, {{name}} ❤️</p>
@@ -67,6 +67,8 @@ export const PROPOSAL_PREMIUM_TEMPLATE = `<!DOCTYPE html>
             const audio = document.getElementById('native-audio');
             const audioToggle = document.getElementById('audio-toggle');
             let ytPlayer = null;
+            let ytReady = false;
+            let playOnReady = false;
             let isPlaying = false;
             let activePlatform = (youtubeId && youtubeId.length > 2) ? 'youtube' : 'native';
             const escapeMsgs = ["¡Ni lo pienses! 🏃‍♀️","¡Error 404! ❌","¡Ese botón no! 🙈","¿Estás segur@? 🤔","¡Ups, se movió! 💨","¡Inténtalo de nuevo! 😂","¡Misión imposible! 🕵️‍♀️"];
@@ -87,24 +89,36 @@ export const PROPOSAL_PREMIUM_TEMPLATE = `<!DOCTYPE html>
                 setTimeout(() => { document.getElementById('intro').style.display = 'none'; if (hasAudio) { document.getElementById('audio-ui').style.display = 'flex'; toggleAudio(); } }, 800);
             };
             function toggleAudio() {
-                if (activePlatform === 'youtube') { if (isPlaying) ytPlayer.pauseVideo(); else ytPlayer.playVideo(); } else { if (audio.paused) audio.play(); else audio.pause(); }
-                updateAudioUI(!isPlaying);
+                if (activePlatform === 'youtube') {
+                    if (ytPlayer && ytReady) {
+                        if (isPlaying) ytPlayer.pauseVideo(); else ytPlayer.playVideo();
+                        updateAudioUI(!isPlaying);
+                    } else {
+                        playOnReady = !playOnReady;
+                        updateAudioUI(playOnReady);
+                    }
+                } else if (audio && audio.getAttribute('src')) {
+                    if (audio.paused) { audio.play().catch(() => {}); updateAudioUI(true); }
+                    else { audio.pause(); updateAudioUI(false); }
+                }
             }
             function updateAudioUI(playing) { isPlaying = playing; audioToggle.innerHTML = playing ? '||' : '▶'; }
             if (activePlatform === 'youtube') {
                 const tag = document.createElement('script'); tag.src = "https://www.youtube.com/iframe_api"; document.head.appendChild(tag);
                 window.onYouTubeIframeAPIReady = function() {
-                    ytPlayer = new YT.Player('yt-player', { height: '0', width: '0', videoId: youtubeId, playerVars: { 'autoplay': 0, 'controls': 0, 'loop': 1, 'playlist': youtubeId }, events: { 'onReady': () => {}, 'onStateChange': (e) => { updateAudioUI(e.data === 1); } } });
+                    ytPlayer = new YT.Player('yt-player', { height: '0', width: '0', videoId: youtubeId, playerVars: { 'autoplay': 0, 'controls': 0, 'loop': 1, 'playlist': youtubeId }, events: { 'onReady': () => { ytReady = true; if (playOnReady) { ytPlayer.playVideo(); updateAudioUI(true); } }, 'onStateChange': (e) => { updateAudioUI(e.data === 1); } } });
                 };
             }
             audioToggle.onclick = toggleAudio;
             const noBtn = document.getElementById('noBtn');
             const moveNo = () => {
-                const x = Math.random() * (window.innerWidth - 150);
-                const y = Math.random() * (window.innerHeight - 50);
+                const maxW = Math.max(20, window.innerWidth - 160);
+                const maxH = Math.max(20, window.innerHeight - 70);
+                const x = Math.max(16, Math.random() * maxW);
+                const y = Math.max(16, Math.random() * maxH);
                 noBtn.style.position = 'fixed'; noBtn.style.left = x + 'px'; noBtn.style.top = y + 'px'; noBtn.style.zIndex = '1000'; noBtn.innerHTML = escapeMsgs[Math.floor(Math.random() * escapeMsgs.length)];
             };
-            noBtn.onmouseover = moveNo; noBtn.ontouchstart = (e) => { e.preventDefault(); moveNo(); };
+            noBtn.onmouseover = moveNo; noBtn.ontouchstart = (e) => { e.preventDefault(); moveNo(); }; noBtn.onclick = (e) => { e.preventDefault(); moveNo(); };
             document.getElementById('yesBtn').onclick = function() {
                 document.getElementById('mainCard').style.display = 'none'; document.getElementById('success').classList.add('visible');
                 confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#ff416c', '#ff4b2b', '#ffcc00'] });

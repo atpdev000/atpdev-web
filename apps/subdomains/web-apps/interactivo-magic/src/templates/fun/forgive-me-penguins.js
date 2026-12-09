@@ -319,11 +319,11 @@ export const FORGIVE_ME_PENGUINS_TEMPLATE = `<!DOCTYPE html>
                 confetti({...defaults, particleCount: pc, origin: { x: Math.random(), y: Math.random() - 0.2 }});
             }, 250);
 
-            toggleMusic(true);
+            if ('{{has_audio}}' === 'true') toggleMusic(true);
         };
 
         const player = document.getElementById('player');
-        let ytPlayer = null;
+        const yId = "{{youtube_id}}".replace(/[{}]/g, '');
 
         function startApp() {
             document.getElementById('wall').classList.add('hide');
@@ -334,7 +334,6 @@ export const FORGIVE_ME_PENGUINS_TEMPLATE = `<!DOCTYPE html>
         }
 
         function initializeAudio() {
-            const yId = "{{youtube_id}}";
             if(yId) {
                 const tag = document.createElement('script');
                 tag.src = "https://www.youtube.com/iframe_api";
@@ -346,7 +345,7 @@ export const FORGIVE_ME_PENGUINS_TEMPLATE = `<!DOCTYPE html>
                         events: { 'onReady': () => toggleMusic(true) }
                     });
                 };
-            } else {
+            } else if (player.getAttribute('src')) {
                 player.play().catch(() => {});
                 toggleMusic(true);
             }
@@ -356,10 +355,18 @@ export const FORGIVE_ME_PENGUINS_TEMPLATE = `<!DOCTYPE html>
             const btn = document.getElementById('audio-trigger');
             if(play) {
                 btn.textContent = '||';
-                if(window.ytPlayer) window.ytPlayer.playVideo(); else player.play();
+                if(yId) {
+                    if(window.ytPlayer && typeof window.ytPlayer.playVideo === 'function') window.ytPlayer.playVideo();
+                } else if (player.getAttribute('src')) {
+                    player.play().catch(() => {});
+                }
             } else {
                 btn.textContent = '▶';
-                if(window.ytPlayer) window.ytPlayer.pauseVideo(); else player.pause();
+                if(yId) {
+                    if(window.ytPlayer && typeof window.ytPlayer.pauseVideo === 'function') window.ytPlayer.pauseVideo();
+                } else {
+                    player.pause();
+                }
             }
         }
 

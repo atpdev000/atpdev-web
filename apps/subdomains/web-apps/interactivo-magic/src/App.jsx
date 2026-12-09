@@ -9,26 +9,13 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TemplateEngine from './utils/TemplateEngine';
-// Version: 1.2.0 - UI Updates & New Template Previews
-import confetti from 'canvas-confetti';
-import {
-  GALAXY_TEMPLATE, LOVE_TEMPLATE, BIRTHDAY_TEMPLATE,
-  BOOK_LOVE_TEMPLATE, MARVEL_BOOK_TEMPLATE, GALAXY_GENERATOR_TEMPLATE,
-  MUSICAL_SPHERE_TEMPLATE, PROPOSAL_TEMPLATE, FORGIVE_ME_CATS_TEMPLATE,
-  PUZZLE_LOVE_TEMPLATE, RULETA_LOVE_TEMPLATE, FORGIVE_ME_PENGUINS_TEMPLATE,
-  FLOWERS_RAMO_TEMPLATE, ENOJONA_TEMPLATE, DATE_COUNTER_TEMPLATE,
-  LOVE_CERTIFICATE_TEMPLATE, COUPLE_INITIALS_TEMPLATE, ENCHANTED_LETTER_TEMPLATE,
-  LOVE_VITAMINS_TEMPLATE, SCRATCH_MESSAGE_TEMPLATE, SOCCER_CARD_TEMPLATE,
-  BIRTHDAY_LAMP_TEMPLATE, DEDICATE_SONG_TEMPLATE,
-  BE_MY_BOYFRIEND_TEMPLATE, TE_AMO_TEMPLATE, BE_FRIENDS_TEMPLATE,
-  HEART_PHOTO_TEMPLATE, OUR_YEAR_TEMPLATE, CHRISTMAS_TREE_TEMPLATE,
-  NEW_YEAR_TEMPLATE, LOVE_CUBE_TEMPLATE, HIDDEN_MESSAGE_TEMPLATE
-} from './templates';
-import { isNativePlatform, shareContent, shareHTMLFile } from './utils/platformUtils';
+// Version: 1.2.0 - UI Updates & Lazy Template Loading
+import { loadTemplateHtml, prefetchTemplateHtml } from './templates/loader';
+import { buildCompactShareUrl, encodeLegacyShareUrl, decodeShareUrlParams } from './utils/shareCodec';
+import { isNativePlatform, shareHTMLFile } from './utils/platformUtils';
 import { getBaseUrl, SHORTENER_API } from './config/appConfig';
 import { shortenUrl } from './utils/urlShortener';
 import { initializeAdMob, showBannerAd, showRewardedAd, showInterstitial, prepareRewardedAd, hideBannerAd } from './utils/admobUtils';
-import { getAdSenseClientId } from './config/adsenseConfig';
 import UpdateNotification from './components/UpdateNotification';
 import { DOWNLOAD_LINKS } from './config/versionConfig';
 import './styles/index.css';
@@ -49,7 +36,6 @@ const TEMPLATES = [
     description: 'Corazones flotantes y estrellas animadas.',
     icon: <Heart />,
     color: '#ff4d94',
-    content: GALAXY_TEMPLATE,
     hasImage: false,
     hasAudio: true,
     hasExtra: false,
@@ -62,11 +48,10 @@ const TEMPLATES = [
     description: 'Carta digital con efecto libro 3D.',
     icon: <BookOpen />,
     color: '#ff4d94',
-    content: BOOK_LOVE_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasItems: true,
-    pageOffset: 3,
+    pageOffset: 5,
     previews: ['/previews/2. Libro de Amor.jpeg', '/previews/2.1. Libro de Amor.png']
   },
   {
@@ -76,11 +61,10 @@ const TEMPLATES = [
     description: 'Versión especial de superhéroes.',
     icon: <Zap />,
     color: '#ed1d24',
-    content: MARVEL_BOOK_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasItems: true,
-    pageOffset: 3,
+    pageOffset: 5,
     previews: ['/previews/3. Libro Marvel.jpeg', '/previews/3.1 Libro Marvel.png']
   },
   {
@@ -90,13 +74,11 @@ const TEMPLATES = [
     description: 'Escribe nombres y frases estelares.',
     icon: <Star />,
     color: '#7000ff',
-    content: GALAXY_GENERATOR_TEMPLATE,
     hasImage: false,
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Palabras flotantes (separadas por comas)',
-    hideRecipientName: false
-    ,
+    hideRecipientName: false,
     preview: '/previews/4. Generador Galaxia.jpeg'
   },
   {
@@ -106,12 +88,10 @@ const TEMPLATES = [
     description: 'Esfera 3D que vibra con tu música.',
     icon: <Music />,
     color: '#00f2ff',
-    content: MUSICAL_SPHERE_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasExtra: true,
-    extraLabel: '✨ Frase en la esfera (si no subes foto)'
-    ,
+    extraLabel: '✨ Frase en la esfera (si no subes foto)',
     preview: '/previews/5. Esfera Musical.jpeg'
   },
   {
@@ -121,12 +101,10 @@ const TEMPLATES = [
     description: 'Dile que sea tu novi@ sin un NO.',
     icon: <Sparkles />,
     color: '#ff00ff',
-    content: PROPOSAL_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasExtra: true,
-    extraLabel: 'Frase bajo la propuesta'
-    ,
+    extraLabel: 'Frase bajo la propuesta',
     preview: '/previews/6. Propuesta.jpeg'
   },
   {
@@ -136,12 +114,10 @@ const TEMPLATES = [
     description: 'Gatitos lindos para pedir perdón.',
     icon: <Smile />,
     color: '#ffa500',
-    content: FORGIVE_ME_CATS_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasExtra: true,
-    extraLabel: 'Frase final'
-    ,
+    extraLabel: 'Frase final',
     preview: '/previews/7. Me perdonas.jpeg'
   },
   {
@@ -151,12 +127,10 @@ const TEMPLATES = [
     description: 'Arma un rompecabezas con tu foto (Obligatoria).',
     icon: <Gamepad />,
     color: '#ff4d94',
-    content: PUZZLE_LOVE_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasExtra: true,
-    extraLabel: 'Mensaje al ganar'
-    ,
+    extraLabel: 'Mensaje al ganar',
     preview: '/previews/8. Puzzle de Amor.jpeg'
   },
   {
@@ -166,12 +140,10 @@ const TEMPLATES = [
     description: 'Pregunta lo que quieras, ¡el destino dirá que SÍ!',
     icon: <RefreshCcw />,
     color: '#ff007f',
-    content: RULETA_LOVE_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasExtra: true,
-    extraLabel: 'Título de Victoria'
-    ,
+    extraLabel: 'Título de Victoria',
     preview: '/previews/9. Roldeta del amor.jpeg'
   },
   {
@@ -181,7 +153,6 @@ const TEMPLATES = [
     description: 'Divertidos pingüinos para disculparse (Doble Foto - Botón esquivo).',
     icon: <Smile />,
     color: '#0080ff',
-    content: FORGIVE_ME_PENGUINS_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasDualImage: true,
@@ -196,12 +167,11 @@ const TEMPLATES = [
     description: 'Pide volver a ser amig@s de forma tierna (Doble Foto - Botón esquivo).',
     icon: <Users />,
     color: '#ff4d94',
-    content: BE_FRIENDS_TEMPLATE,
     hasImage: true,
+    hasDualImage: true,
     hasAudio: true,
     hasExtra: true,
-    extraLabel: 'Mensaje de éxito'
-    ,
+    extraLabel: 'Mensaje de éxito',
     preview: '/previews/11. Amigos.jpeg'
   },
   {
@@ -211,7 +181,6 @@ const TEMPLATES = [
     description: 'Regálale un hermoso ramo digital.',
     icon: <Gift />,
     color: '#ff80bf',
-    content: FLOWERS_RAMO_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasExtra: true,
@@ -225,7 +194,6 @@ const TEMPLATES = [
     description: 'Gifs y música para tu enojona.',
     icon: <Flame />,
     color: '#ff4000',
-    content: ENOJONA_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasExtra: true,
@@ -239,15 +207,13 @@ const TEMPLATES = [
     description: 'Reloj neón para fechas clave.',
     icon: <Clock />,
     color: '#00ffcc',
-    content: DATE_COUNTER_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasDate: true,
     hideRecipientName: false,
     hideMessage: true,
     hasExtra: true,
-    extraLabel: 'Título del evento'
-    ,
+    extraLabel: 'Título del evento',
     preview: '/previews/14. Contador Especial.jpeg'
   },
   {
@@ -257,12 +223,10 @@ const TEMPLATES = [
     description: 'Crea tu certificado con huella.',
     icon: <Stamp />,
     color: '#ffd700',
-    content: LOVE_CERTIFICATE_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasExtra: true,
-    extraLabel: 'Cargo especial'
-    ,
+    extraLabel: 'Cargo especial',
     previews: ['/previews/15. Certificado Amor.jpeg', '/previews/15.1 Certificado Amor.jpeg']
   },
   {
@@ -272,14 +236,12 @@ const TEMPLATES = [
     description: 'Tus letras en personajes animados.',
     icon: <Shirt />,
     color: '#ff4d94',
-    content: COUPLE_INITIALS_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasExtra: true,
     hasExtra2: true,
     extraLabel: 'Inicial Ella',
-    extra2Label: 'Inicial Él'
-    ,
+    extra2Label: 'Inicial Él',
     preview: '/previews/16.  Iniciales Pareja.jpeg'
   },
   {
@@ -289,7 +251,6 @@ const TEMPLATES = [
     description: 'Especial Halloween para tu amor.',
     icon: <Ghost />,
     color: '#ff8000',
-    content: ENCHANTED_LETTER_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasExtra: true,
@@ -303,13 +264,11 @@ const TEMPLATES = [
     description: 'Dile que te falta su vitamina A, B...',
     icon: <Pill />,
     color: '#ff0000',
-    content: LOVE_VITAMINS_TEMPLATE,
     hasImage: false,
     hasAudio: true,
     hasVitamins: true,
     hasExtra: true,
-    extraLabel: 'Mensaje final'
-    ,
+    extraLabel: 'Mensaje final',
     preview: '/previews/18. Vitaminas Amor.jpeg'
   },
   {
@@ -319,12 +278,10 @@ const TEMPLATES = [
     description: 'Carta creativa de raspa y raspa.',
     icon: <Gamepad />,
     color: '#c0c0c0',
-    content: SCRATCH_MESSAGE_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasExtra: true,
-    extraLabel: 'Premio oculto'
-    ,
+    extraLabel: 'Premio oculto',
     preview: '/previews/19. Mensaje Raspa.jpeg'
   },
   {
@@ -334,7 +291,6 @@ const TEMPLATES = [
     description: 'Tarjeta estilo FIFA para amigos.',
     icon: <Zap />,
     color: '#FFD700',
-    content: SOCCER_CARD_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasSoccerStats: true,
@@ -351,7 +307,6 @@ const TEMPLATES = [
     description: 'Dedicatoria con lámpara creativa.',
     icon: <Gift />,
     color: '#ffeb3b',
-    content: BIRTHDAY_LAMP_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasExtra: true,
@@ -365,12 +320,10 @@ const TEMPLATES = [
     description: 'Reproductor con letra y fondo.',
     icon: <Music2 />,
     color: '#ff4d94',
-    content: DEDICATE_SONG_TEMPLATE,
     hasImage: true,
     hasAudio: true,
     hasExtra: true,
-    extraLabel: 'Dedicado a...'
-    ,
+    extraLabel: 'Dedicado a...',
     preview: '/previews/22.  Te la Dedico.jpeg'
   },
   {
@@ -380,7 +333,6 @@ const TEMPLATES = [
     description: 'El NO se mueve sin parar.',
     icon: <Heart />,
     color: '#e91e63',
-    content: BE_MY_BOYFRIEND_TEMPLATE,
     hasImage: false,
     hasAudio: true,
     hasExtra: true,
@@ -394,12 +346,10 @@ const TEMPLATES = [
     description: 'Corazón mágico que se forma.',
     icon: <Heart />,
     color: '#f44336',
-    content: TE_AMO_TEMPLATE,
     hasImage: false,
     hasAudio: true,
     hasExtra: true,
-    extraLabel: 'Subtítulo'
-    ,
+    extraLabel: 'Subtítulo',
     preview: '/previews/24. Te Amo.jpeg'
   },
   {
@@ -409,14 +359,12 @@ const TEMPLATES = [
     description: 'Corazón con mosaico de fotos (Mínimo 5).',
     icon: <Camera />,
     color: '#ff4081',
-    content: HEART_PHOTO_TEMPLATE,
     hasImage: false,
     hasAudio: true,
     hasItems: true,
     itemsCount: 25,
     hasExtra: true,
-    extraLabel: 'Título del collage'
-    ,
+    extraLabel: 'Título del collage',
     preview: '/previews/25. Crear Corazon.jpeg'
   },
   {
@@ -426,14 +374,12 @@ const TEMPLATES = [
     description: '12 fotos por cada mes juntos (Mosaico Anual).',
     icon: <Calendar />,
     color: '#ff9a3d',
-    content: OUR_YEAR_TEMPLATE,
     hasImage: false,
     hasAudio: true,
     hasItems: true,
     itemsCount: 12,
     hasExtra: true,
-    extraLabel: 'Año (ej: 2025)'
-    ,
+    extraLabel: 'Año (ej: 2025)',
     preview: '/previews/26. Nuestro Año.jpeg'
   },
   {
@@ -443,7 +389,6 @@ const TEMPLATES = [
     description: 'Árbol navideño con tus mejores fotos (16 fotos).',
     icon: <TreePine />,
     color: '#2e7d32',
-    content: CHRISTMAS_TREE_TEMPLATE,
     hasImage: false,
     hasAudio: true,
     hasItems: true,
@@ -458,7 +403,6 @@ const TEMPLATES = [
     description: 'Festeja el inicio de un nuevo año.',
     icon: <PartyPopper />,
     color: '#fdd835',
-    content: NEW_YEAR_TEMPLATE,
     hasImage: false,
     hasAudio: true,
     hasExtra: true,
@@ -472,7 +416,6 @@ const TEMPLATES = [
     description: 'Envia este bonito cubo del amor, con las fotos de tu pareja y tu canción favorita (6 fotos).',
     icon: <Disc />,
     color: '#ff4d94',
-    content: LOVE_CUBE_TEMPLATE,
     hasName: true,
     hasSender: true,
     hasMessage: true,
@@ -481,8 +424,7 @@ const TEMPLATES = [
     hasItems: true,
     itemsCount: 6,
     hasExtra: true,
-    extraLabel: 'Dedicatoria (ej: Te amo mi amor)'
-    ,
+    extraLabel: 'Dedicatoria (ej: Te amo mi amor)',
     preview: '/previews/29. Cubo del Amor.jpeg'
   },
   {
@@ -492,7 +434,6 @@ const TEMPLATES = [
     description: 'Pasa el dedo para revelar la foto y tu mensaje neon oculto.',
     icon: <Lock />,
     color: '#3f51b5',
-    content: HIDDEN_MESSAGE_TEMPLATE,
     hasSender: true,
     hasMessage: true,
     hasImage: true,
@@ -668,6 +609,7 @@ const PreviewLightbox = ({ template, initialIndex, onClose, onSelect }) => {
               maxWidth: '100%',
               maxHeight: '60vh',
               objectFit: 'contain',
+              borderRadius: '12px',
               boxShadow: '0 8px 32px rgba(0,0,0,0.4)'
             }}
           />
@@ -726,60 +668,27 @@ const PreviewLightbox = ({ template, initialIndex, onClose, onSelect }) => {
 };
 
 
-// Ultra-aggressive image compression for URL sharing
-const compressImage = (file) => {
-  return new Promise((resolve) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-
-        // Aggressive size reduction - max 400px on longest side
-        let width = img.width;
-        let height = img.height;
-        const maxSize = 400;
-
-        if (width > height) {
-          if (width > maxSize) {
-            height = (height * maxSize) / width;
-            width = maxSize;
-          }
-        } else {
-          if (height > maxSize) {
-            width = (width * maxSize) / height;
-            height = maxSize;
-          }
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        ctx.drawImage(img, 0, 0, width, height);
-
-        // Very aggressive quality - 50% (0.5)
-        const compressed = canvas.toDataURL('image/jpeg', 0.5);
-        resolve(compressed);
-      };
-      img.src = e.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-};
-
-
 function App() {
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [viewData, setViewData] = useState(null);
-  const [isLoadingView, setIsLoadingView] = useState(false);
-  const [viewError, setViewError] = useState(null);
+  const [isLoadingView, setIsLoadingView] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    const params = new URLSearchParams(window.location.search);
+    return Boolean(params.get('z') || params.get('msg') || (params.get('v') && SHORTENER_API));
+  });
+  const [viewError, setViewError] = useState(() => {
+    if (typeof window === 'undefined') return null;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('v') && !SHORTENER_API && !params.get('z') && !params.get('msg')) return 'expired';
+    return null;
+  });
   const [copied, setCopied] = useState(false);
   const [showResult, setShowResult] = useState(false);
   const [generatedUrl, setGeneratedUrl] = useState('');
   const [shortenerNotice, setShortenerNotice] = useState(null);
   const [legalModal, setLegalModal] = useState(null); // 'privacy', 'terms'
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isMobileApp, setIsMobileApp] = useState(false);
+  const [isMobileApp] = useState(() => isNativePlatform());
   const [errors, setErrors] = useState({});
   const [activeLightbox, setActiveLightbox] = useState(null); // { template, initialIndex }
 
@@ -813,23 +722,41 @@ function App() {
 
   const toggleTheme = () => setIsDark(prev => !prev);
 
-  // Live CMS Theme Synchronization Listener
+  // Hide static editorial guide while rendering full-screen shared cards or loading/error states
   useEffect(() => {
+    const inViewer = Boolean(viewData || isLoadingView || viewError);
+    document.body.classList.toggle('magic-viewer-mode', inViewer);
+    return () => document.body.classList.remove('magic-viewer-mode');
+  }, [viewData, isLoadingView, viewError]);
+
+  // Live CMS Theme Synchronization Listener (strict origin whitelist)
+  useEffect(() => {
+    const allowedOrigins = new Set([
+      window.location.origin,
+      'https://admin.atpdev.dev',
+      'https://magic.atpdev.dev',
+      'http://localhost:3000',
+      'http://localhost:3001',
+      'http://localhost:3008',
+    ]);
     const handleThemeMessage = (e) => {
-      if (!e.data) return;
+      if (!e.data || !allowedOrigins.has(e.origin)) return;
       if (e.data.type === 'UPDATE_MAGIC_THEME' || e.data.type === 'UPDATE_THEME_PREVIEW') {
         const payload = e.data.payload || {};
-        if (payload.accent_color || payload.primary || payload.primary_color) {
-          const color = payload.accent_color || payload.primary || payload.primary_color;
-          document.documentElement.style.setProperty('--primary', color);
+        const rawColor = payload.accent_color || payload.primary || payload.primary_color;
+        if (typeof rawColor === 'string' && /^(#[0-9a-f]{3,8}|(rgb|hsl)a?\([0-9.,%\s]+\))$/i.test(rawColor.trim())) {
+          document.documentElement.style.setProperty('--primary', rawColor.trim());
         }
         if (payload.theme_mode || payload.mode) {
           const mode = payload.theme_mode || payload.mode;
-          setIsDark(mode === 'dark');
+          if (mode === 'dark' || mode === 'light') {
+            setIsDark(mode === 'dark');
+          }
         }
         if (payload.global_background_image !== undefined) {
-          if (payload.global_background_image && payload.global_background_image.trim()) {
-            document.body.style.backgroundImage = `url("${payload.global_background_image}")`;
+          const bg = String(payload.global_background_image || '').trim();
+          if (bg && /^https?:\/\/[^"'()\s<>]+$/i.test(bg)) {
+            document.body.style.backgroundImage = `url("${bg}")`;
             document.body.style.backgroundSize = 'cover';
             document.body.style.backgroundAttachment = 'fixed';
           } else {
@@ -843,7 +770,6 @@ function App() {
   }, []);
 
   const [isGenerating, setIsGenerating] = useState(false);
-  const [giftOpened, setGiftOpened] = useState(false);
   const [searchTermFlag, setSearchTermFlag] = useState('Argentina');
   const [flagPickerOpen, setFlagPickerOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -853,6 +779,7 @@ function App() {
     extraText: '',
     extraText2: '',
     startDate: new Date().toISOString().split('T')[0],
+    hasImage: true,
     imageOption: 'url', // 'url', 'upload'
     imageSrc: '',
     imageFile: null,
@@ -878,6 +805,9 @@ function App() {
     vitamina_c_emoji: '',
     vitamina_c_img: '',
     vitamina_c_opt: 'url',
+    vitamina_d_text: '',
+    vitamina_d_msg: '',
+    vitamina_d_emoji: '',
     vitamina_d_img: '',
     vitamina_d_opt: 'url',
     // Campos para Tarjeta Futbolista
@@ -951,203 +881,189 @@ function App() {
         }));
         setFormData(prev => ({ ...prev, items: newItems }));
         setDriveSynced(true);
-        setErrors(prev => { const { drive, ...rest } = prev; return rest; });
+        setErrors(prev => {
+          const rest = { ...prev };
+          delete rest.drive;
+          return rest;
+        });
       } else {
         setErrors(prev => ({ ...prev, drive: 'No se encontraron fotos públicas. Revisa que el enlace sea correcto y la carpeta sea pública.' }));
       }
-    } catch (err) {
+    } catch {
       setErrors(prev => ({ ...prev, drive: 'Error al conectar con Drive' }));
     }
     setIsFetchingDrive(false);
   };
 
-  // Reset sync status when drive URL changes
-  useEffect(() => {
-    setDriveSynced(false);
-  }, [formData.driveFolderUrl]);
-
-  // Reset and initialize items when template changes
-  useEffect(() => {
-    if (selectedTemplate) {
-      setFormData(prev => {
-        // Preserve critical user audio configuration
-        const preservedAudio = {
-          hasAudio: prev.hasAudio,
-          audioOption: prev.audioOption,
-          youtubeUrl: prev.youtubeUrl,
-          audioFile: prev.audioFile,
-          audioSrc: prev.audioSrc
-        };
-
-        console.log('[TEMPLATE CHANGE] Preserving audio config:', preservedAudio);
-
-        return {
-          ...prev,
-          ...preservedAudio, // Explicitly preserve audio
-          items: [], // Reset only items
-          // Pre-fill template-specific fields
-          ...(selectedTemplate.id === 'vitamins' ? {
-            vitamina_a_text: 'Abrazos',
-            vitamina_a_msg: 'Los más cálidos 🤗',
-            vitamina_a_emoji: '🤗',
-            vitamina_b_text: 'Besos',
-            vitamina_b_msg: 'Dulces y tiernos 😘',
-            vitamina_b_emoji: '😘',
-            vitamina_c_text: 'Caricias',
-            vitamina_c_msg: 'Suaves toda la noche 💕',
-            vitamina_c_emoji: '💕',
-            vitamina_d_text: 'Delicioso',
-            vitamina_d_msg: 'Las veces que tu quieras 😏💘',
-            vitamina_d_emoji: '🔥😈'
-          } : (selectedTemplate.id === 'our-year' ? {
-            extraText: new Date().getFullYear().toString()
-          } : {}))
-        };
-      });
-      setExtraSlots(0); // Reset rewards too
+  const selectTemplate = (tpl) => {
+    if (!tpl) {
+      setSelectedTemplate(null);
+      return;
     }
-  }, [selectedTemplate]);
+    prefetchTemplateHtml(tpl.id);
+    setSelectedTemplate(tpl);
+    setExtraSlots(0);
+    setErrors({});
+    setShowResult(false);
+    setShortenerNotice(null);
+    setFormData(prev => ({
+      ...prev,
+      hasImage: tpl.hasImage || false,
+      hasAudio: tpl.hasAudio || false,
+      hasItems: tpl.hasItems || false,
+      audioOption: prev.audioOption,
+      youtubeUrl: prev.youtubeUrl,
+      audioFile: prev.audioFile,
+      audioSrc: prev.audioSrc,
+      items: [],
+      ...(tpl.id === 'vitamins' ? {
+        vitamina_a_text: 'Abrazos',
+        vitamina_a_msg: 'Los más cálidos 🤗',
+        vitamina_a_emoji: '🤗',
+        vitamina_b_text: 'Besos',
+        vitamina_b_msg: 'Dulces y tiernos 😘',
+        vitamina_b_emoji: '😘',
+        vitamina_c_text: 'Caricias',
+        vitamina_c_msg: 'Suaves toda la noche 💕',
+        vitamina_c_emoji: '💕',
+        vitamina_d_text: 'Delicioso',
+        vitamina_d_msg: 'Las veces que tu quieras 😏💘',
+        vitamina_d_emoji: '🔥😈'
+      } : tpl.id === 'our-year' ? {
+        extraText: new Date().getFullYear().toString()
+      } : {})
+    }));
+    if (isMobileApp) {
+      prepareRewardedAd();
+    }
+  };
 
-  // Check platform and viewer mode on load
+  // Initialize AdMob when running as native mobile app
   useEffect(() => {
-    // Detect if running in native mobile app
-    const isNative = isNativePlatform();
-    setIsMobileApp(isNative);
-
-    // Initialize AdMob and show ads if on mobile
-    if (isNative) {
+    if (isMobileApp) {
       initializeAdMob().then(() => {
-        // Show banner ad at bottom
         showBannerAd();
-        // Show startup interstitial ad
         showInterstitial();
-        // Pre-load rewarded ad for later
         prepareRewardedAd();
       });
     }
-  }, []);
+  }, [isMobileApp]);
 
-  // Handle incoming data (msg or v parameter)
+  // Handle incoming shared links (?z=, ?msg=, or ?v=)
   useEffect(() => {
+    let active = true;
     const params = new URLSearchParams(window.location.search);
+    const zData = params.get('z');
     const msgData = params.get('msg');
     const vId = params.get('v');
 
-    const processData = (decodedStringOrObj) => {
+    const applyDecodedPayload = async (decodedInput) => {
       try {
-        let decoded;
-        if (typeof decodedStringOrObj === 'string') {
-          // It's a JSON string (possibly from B64 or direct JSON string)
-          decoded = JSON.parse(decodedStringOrObj);
-        } else {
-          // It's already an object
-          decoded = decodedStringOrObj;
-        }
+        const decoded = typeof decodedInput === 'string' ? JSON.parse(decodedInput) : decodedInput;
+        if (!decoded || typeof decoded !== 'object') return;
 
-        console.log("[App] Processing decoded data:", decoded);
         const tpl = TEMPLATES.find(t => t.id === decoded.t || t.id === decoded.template);
-        if (tpl) {
-          const normalizedData = {
-            ...decoded,
-            t: decoded.t || tpl.id,
-            n: decoded.n || decoded.name || '',
-            s: decoded.s || decoded.sender || '',
-            m: decoded.m || decoded.message || '',
-            hasAudio: (decoded.a !== undefined) ? (decoded.a === 1) : (decoded.audio !== undefined ? decoded.audio : false),
-            // Ensure compatibility with internal shortener fields
-            imageSrc: decoded.img || decoded.imageSrc || '',
-            yt: decoded.yt || decoded.youtubeId || null,
-            et: decoded.et || decoded.extraText || '',
-            et2: decoded.et2 || decoded.extraText2 || ''
-          };
-
-          const reconstructedAudioOption = normalizedData.yt ? 'youtube' : (normalizedData.src === 'uploaded' ? 'upload' : 'default');
-
-          setViewData({
-            ...normalizedData,
-            html: tpl.content,
-            audioOption: reconstructedAudioOption,
-            audioSrc: normalizedData.asrc || '',
-            imageSrc: normalizedData.img || normalizedData.imageSrc || '',
-            extraText: normalizedData.et || '',
-            extraText2: normalizedData.et2 || ''
-          });
-
-          // CRITICAL: Ensure view mode is active
-          console.log("[App] SUCCESS: viewData set from ID/msg");
+        if (!tpl) {
+          if (active) setViewError('expired');
+          return;
         }
-      } catch (e) {
-        console.error("Error decoding message:", e);
+
+        const html = await loadTemplateHtml(tpl.id);
+        if (!active) return;
+
+        const hasAudioResolved =
+          decoded.a !== undefined ? decoded.a === 1 : Boolean(decoded.audio || decoded.hasAudio);
+        const ytResolved = decoded.yt || decoded.youtubeId || null;
+        const reconstructedAudioOption = ytResolved
+          ? 'youtube'
+          : (decoded.src === 'uploaded' ? 'upload' : 'default');
+        const hasImageResolved = decoded.hi === 0 ? false : true;
+
+        setViewData({
+          ...decoded,
+          t: decoded.t || tpl.id,
+          name: decoded.n ?? decoded.name ?? '',
+          sender: decoded.s ?? decoded.sender ?? '',
+          message: decoded.m ?? decoded.message ?? '',
+          n: decoded.n ?? decoded.name ?? '',
+          s: decoded.s ?? decoded.sender ?? '',
+          m: decoded.m ?? decoded.message ?? '',
+          hasAudio: hasAudioResolved,
+          hasImage: hasImageResolved,
+          audioOption: reconstructedAudioOption,
+          audioSrc: decoded.asrc || decoded.audioSrc || '',
+          imageSrc: hasImageResolved ? (decoded.img || decoded.imageSrc || '') : '',
+          imageSrc2: hasImageResolved ? (decoded.img2 || decoded.imageSrc2 || '') : '',
+          extraText: decoded.et ?? decoded.extraText ?? '',
+          extraText2: decoded.et2 ?? decoded.extraText2 ?? '',
+          startDate: decoded.sd ?? decoded.startDate ?? '',
+          driveFolderUrl: decoded.df ?? decoded.driveFolderUrl ?? '',
+          items: Array.isArray(decoded.items) ? decoded.items : (Array.isArray(decoded.it) ? decoded.it : []),
+          yt: ytResolved,
+          pageOffset: decoded.pageOffset || tpl.pageOffset,
+          html
+        });
+      } catch (err) {
+        console.error('Error decoding message:', err);
+        if (active) setViewError('expired');
       }
     };
 
-    if (msgData) {
+    (async () => {
       try {
-        // Fix: replace spaces back to '+' — URLSearchParams decodes '+' as space, corrupting base64
-        const cleanMsg = msgData.replace(/ /g, '+');
-        const decodedString = decodeURIComponent(escape(atob(cleanMsg)));
-        processData(decodedString);
-      } catch (e) {
-        console.error("Error decoding B64 data:", e);
-      }
-    } else if (vId && SHORTENER_API) {
-      console.log(`[App] Loading data by ID: ${vId}`);
-      setIsLoadingView(true);
-      fetch(`${SHORTENER_API}/api/v1/get/${vId}`)
-        .then(res => res.json())
-        .then(result => {
+        if (zData || msgData) {
+          const decoded = await decodeShareUrlParams(zData, msgData);
+          if (decoded) await applyDecodedPayload(decoded);
+        } else if (vId && SHORTENER_API) {
+          const res = await fetch(`${SHORTENER_API}/api/v1/get/${vId}`);
+          const result = await res.json();
           if (result.url) {
-            console.log("[App] Data recovered from backend");
-
-            // Try to see if it's a full URL or a JSON payload
             if (typeof result.url === 'string' && result.url.startsWith('http')) {
               try {
-                const url = new URL(result.url);
-                const urlParams = new URLSearchParams(url.search);
-                const nestedData = urlParams.get('msg');
-                if (nestedData) {
-                  // Fix: replace spaces back to '+' — URLSearchParams decodes '+' as space
-                  const cleanMsg = nestedData.replace(/ /g, '+');
-                  const decodedString = decodeURIComponent(escape(atob(cleanMsg)));
-                  processData(decodedString);
+                const parsedUrl = new URL(result.url);
+                const nestedZ = parsedUrl.searchParams.get('z');
+                const nestedMsg = parsedUrl.searchParams.get('msg');
+                if (nestedZ || nestedMsg) {
+                  const nestedDecoded = await decodeShareUrlParams(nestedZ, nestedMsg);
+                  if (nestedDecoded) await applyDecodedPayload(nestedDecoded);
                 } else {
-                  processData(result.url);
+                  await applyDecodedPayload(result.url);
                 }
-              } catch (e) {
-                processData(result.url);
+              } catch {
+                await applyDecodedPayload(result.url);
               }
             } else {
-              processData(result.url);
+              await applyDecodedPayload(result.url);
             }
-          } else {
-            // ID not found in database
-            console.warn('[App] ID not found in DB:', vId);
+          } else if (active) {
             setViewError('expired');
           }
-        })
-        .catch(err => {
-          console.error("Error fetching data by ID:", err);
-          setViewError('network');
-        })
-        .finally(() => setIsLoadingView(false));
-    } else if (vId) {
-      setViewError('expired');
-    }
+        }
+      } catch (err) {
+        console.error('Error loading shared template:', err);
+        if (active) setViewError(vId ? 'network' : 'expired');
+      } finally {
+        if (active) setIsLoadingView(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  const compressImage = (file) => {
+  const compressImage = (file, batchCount = formData.items.length || 1) => {
     return new Promise((resolve) => {
       const reader = new FileReader();
-      reader.readAsDataURL(file);
+      reader.onerror = () => resolve('');
       reader.onload = (event) => {
         const img = new window.Image();
-        img.src = event.target.result;
+        img.onerror = () => resolve('');
         img.onload = () => {
           const canvas = document.createElement('canvas');
           let width = img.width;
           let height = img.height;
-          // Size based on image count: more photos = smaller size to fit payload
-          const max_size = formData.items.length > 20 ? 120 : (formData.items.length > 10 ? 180 : 250);
+          const max_size = batchCount > 20 ? 120 : (batchCount > 10 ? 180 : 250);
 
           if (width > height) {
             if (width > max_size) {
@@ -1166,35 +1082,48 @@ function App() {
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, width, height);
 
-          // Quality based on batch size - even more aggressive for many photos
-          const quality = formData.items.length > 20 ? 0.15 : (formData.items.length > 10 ? 0.25 : 0.4);
+          const quality = batchCount > 20 ? 0.15 : (batchCount > 10 ? 0.25 : 0.4);
           resolve(canvas.toDataURL('image/jpeg', quality));
         };
+        img.src = event.target.result;
       };
+      reader.readAsDataURL(file);
     });
   };
 
-  const handleDownload = () => {
-    const shareUrl = getShareUrl();
-    TemplateEngine.generate(shareUrl, formData);
+  const renderStandaloneHtml = async () => {
+    const templateHtml = await loadTemplateHtml(selectedTemplate.id);
+    return TemplateEngine.render(templateHtml, {
+      ...formData,
+      t: selectedTemplate.id,
+      pageOffset: selectedTemplate.pageOffset,
+      hasImage: formData.hasImage !== false,
+      imageSrc: formData.hasImage !== false ? formData.imageSrc : '',
+      imageSrc2: formData.hasImage !== false ? formData.imageSrc2 : '',
+    });
+  };
+
+  const handleDownload = async () => {
+    const renderedHtml = await renderStandaloneHtml();
+    TemplateEngine.generate(getShareUrl(), formData, renderedHtml);
   };
 
   const extractSocialId = (url, type) => {
     if (!url) return null;
     if (type === 'youtube') {
-      const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
+      const regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
       const match = url.match(regExp);
-      return (match && match[2].length === 11) ? match[2] : null;
+      return match && match[2].length === 11 ? match[2] : null;
     }
     if (type === 'tiktok') {
       const regExp = /\/video\/(\d+)/;
       const match = url.match(regExp);
       return match ? match[1] : null;
     }
-    return url; // For facebook, we use the full URL
+    return url;
   };
 
-  const getShareUrl = () => {
+  const buildSharePayload = (includeUploadedAudio = false) => {
     const dataObj = {
       n: formData.name,
       s: formData.sender,
@@ -1203,20 +1132,32 @@ function App() {
       a: formData.hasAudio ? 1 : 0,
     };
 
-    // Add optional properties only if they exist to save space
-    if (formData.audioOption === 'upload') dataObj.src = 'uploaded';
-    else if (formData.audioOption === 'default') dataObj.src = 'default';
+    if (formData.hasAudio) {
+      if (formData.audioOption === 'upload') dataObj.src = 'uploaded';
+      else if (formData.audioOption === 'default') dataObj.src = 'default';
+      if (formData.audioOption === 'youtube') {
+        const yt = extractSocialId(formData.youtubeUrl, 'youtube');
+        if (yt) dataObj.yt = yt;
+      }
+      if (includeUploadedAudio && formData.audioOption === 'upload' && formData.audioSrc) {
+        dataObj.asrc = formData.audioSrc;
+      }
+    }
 
-    if (formData.audioOption === 'youtube') dataObj.yt = extractSocialId(formData.youtubeUrl, 'youtube');
-    if (formData.imageSrc) dataObj.img = formData.imageSrc;
-    if (formData.imageSrc2) dataObj.img2 = formData.imageSrc2;
+    if (formData.hasImage === false) {
+      dataObj.hi = 0;
+    } else {
+      if (formData.imageSrc) dataObj.img = formData.imageSrc;
+      if (formData.imageSrc2) dataObj.img2 = formData.imageSrc2;
+    }
+
     if (formData.extraText) dataObj.et = formData.extraText;
     if (formData.extraText2) dataObj.et2 = formData.extraText2;
     if (formData.startDate) dataObj.sd = formData.startDate;
+    if (formData.driveFolderUrl) dataObj.df = formData.driveFolderUrl;
     if (formData.items && formData.items.length > 0) dataObj.it = formData.items;
-    if (formData.audioOption === 'upload' && formData.audioSrc) dataObj.asrc = formData.audioSrc;
 
-    // Compact Vitamin Data
+    // Compact Vitamin Data (A-D)
     if (formData.vitamina_a_text) dataObj.va_t = formData.vitamina_a_text;
     if (formData.vitamina_a_msg) dataObj.va_m = formData.vitamina_a_msg;
     if (formData.vitamina_a_emoji) dataObj.va_e = formData.vitamina_a_emoji;
@@ -1232,9 +1173,11 @@ function App() {
     if (formData.vitamina_c_emoji) dataObj.vc_e = formData.vitamina_c_emoji;
     if (formData.vitamina_c_img) dataObj.vc_i = formData.vitamina_c_img;
 
+    if (formData.vitamina_d_text) dataObj.vd_t = formData.vitamina_d_text;
+    if (formData.vitamina_d_msg) dataObj.vd_m = formData.vitamina_d_msg;
+    if (formData.vitamina_d_emoji) dataObj.vd_e = formData.vitamina_d_emoji;
     if (formData.vitamina_d_img) dataObj.vd_i = formData.vitamina_d_img;
 
-    // Soccer card parameters
     if (selectedTemplate.id === 'soccer-card') {
       dataObj.sr = formData.soccer_rating;
       dataObj.sp = formData.soccer_pos;
@@ -1248,11 +1191,12 @@ function App() {
       dataObj.sy = formData.soccer_phy;
       dataObj.sf = formData.soccer_flag;
     }
-    const jsonStr = JSON.stringify(dataObj);
-    const encoded = btoa(unescape(encodeURIComponent(jsonStr)));
-    const baseUrl = getBaseUrl();
-    // IMPORTANT: URL-encode the base64 to prevent '+' being decoded as spaces by URLSearchParams
-    return `${baseUrl}/?msg=${encodeURIComponent(encoded)}`;
+
+    return dataObj;
+  };
+
+  const getShareUrl = () => {
+    return encodeLegacyShareUrl(getBaseUrl(), buildSharePayload(false));
   };
 
   const handleCopyLink = () => {
@@ -1263,7 +1207,6 @@ function App() {
   };
 
   const handleGenerate = async () => {
-    setGiftOpened(false);
     const newErrors = {};
     if (!selectedTemplate.hideRecipientName && (!formData.name || !formData.name.trim())) {
       newErrors.name = '¿Cómo se llama la persona especial?';
@@ -1277,7 +1220,6 @@ function App() {
       newErrors.extraText = 'Por favor, ingresa un título para tu mensaje.';
     }
 
-    // Validación para Iniciales Pareja - ambas iniciales son obligatorias
     if (selectedTemplate.id === 'initials') {
       if (!formData.extraText || !formData.extraText.trim()) {
         newErrors.extraText = 'Por favor, ingresa la inicial de Ella.';
@@ -1290,7 +1232,7 @@ function App() {
     if ((selectedTemplate.id === 'musical-sphere' || selectedTemplate.id === 'dedicate-song')) {
       if (!formData.hasAudio) {
         newErrors.audio = 'Esta plantilla requiere música. Por favor, activa "Música Mágica".';
-      } else if (!formData.youtubeUrl.trim() && !formData.audioFile) {
+      } else if (!formData.youtubeUrl.trim() && !formData.audioFile && formData.audioOption !== 'default') {
         if (formData.audioOption === 'youtube') {
           newErrors.youtube = 'Esta plantilla requiere música. Por favor, ingresa un link de YouTube.';
         } else {
@@ -1314,7 +1256,6 @@ function App() {
 
     if (Object.keys(newErrors).length > 0) {
       setErrors(newErrors);
-      // Scroll to the first error
       const firstError = Object.keys(newErrors)[0];
       const element = document.getElementsByName(firstError)[0] || document.getElementById('audio-section');
       element?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1323,9 +1264,12 @@ function App() {
 
     setErrors({});
     setIsGenerating(true);
+    setShortenerNotice(null);
+
+    // Preload template chunk in parallel while building share URL
+    prefetchTemplateHtml(selectedTemplate.id);
 
     try {
-      // Show Rewarded Interstitial ad in mobile app before generating result
       if (isMobileApp) {
         try {
           await showRewardedAd();
@@ -1334,13 +1278,13 @@ function App() {
         }
       }
 
-      const longUrl = getShareUrl();
-      console.log(`[App] Generating link. Long URL length: ${longUrl.length}`);
+      const payload = buildSharePayload(false);
+      const longUrl = await buildCompactShareUrl(getBaseUrl(), payload);
 
+      let finalShareUrl = longUrl;
       try {
         if (!SHORTENER_API) {
-          const shortUrl = await shortenUrl(longUrl);
-          setGeneratedUrl(shortUrl || longUrl);
+          finalShareUrl = await shortenUrl(longUrl);
         } else {
           const response = await fetch(`${SHORTENER_API}/api/v1/shorten`, {
             method: 'POST',
@@ -1351,39 +1295,34 @@ function App() {
           if (response.ok) {
             const result = await response.json();
             if (result.id) {
-              // Use the base URL helper to ensure we get the correct production domain
               const base = getBaseUrl();
-              const internalLink = `${base}${window.location.pathname}?v=${result.id}`;
-              setGeneratedUrl(internalLink);
-              console.log("[App] SUCCESS: ID-based link generated:", internalLink);
+              finalShareUrl = `${base}${window.location.pathname}?v=${result.id}`;
             } else {
-              setGeneratedUrl(result.short_url || result.url);
+              finalShareUrl = result.short_url || result.url || longUrl;
             }
           } else {
-            console.warn("[App] Custom shortener failed, status:", response.status);
-            const errorData = await response.json().catch(() => ({}));
-            console.error("[App] Shortener Error Detail:", errorData);
-            
             const shortUrl = await shortenUrl(longUrl);
-            setGeneratedUrl(shortUrl || longUrl);
-            
+            finalShareUrl = shortUrl || longUrl;
             if (!shortUrl || shortUrl === longUrl) {
-              setShortenerNotice("El acortador personalizado está en mantenimiento. Se generó un enlace largo como respaldo; si falla en alguna app, vuelve a intentarlo en unos minutos.");
-            } else {
-              setShortenerNotice(null);
+              setShortenerNotice("El acortador personalizado está en mantenimiento. Se generó un enlace directo compacto como respaldo.");
             }
           }
         }
-      } catch (shortenerErr) {
-        console.error("[App] Shortener fetch error:", shortenerErr);
+      } catch {
         const shortUrl = await shortenUrl(longUrl);
-        setGeneratedUrl(shortUrl || longUrl);
+        finalShareUrl = shortUrl || longUrl;
       }
 
+      if (formData.hasAudio && formData.audioOption === 'upload' && formData.audioSrc) {
+        setShortenerNotice("Los archivos MP3 subidos desde tu dispositivo se incluyen únicamente al pulsar Bajar / Compartir (archivo HTML). El enlace web conserva el texto y fotos.");
+      } else if (finalShareUrl.length > 8000) {
+        setShortenerNotice("Subiste varias fotos comprimidas: el enlace supera 8 KB y algunas apps de chat podrían recortarlo. Te recomendamos usar links web de tus fotos o descargar/compartir el archivo HTML.");
+      }
+
+      setGeneratedUrl(finalShareUrl);
       setShowResult(true);
     } catch (err) {
       console.error("Critical Generation Error:", err);
-      // Last resort fallback
       setGeneratedUrl(getShareUrl());
       setShowResult(true);
     } finally {
@@ -1457,23 +1396,32 @@ function App() {
 
   // If in View Mode, show the template inside an iframe
   if (viewData) {
+    const imageAllowed = viewData.hasImage !== false;
     const finalHtml = TemplateEngine.render(viewData.html, {
       ...viewData,
       pageOffset: selectedTemplate?.pageOffset || viewData.pageOffset,
       hasAudio: viewData.audio || viewData.hasAudio,
       audio: viewData.audio || viewData.hasAudio,
+      hasImage: imageAllowed,
       audioOption: viewData.audioOption,
       audioSrc: viewData.audioSrc || viewData.asrc || (viewData.src !== 'default' && viewData.src !== 'uploaded' ? viewData.src : ''),
       youtubeUrl: viewData.youtubeUrl || (viewData.yt ? `https://youtube.com/watch?v=${viewData.yt}` : ''),
       yt: viewData.yt,
-      imageSrc: viewData.imageSrc || viewData.img || '',
-      img: viewData.imageSrc || viewData.img || ''
+      imageSrc: imageAllowed ? (viewData.imageSrc || viewData.img || '') : '',
+      img: imageAllowed ? (viewData.imageSrc || viewData.img || '') : '',
+      imageSrc2: imageAllowed ? (viewData.imageSrc2 || viewData.img2 || '') : '',
+      img2: imageAllowed ? (viewData.imageSrc2 || viewData.img2 || '') : ''
     });
 
     return (
       <div style={{ width: '100vw', height: '100vh', overflow: 'hidden', background: '#000', position: 'relative' }}>
         <button
-          onClick={() => setViewData(null)}
+          onClick={() => {
+            setViewData(null);
+            if (window.location.search) {
+              window.history.replaceState({}, '', window.location.pathname);
+            }
+          }}
           className="glass"
           style={{
             position: 'fixed',
@@ -1500,11 +1448,13 @@ function App() {
         <iframe
           title="Mensaje Interactivo"
           srcDoc={finalHtml}
-          style={{ 
-            width: '100%', 
-            height: '100%', 
+          sandbox="allow-scripts allow-popups allow-forms allow-presentation"
+          allow="autoplay; fullscreen"
+          style={{
+            width: '100%',
+            height: '100%',
             border: 'none',
-            background: '#000' // Dark mode fix: ensure iframe container is black
+            background: '#000'
           }}
         />
       </div>
@@ -1621,106 +1571,92 @@ function App() {
         </AnimatePresence>
       </header>
 
-      {/* Version Update Notification */}
-      <UpdateNotification />
-
       {/* Hero Section (Web only) */}
       {!selectedTemplate && !isMobileApp && (
-        <section className="hero-section container" style={{ textAlign: 'center', paddingTop: '6rem', paddingBottom: '4rem' }}>
+        <section className="hero-section container" style={{ textAlign: 'center', paddingTop: '4.5rem', paddingBottom: '3.5rem' }}>
 
           <motion.div
-            initial={{ opacity: 0, y: -20 }}
+            initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.45 }}
           >
             <h1 style={{
-              fontSize: 'clamp(2.5rem, 8vw, 4.5rem)',
-              marginBottom: '1.5rem',
-              lineHeight: '1.1',
-              background: 'linear-gradient(135deg, #ff00ff, #ff006f, #ff00ff)',
-              WebkitBackgroundClip: 'text',
-              WebkitTextFillColor: 'transparent',
-              fontWeight: '900'
+              fontSize: 'clamp(2.4rem, 6.2vw, 4.2rem)',
+              marginBottom: '1.25rem',
+              lineHeight: '1.08',
+              letterSpacing: '-0.035em',
+              color: 'var(--text-light)',
+              fontWeight: '900',
+              maxWidth: '18ch',
+              marginLeft: 'auto',
+              marginRight: 'auto'
             }}>
-              Crea mensajes interactivos
-              <br />
-              <span style={{ color: 'var(--text-light)', fontSize: '0.7em' }}>que enamoren</span>
+              Crea tarjetas interactivas 3D que se recuerdan
             </h1>
-            <p style={{ fontSize: 'clamp(1rem, 3vw, 1.3rem)', color: 'var(--text-muted)', marginBottom: '2.5rem', maxWidth: '700px', margin: '0 auto 2.5rem' }}>
-              Sorprende a quien más amas con mensajes animados, interactivos y llenos de magia. 100% personalizables y fáciles de compartir.
+            <p style={{ fontSize: 'clamp(1rem, 2.2vw, 1.2rem)', color: 'var(--text-muted)', maxWidth: '58ch', margin: '0 auto 2.2rem', lineHeight: 1.6 }}>
+              30 experiencias animadas con música, galaxias, libros 3D y minijuegos. Personaliza en menos de un minuto y comparte por enlace directo o archivo HTML sin crear cuenta.
             </p>
-            <button className="btn btn-primary" onClick={scrollToTemplates} style={{ fontSize: '1.2rem', padding: '1.2rem 2.5rem' }}>
-              <Sparkles size={24} /> Comenzar ahora
-            </button>
-
-            {/* Download Buttons */}
             <div style={{
               display: 'flex',
-              gap: '1rem',
-              marginTop: '1.5rem',
+              gap: '0.9rem',
               flexWrap: 'wrap',
-              justifyContent: 'center'
+              justifyContent: 'center',
+              alignItems: 'center'
             }}>
+              <button className="btn btn-primary" onClick={scrollToTemplates} style={{ fontSize: '1.05rem', padding: '1rem 2rem' }}>
+                <Sparkles size={20} /> Explorar 30 plantillas
+              </button>
               <a
                 href={DOWNLOAD_LINKS.apkDirect}
                 className="btn btn-secondary"
                 style={{
-                  fontSize: '1rem',
-                  padding: '0.8rem 1.5rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
+                  fontSize: '0.98rem',
+                  padding: '0.95rem 1.5rem',
                   textDecoration: 'none'
                 }}
               >
-                <Download size={20} /> Descargar APK
+                <Download size={18} /> Descargar App Android
               </a>
-              <a
-                href={DOWNLOAD_LINKS.playStore}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-secondary"
-                style={{
-                  fontSize: '1rem',
-                  padding: '0.8rem 1.5rem',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  textDecoration: 'none'
-                }}
-              >
-                <Download size={20} /> Google Play
-              </a>
+              {DOWNLOAD_LINKS.playStore && DOWNLOAD_LINKS.playStore !== '#' && (
+                <a
+                  href={DOWNLOAD_LINKS.playStore}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-secondary"
+                  style={{
+                    fontSize: '0.98rem',
+                    padding: '0.95rem 1.5rem',
+                    textDecoration: 'none'
+                  }}
+                >
+                  <Download size={18} /> Google Play
+                </a>
+              )}
             </div>
           </motion.div>
 
-          {/* Animated Icons */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ delay: 0.3, duration: 0.8 }}
-            style={{ marginTop: '4rem', display: 'flex', justifyContent: 'center', gap: '2rem', flexWrap: 'wrap' }}
-          >
-            {[Heart, Send, Gift].map((Icon, idx) => (
-              <motion.div
-                key={idx}
-                animate={{ y: [0, -15, 0] }}
-                transition={{ repeat: Infinity, duration: 2, delay: idx * 0.3 }}
-                className="glass"
-                style={{
-                  width: '80px',
-                  height: '80px',
-                  borderRadius: '50%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: `linear-gradient(135deg, ${TEMPLATES[idx].color}20, ${TEMPLATES[idx].color}10)`
-                }}
-              >
-                <Icon size={40} color={TEMPLATES[idx].color} />
-              </motion.div>
-            ))}
-          </motion.div>
+          {/* Interactive 4-Card Live Studio Showcase */}
+          <div className="hero-showcase-strip" aria-label="Plantillas destacadas">
+            {['love', 'book-love', 'love-cube', 'soccer-card']
+              .map((id) => TEMPLATES.find((t) => t.id === id))
+              .filter(Boolean)
+              .map((tpl) => (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  className="hero-showcase-item"
+                  onClick={() => selectTemplate(tpl)}
+                  title={`Personalizar ${tpl.name}`}
+                >
+                  <img
+                    src={tpl.previews ? tpl.previews[0] : tpl.preview}
+                    alt={tpl.name}
+                    loading="eager"
+                  />
+                  <div className="hero-showcase-caption">{tpl.name}</div>
+                </button>
+              ))}
+          </div>
         </section>
       )}
 
@@ -1812,112 +1748,95 @@ function App() {
             </div>
           </div>
 
-          <div style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-            gap: '1.5rem',
-            padding: '0 1rem'
-          }}>
-            {TEMPLATES
-              .filter(t => {
+          <div className="magic-tpl-grid">
+            {(() => {
+              const filtered = TEMPLATES.filter(t => {
                 const matchesSearch = t.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                   t.description.toLowerCase().includes(searchTerm.toLowerCase());
                 const matchesCategory = activeCategory === 'todos' || t.category === activeCategory;
                 return matchesSearch && matchesCategory;
-              })
-              .map((tpl, idx) => (
-                <motion.div
-                  key={tpl.id}
-                  initial={{ opacity: 0, y: 30 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: idx * 0.15 }}
-                  className="glass card template-card"
-                  onClick={() => {
-                    // Seleccionar plantilla y sincronizar flags de formData
-                    setSelectedTemplate(tpl);
-                    setFormData(prev => ({
-                      ...prev,
-                      hasImage: tpl.hasImage || false,
-                      hasAudio: tpl.hasAudio || false,
-                      hasItems: tpl.hasItems || false
-                    }));
+              });
 
-                    // Pre-load rewarded ad while user fills the form
-                    if (isMobileApp) {
-                      prepareRewardedAd();
-                    }
-                  }}
-                  style={{ cursor: 'pointer', textAlign: 'left', padding: '2rem', position: 'relative' }}
-                >
-                  {/* Preview Image(s) in Upper-Right Corner */}
-                  {(tpl.preview || tpl.previews) && (
-                    <div style={{
-                      position: 'absolute',
-                      top: '1.5rem',
-                      right: '1.5rem',
-                      display: 'flex',
-                      gap: '0.5rem'
-                    }}>
-                      {/* Support for both single preview and multiple previews */}
-                      {(tpl.previews || [tpl.preview]).map((previewSrc, previewIdx) => (
-                        <div key={previewIdx}
+              if (filtered.length === 0) {
+                return (
+                  <div className="glass" style={{ gridColumn: '1 / -1', padding: '3rem 1.5rem', textAlign: 'center' }}>
+                    <p style={{ color: 'var(--text-light)', fontWeight: 700, fontSize: '1.1rem', marginBottom: '0.5rem' }}>
+                      No encontramos plantillas para &ldquo;{searchTerm}&rdquo;
+                    </p>
+                    <p style={{ color: 'var(--text-muted)', fontSize: '0.92rem', marginBottom: '1.25rem' }}>
+                      Prueba con otra palabra o limpia los filtros para ver las 30 plantillas.
+                    </p>
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={() => { setSearchTerm(''); setActiveCategory('todos'); }}
+                    >
+                      Ver todas las plantillas
+                    </button>
+                  </div>
+                );
+              }
+
+              const catLabels = { amor: 'Amor', juegos: 'Juegos', eventos: 'Eventos', divertido: 'Divertido' };
+
+              return filtered.map((tpl) => {
+                const previews = tpl.previews || (tpl.preview ? [tpl.preview] : []);
+                const coverSrc = previews[0];
+
+                return (
+                  <article
+                    key={tpl.id}
+                    className="magic-tpl-card template-card"
+                    onClick={() => selectTemplate(tpl)}
+                  >
+                    {coverSrc && (
+                      <div className="magic-tpl-cover">
+                        <img
+                          src={coverSrc}
+                          alt={`Vista previa de ${tpl.name}`}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                        <div className="magic-tpl-cover-scrim" />
+                        <span className="magic-tpl-cat">{catLabels[tpl.category] || 'Especial'}</span>
+                        <button
+                          type="button"
+                          className="magic-tpl-zoom"
                           onClick={(e) => {
                             e.stopPropagation();
-                            setActiveLightbox({ template: tpl, initialIndex: previewIdx });
+                            setActiveLightbox({ template: tpl, initialIndex: 0 });
                           }}
+                          title="Ampliar vista previa"
+                        >
+                          <Eye size={13} />
+                          <span>{previews.length > 1 ? `${previews.length} vistas` : 'Vista previa'}</span>
+                        </button>
+                      </div>
+                    )}
+
+                    <div className="magic-tpl-body">
+                      <div className="magic-tpl-title-row">
+                        <span
+                          className="magic-tpl-icon"
                           style={{
-                            width: '80px',
-                            height: '80px',
-                            borderRadius: '16px',
-                            overflow: 'hidden',
-                            border: '2px solid rgba(255,255,255,0.15)',
-                            background: 'rgba(0,0,0,0.3)',
-                            backdropFilter: 'blur(10px)',
-                            boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
-                            cursor: 'zoom-in',
-                            position: 'relative'
+                            backgroundColor: `${tpl.color || '#f43f7f'}22`,
+                            color: tpl.color || 'var(--primary)'
                           }}
                         >
-                          <img
-                            src={previewSrc}
-                            alt={`Preview ${tpl.name} ${previewIdx + 1}`}
-                            style={{
-                              width: '100%',
-                              height: '100%',
-                              objectFit: 'cover'
-                            }}
-                            onError={(e) => {
-                              // Fallback: hide image if it doesn't exist
-                              e.target.parentElement.style.display = 'none';
-                            }}
-                          />
-                          <div style={{
-                            position: 'absolute',
-                            bottom: '4px',
-                            right: '4px',
-                            background: 'rgba(0,0,0,0.5)',
-                            borderRadius: '50%',
-                            width: '20px',
-                            height: '20px',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center'
-                          }}>
-                            <Eye size={12} color="white" />
-                          </div>
-                        </div>
-                      ))}
+                          {tpl.icon}
+                        </span>
+                        <h3 className="magic-tpl-title">{tpl.name}</h3>
+                      </div>
+                      <p className="magic-tpl-desc">{tpl.description}</p>
+                      <div className="magic-tpl-cta">
+                        <span>Personalizar plantilla</span>
+                        <ArrowRight size={16} />
+                      </div>
                     </div>
-                  )}
-
-                  <div style={{ fontSize: '2.5rem', marginBottom: '1.5rem', color: tpl.color || 'var(--primary)' }}>{tpl.icon}</div>
-                  <h3 style={{ fontSize: '1.4rem', marginBottom: '0.5rem', color: 'var(--text-light)' }}>{tpl.name}</h3>
-                  <p style={{ color: 'var(--text-muted)', marginBottom: '2rem', fontSize: '1rem' }}>{tpl.description}</p>
-                  <div className="btn btn-primary" style={{ width: '100%', justifyContent: 'center' }}>
-                    Seleccionar <ArrowRight size={18} />
-                  </div>
-                </motion.div>
-              ))}
+                  </article>
+                );
+              });
+            })()}
           </div>
 
           {isMobileApp && (
@@ -2064,14 +1983,14 @@ function App() {
                               width: '100%',
                               padding: '0.8rem',
                               borderRadius: '12px',
-                              background: 'rgba(255, 255, 255, 0.05)',
-                              color: 'white',
-                              border: errors.extraText ? '1px solid var(--primary)' : '1px solid rgba(255,255,255,0.12)',
+                              background: 'var(--glass-bg)',
+                              color: 'var(--text-light)',
+                              border: errors.extraText ? '1px solid var(--primary)' : '1px solid var(--glass-border)',
                               fontSize: '1rem'
                             }}
                           >
                             {Array.from({ length: 11 }, (_, i) => 2020 + i).map(year => (
-                              <option key={year} value={year} style={{ background: '#1a1a1a' }}>{year}</option>
+                              <option key={year} value={year} style={{ background: isDark ? '#1a1a1a' : '#ffffff', color: isDark ? '#ffffff' : '#0f172a' }}>{year}</option>
                             ))}
                           </select>
                         ) : (
@@ -2242,7 +2161,7 @@ function App() {
                                   minHeight: '65px'
                                 }}
                               >
-                                <p style={{ fontWeight: '700', fontSize: '1rem', margin: '0 0 2px 0', color: formData.imageOption === opt.id ? 'white' : 'var(--text-muted)' }}>{opt.label}</p>
+                                <p style={{ fontWeight: '700', fontSize: '1rem', margin: '0 0 2px 0', color: formData.imageOption === opt.id ? 'var(--text-light)' : 'var(--text-muted)' }}>{opt.label}</p>
                                 <p style={{ fontSize: '0.75rem', margin: 0, color: 'var(--text-muted)' }}>{opt.help}</p>
                               </button>
                             ))}
@@ -2387,7 +2306,7 @@ function App() {
                                   transition: 'all 0.3s'
                                 }}
                               >
-                                <p style={{ fontWeight: '700', fontSize: '0.9rem', margin: '0 0 2px 0', color: formData.imageOption2 === opt.id ? 'white' : 'var(--text-muted)' }}>{opt.label}</p>
+                                <p style={{ fontWeight: '700', fontSize: '0.9rem', margin: '0 0 2px 0', color: formData.imageOption2 === opt.id ? 'var(--text-light)' : 'var(--text-muted)' }}>{opt.label}</p>
                                 <p style={{ fontSize: '0.65rem', margin: 0, color: 'var(--text-muted)' }}>{opt.help}</p>
                               </button>
                             ))}
@@ -2479,7 +2398,10 @@ function App() {
                               <input
                                 placeholder="https://drive.google.com/drive/folders/..."
                                 value={formData.driveFolderUrl}
-                                onChange={(e) => setFormData(prev => ({ ...prev, driveFolderUrl: e.target.value }))}
+                                onChange={(e) => {
+                                  setFormData(prev => ({ ...prev, driveFolderUrl: e.target.value }));
+                                  if (driveSynced) setDriveSynced(false);
+                                }}
                                 onFocus={() => isMobileApp && hideBannerAd()}
                                 onBlur={() => isMobileApp && showBannerAd()}
                                 style={{ fontSize: '0.9rem', padding: '0.9rem', flex: 1 }}
@@ -2521,17 +2443,14 @@ function App() {
                                   // Process max allowed
                                   const filesToProcess = files.slice(0, selectedTemplate.itemsCount);
                                   for (const file of filesToProcess) {
-                                    const compressed = await compressImage(file);
-                                    console.log(`[BATCH UPLOAD 📸] Compressed ${file.name}: ${compressed.substring(0, 50)}...`);
-                                    newItems.push({ id: Date.now() + Math.random(), type: 'image', content: compressed });
+                                    const compressed = await compressImage(file, filesToProcess.length);
+                                    if (compressed) {
+                                      newItems.push({ id: Date.now() + Math.random(), type: 'image', content: compressed });
+                                    }
                                   }
-                                  console.log(`[BATCH UPLOAD 📸] Setting ${newItems.length} items to formData`);
-                                  setFormData(prev => {
-                                    console.log('[BATCH UPLOAD 📸] Previous items:', prev.items?.length || 0);
-                                    return { ...prev, items: newItems };
-                                  });
+                                  setFormData(prev => ({ ...prev, items: newItems }));
                                   setIsCompressingBatch(false);
-                                  console.log('[BATCH UPLOAD 📸] Upload complete');
+                                  e.target.value = '';
                                 }
                               }}
                             />
@@ -2818,7 +2737,7 @@ function App() {
                                                   minHeight: '60px'
                                                 }}
                                               >
-                                                <p style={{ fontWeight: '700', fontSize: '0.9rem', margin: '0 0 2px 0', color: item.option === opt.id || (!item.option && opt.id === 'url') ? 'white' : 'var(--text-muted)' }}>{opt.label}</p>
+                                                <p style={{ fontWeight: '700', fontSize: '0.9rem', margin: '0 0 2px 0', color: item.option === opt.id || (!item.option && opt.id === 'url') ? 'var(--text-light)' : 'var(--text-muted)' }}>{opt.label}</p>
                                                 <p style={{ fontSize: '0.7rem', margin: 0, color: 'var(--text-muted)' }}>{opt.help}</p>
                                               </button>
                                             ))}
@@ -3007,7 +2926,7 @@ function App() {
                                 transition: 'all 0.3s'
                               }}
                             >
-                              <p style={{ fontWeight: '700', fontSize: '0.9rem', margin: '0 0 2px 0', color: formData.audioOption === opt.id ? 'white' : 'var(--text-muted)' }}>{opt.label}</p>
+                              <p style={{ fontWeight: '700', fontSize: '0.9rem', margin: '0 0 2px 0', color: formData.audioOption === opt.id ? 'var(--text-light)' : 'var(--text-muted)' }}>{opt.label}</p>
                               <p style={{ fontSize: '0.65rem', margin: 0, color: 'var(--text-muted)' }}>{opt.help}</p>
                             </button>
                           ))}
@@ -3083,7 +3002,7 @@ function App() {
 
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem', marginBottom: '1rem' }}>
                         <div>
-                          <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: '0.4rem' }}>Rating (0-99)</label>
+                          <label style={{ color: 'var(--text-muted)', fontSize: '0.8rem', display: 'block', marginBottom: '0.4rem' }}>Rating (0-99)</label>
                           <input
                             className="input"
                             type="number"
@@ -3093,7 +3012,7 @@ function App() {
                           />
                         </div>
                         <div>
-                          <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: '0.4rem' }}>Posición</label>
+                          <label style={{ color: 'var(--text-muted)', fontSize: '0.8rem', display: 'block', marginBottom: '0.4rem' }}>Posición</label>
                           <input
                             className="input"
                             placeholder="ST"
@@ -3104,7 +3023,7 @@ function App() {
                       </div>
 
                       <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: '0.4rem' }}>Nombre del Jugador</label>
+                        <label style={{ color: 'var(--text-muted)', fontSize: '0.8rem', display: 'block', marginBottom: '0.4rem' }}>Nombre del Jugador</label>
                         <input
                           className="input"
                           placeholder="Messi"
@@ -3114,7 +3033,7 @@ function App() {
                       </div>
 
                       <div style={{ marginBottom: '1.2rem' }}>
-                        <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: '0.6rem' }}>Bandera del País</label>
+                        <label style={{ color: 'var(--text-muted)', fontSize: '0.8rem', display: 'block', marginBottom: '0.6rem' }}>Bandera del País</label>
                         <div style={{ position: 'relative' }}>
                           <input
                             type="text"
@@ -3138,8 +3057,8 @@ function App() {
                           {flagPickerOpen && (
                             <div style={{
                               position: 'absolute', top: '100%', left: 0, width: '100%', maxHeight: '200px',
-                              overflowY: 'auto', background: '#1a1a1a', border: '1px solid rgba(255,255,255,0.1)',
-                              borderRadius: '12px', zIndex: 1000, marginTop: '5px', boxShadow: '0 10px 25px rgba(0,0,0,0.5)'
+                              overflowY: 'auto', background: isDark ? '#1a1a1a' : '#ffffff', border: '1px solid var(--glass-border)',
+                              borderRadius: '12px', zIndex: 1000, marginTop: '5px', boxShadow: '0 10px 25px rgba(0,0,0,0.25)'
                             }}>
                               {[
                                 { n: 'Argentina', c: 'ar' }, { n: 'México', c: 'mx' }, { n: 'España', c: 'es' },
@@ -3161,10 +3080,10 @@ function App() {
                                       setSearchTermFlag(country.n);
                                       setFlagPickerOpen(false);
                                     }}
-                                    style={{ padding: '10px 15px', display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', borderBottom: '1px solid rgba(255,255,255,0.05)', background: formData.soccer_flag === country.c ? 'rgba(255,215,0,0.1)' : 'transparent' }}
+                                    style={{ padding: '10px 15px', display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', borderBottom: '1px solid var(--glass-border)', background: formData.soccer_flag === country.c ? 'rgba(255,215,0,0.12)' : 'transparent' }}
                                   >
                                     <span className={`fi fi-${country.c}`} style={{ width: '24px', height: '18px', borderRadius: '2px' }}></span>
-                                    <span style={{ color: 'white' }}>{country.n}</span>
+                                    <span style={{ color: 'var(--text-light)' }}>{country.n}</span>
                                   </div>
                                 ))}
                             </div>
@@ -3173,7 +3092,7 @@ function App() {
                       </div>
 
                       <div style={{ marginBottom: '1rem' }}>
-                        <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.8rem', display: 'block', marginBottom: '0.4rem' }}>Club / Info adicional</label>
+                        <label style={{ color: 'var(--text-muted)', fontSize: '0.8rem', display: 'block', marginBottom: '0.4rem' }}>Club / Info adicional</label>
                         <input
                           className="input"
                           placeholder="Inter de Miami"
@@ -3184,14 +3103,14 @@ function App() {
                         />
                       </div>
 
-                      <h4 style={{ color: 'rgba(255,255,255,0.8)', fontSize: '1rem', marginBottom: '1rem', borderBottom: '1px solid rgba(255,255,255,0.1)', paddingBottom: '0.5rem' }}>Estadísticas</h4>
+                      <h4 style={{ color: 'var(--text-light)', fontSize: '1rem', marginBottom: '1rem', borderBottom: '1px solid var(--glass-border)', paddingBottom: '0.5rem' }}>Estadísticas</h4>
 
                       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.2rem' }}>
                         {['pac', 'sho', 'pas', 'dri', 'def', 'phy'].map(id => (
                           <div key={id}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem' }}>
-                              <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '0.75rem' }}>{id.toUpperCase()}</label>
-                              <span style={{ color: '#FFD700', fontWeight: 'bold', fontSize: '0.8rem' }}>{formData[`soccer_${id}`]}</span>
+                              <label style={{ color: 'var(--text-muted)', fontSize: '0.75rem' }}>{id.toUpperCase()}</label>
+                              <span style={{ color: isDark ? '#FFD700' : '#b45309', fontWeight: 'bold', fontSize: '0.8rem' }}>{formData[`soccer_${id}`]}</span>
                             </div>
                             <input
                               type="range"
@@ -3263,9 +3182,9 @@ function App() {
                               padding: '0.5rem 1rem',
                               fontSize: '0.8rem',
                               borderRadius: '10px',
-                              background: 'rgba(255, 255, 255, 0.15)',
-                              color: 'white',
-                              border: '1px solid rgba(255, 255, 255, 0.2)',
+                              background: 'var(--glass-bg)',
+                              color: 'var(--text-light)',
+                              border: '1px solid var(--glass-border)',
                               cursor: 'pointer'
                             }}
                           >
@@ -3279,9 +3198,9 @@ function App() {
                               padding: '0.5rem 1rem',
                               fontSize: '0.8rem',
                               borderRadius: '10px',
-                              background: vitaminsExpanded ? 'var(--primary)' : 'rgba(255, 255, 255, 0.15)',
-                              color: 'white',
-                              border: '1px solid rgba(255, 255, 255, 0.2)',
+                              background: vitaminsExpanded ? 'var(--primary)' : 'var(--glass-bg)',
+                              color: vitaminsExpanded ? 'white' : 'var(--text-light)',
+                              border: '1px solid var(--glass-border)',
                               cursor: 'pointer',
                               display: 'flex',
                               alignItems: 'center',
@@ -3351,14 +3270,14 @@ function App() {
                                     style={{
                                       padding: '0.5rem',
                                       borderRadius: '10px',
-                                      border: formData.vitamina_a_opt === opt.id ? '2px solid #FFD700' : '1px solid rgba(255,255,255,0.1)',
+                                      border: formData.vitamina_a_opt === opt.id ? '2px solid #FFD700' : '1px solid var(--glass-border)',
                                       background: formData.vitamina_a_opt === opt.id ? 'rgba(255, 215, 0, 0.1)' : 'transparent',
                                       cursor: 'pointer',
                                       transition: 'all 0.3s'
                                     }}
                                   >
-                                    <p style={{ fontWeight: '700', fontSize: '0.75rem', margin: '0 0 1px 0', color: formData.vitamina_a_opt === opt.id ? 'white' : 'rgba(255,255,255,0.6)' }}>{opt.label}</p>
-                                    <p style={{ fontSize: '0.55rem', margin: 0, color: 'rgba(255,255,255,0.4)' }}>{opt.help}</p>
+                                    <p style={{ fontWeight: '700', fontSize: '0.75rem', margin: '0 0 1px 0', color: formData.vitamina_a_opt === opt.id ? 'var(--text-light)' : 'var(--text-muted)' }}>{opt.label}</p>
+                                    <p style={{ fontSize: '0.55rem', margin: 0, color: 'var(--text-muted)' }}>{opt.help}</p>
                                   </button>
                                 ))}
                               </div>
@@ -3454,14 +3373,14 @@ function App() {
                                     style={{
                                       padding: '0.5rem',
                                       borderRadius: '10px',
-                                      border: formData.vitamina_b_opt === opt.id ? '2px solid #FF6347' : '1px solid rgba(255,255,255,0.1)',
+                                      border: formData.vitamina_b_opt === opt.id ? '2px solid #FF6347' : '1px solid var(--glass-border)',
                                       background: formData.vitamina_b_opt === opt.id ? 'rgba(255, 99, 71, 0.1)' : 'transparent',
                                       cursor: 'pointer',
                                       transition: 'all 0.3s'
                                     }}
                                   >
-                                    <p style={{ fontWeight: '700', fontSize: '0.75rem', margin: '0 0 1px 0', color: formData.vitamina_b_opt === opt.id ? 'white' : 'rgba(255,255,255,0.6)' }}>{opt.label}</p>
-                                    <p style={{ fontSize: '0.55rem', margin: 0, color: 'rgba(255,255,255,0.4)' }}>{opt.help}</p>
+                                    <p style={{ fontWeight: '700', fontSize: '0.75rem', margin: '0 0 1px 0', color: formData.vitamina_b_opt === opt.id ? 'var(--text-light)' : 'var(--text-muted)' }}>{opt.label}</p>
+                                    <p style={{ fontSize: '0.55rem', margin: 0, color: 'var(--text-muted)' }}>{opt.help}</p>
                                   </button>
                                 ))}
                               </div>
@@ -3557,14 +3476,14 @@ function App() {
                                     style={{
                                       padding: '0.5rem',
                                       borderRadius: '10px',
-                                      border: formData.vitamina_c_opt === opt.id ? '2px solid #FFA500' : '1px solid rgba(255,255,255,0.1)',
+                                      border: formData.vitamina_c_opt === opt.id ? '2px solid #FFA500' : '1px solid var(--glass-border)',
                                       background: formData.vitamina_c_opt === opt.id ? 'rgba(255, 165, 0, 0.1)' : 'transparent',
                                       cursor: 'pointer',
                                       transition: 'all 0.3s'
                                     }}
                                   >
-                                    <p style={{ fontWeight: '700', fontSize: '0.75rem', margin: '0 0 1px 0', color: formData.vitamina_c_opt === opt.id ? 'white' : 'rgba(255,255,255,0.6)' }}>{opt.label}</p>
-                                    <p style={{ fontSize: '0.55rem', margin: 0, color: 'rgba(255,255,255,0.4)' }}>{opt.help}</p>
+                                    <p style={{ fontWeight: '700', fontSize: '0.75rem', margin: '0 0 1px 0', color: formData.vitamina_c_opt === opt.id ? 'var(--text-light)' : 'var(--text-muted)' }}>{opt.label}</p>
+                                    <p style={{ fontSize: '0.55rem', margin: 0, color: 'var(--text-muted)' }}>{opt.help}</p>
                                   </button>
                                 ))}
                               </div>
@@ -3660,14 +3579,14 @@ function App() {
                                     style={{
                                       padding: '0.5rem',
                                       borderRadius: '10px',
-                                      border: formData.vitamina_d_opt === opt.id ? '2px solid #00BFFF' : '1px solid rgba(255,255,255,0.1)',
+                                      border: formData.vitamina_d_opt === opt.id ? '2px solid #00BFFF' : '1px solid var(--glass-border)',
                                       background: formData.vitamina_d_opt === opt.id ? 'rgba(0, 191, 255, 0.1)' : 'transparent',
                                       cursor: 'pointer',
                                       transition: 'all 0.3s'
                                     }}
                                   >
-                                    <p style={{ fontWeight: '700', fontSize: '0.75rem', margin: '0 0 1px 0', color: formData.vitamina_d_opt === opt.id ? 'white' : 'rgba(255,255,255,0.6)' }}>{opt.label}</p>
-                                    <p style={{ fontSize: '0.55rem', margin: 0, color: 'rgba(255,255,255,0.4)' }}>{opt.help}</p>
+                                    <p style={{ fontWeight: '700', fontSize: '0.75rem', margin: '0 0 1px 0', color: formData.vitamina_d_opt === opt.id ? 'var(--text-light)' : 'var(--text-muted)' }}>{opt.label}</p>
+                                    <p style={{ fontSize: '0.55rem', margin: 0, color: 'var(--text-muted)' }}>{opt.help}</p>
                                   </button>
                                 ))}
                               </div>
@@ -3838,11 +3757,17 @@ function App() {
                   </button>
 
                   <button
-                    onClick={() => {
-                      const dataToView = { ...formData, html: selectedTemplate.content, t: selectedTemplate.id };
-                      console.log('[VIEW DATA 👁️] Setting viewData with items:', dataToView.items?.length || 0);
-                      console.log('[VIEW DATA 👁️] First item preview:', dataToView.items?.[0]?.content?.substring(0, 50));
-                      setViewData(dataToView);
+                    onClick={async () => {
+                      const html = await loadTemplateHtml(selectedTemplate.id);
+                      const imageAllowed = formData.hasImage !== false;
+                      setViewData({
+                        ...formData,
+                        html,
+                        t: selectedTemplate.id,
+                        pageOffset: selectedTemplate.pageOffset,
+                        imageSrc: imageAllowed ? formData.imageSrc : '',
+                        imageSrc2: imageAllowed ? formData.imageSrc2 : '',
+                      });
                     }}
                     className="btn btn-primary"
                     style={{
@@ -3856,72 +3781,68 @@ function App() {
                     <Sparkles size={22} /> Ver Vista Previa
                   </button>
 
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.85rem' }}>
                     <button
-                      className="btn glass"
+                      className="btn btn-secondary"
                       onClick={handleCopyLink}
                       style={{
                         justifyContent: 'center',
-                        background: copied ? 'rgba(76, 175, 80, 0.2)' : 'rgba(255,0,255,0.15)',
-                        border: copied ? '2px solid rgba(76, 175, 80, 0.5)' : '2px solid rgba(255,0,255,0.4)',
-                        fontSize: '1rem',
-                        padding: '1rem 1.5rem',
-                        transition: 'all 0.3s ease'
+                        borderColor: copied ? '#22c55e' : undefined,
+                        padding: '0.95rem 1.25rem',
                       }}
                     >
                       {copied ? (
                         <>
-                          <Check size={20} color="#4CAF50" />
-                          <span style={{ color: '#4CAF50', fontWeight: '600' }}>¡Copiado!</span>
+                          <Check size={18} color="#22c55e" />
+                          <span style={{ color: '#22c55e', fontWeight: '700' }}>¡Copiado!</span>
                         </>
                       ) : (
                         <>
-                          <LinkIcon size={20} color="#ff00ff" />
-                          <span>Link</span>
+                          <LinkIcon size={18} />
+                          <span>Copiar enlace</span>
                         </>
                       )}
                     </button>
 
                     {isMobileApp ? (
                       <button
-                        className="btn glass"
+                        className="btn btn-secondary"
                         onClick={async () => {
                           const safeN = (formData.name || 'alguien').replace(/[^a-z0-9]/gi, '_').toLowerCase();
                           const safeS = (formData.sender || 'tu').replace(/[^a-z0-9]/gi, '_').toLowerCase();
                           const fileName = `${selectedTemplate.id}_${safeS}_para_${safeN}.html`;
-                          const redHtml = `<!DOCTYPE html><html><head><meta charset="UTF-8"><meta http-equiv="refresh" content="0; url=${generatedUrl}"><title>Magic ✨</title></head><body><script>window.location.href="${generatedUrl}";</script></body></html>`;
-                          await shareHTMLFile({ fileName, htmlContent: redHtml });
+                          const standaloneHtml = await renderStandaloneHtml();
+                          await shareHTMLFile({ fileName, htmlContent: standaloneHtml });
                         }}
-                        style={{
-                          justifyContent: 'center',
-                          background: 'rgba(255, 107, 157, 0.15)',
-                          border: '2px solid rgba(255, 107, 157, 0.4)',
-                          fontSize: '1rem',
-                          padding: '1rem 1.5rem',
-                          transition: 'all 0.3s ease'
-                        }}
+                        style={{ justifyContent: 'center', padding: '0.95rem 1.25rem' }}
                       >
-                        <Share2 size={20} color="#ff6b9d" />
-                        <span>Compartir</span>
+                        <Share2 size={18} />
+                        <span>Compartir HTML</span>
                       </button>
                     ) : (
                       <button
-                        className="btn glass"
+                        className="btn btn-secondary"
                         onClick={handleDownload}
-                        style={{
-                          justifyContent: 'center',
-                          background: 'rgba(0, 242, 255, 0.15)',
-                          border: '2px solid rgba(0, 242, 255, 0.4)',
-                          fontSize: '1rem',
-                          padding: '1rem 1.5rem',
-                          transition: 'all 0.3s ease'
-                        }}
+                        style={{ justifyContent: 'center', padding: '0.95rem 1.25rem' }}
                       >
-                        <Download size={20} color="#00f2ff" />
-                        <span>Bajar</span>
+                        <Download size={18} />
+                        <span>Descargar HTML</span>
                       </button>
                     )}
                   </div>
+
+                  {!isMobileApp && generatedUrl && (
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(`✨ Te preparé una sorpresa interactiva: ${generatedUrl}`)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-whatsapp"
+                      style={{ width: '100%', padding: '0.95rem 1.5rem' }}
+                    >
+                      <Send size={18} />
+                      <span>Enviar por WhatsApp</span>
+                    </a>
+                  )}
                 </div>
               </motion.div>
             )}
@@ -4039,7 +3960,7 @@ function App() {
                 <div>
                   <h4 style={{ marginBottom: '1rem', fontSize: '1.1rem' }}>Producto</h4>
                   <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-                    <li><a href="#plantillas" style={{ color: 'var(--text-muted)', textDecoration: 'none', transition: 'color 0.3s' }}>Plantillas</a></li>
+                    <li><a href="#templates-section" style={{ color: 'var(--text-muted)', textDecoration: 'none', transition: 'color 0.3s' }}>Plantillas</a></li>
                     <li><a href="#como-funciona" style={{ color: 'var(--text-muted)', textDecoration: 'none', transition: 'color 0.3s' }}>Cómo funciona</a></li>
                     <li><a href="/guia.html" style={{ color: 'var(--text-muted)', textDecoration: 'none', transition: 'color 0.3s' }}>Guía Práctica</a></li>
                     <li><a href="https://www.atpdev.dev/apps/interactivo-magic" style={{ color: 'var(--text-muted)', textDecoration: 'none', transition: 'color 0.3s' }}>Ficha Técnica</a></li>
@@ -4074,16 +3995,7 @@ function App() {
             template={activeLightbox.template}
             initialIndex={activeLightbox.initialIndex}
             onClose={() => setActiveLightbox(null)}
-            onSelect={(tpl) => {
-              setSelectedTemplate(tpl);
-              setFormData(prev => ({
-                ...prev,
-                hasImage: tpl.hasImage || false,
-                hasAudio: tpl.hasAudio || false,
-                hasItems: tpl.hasItems || false
-              }));
-              if (isMobileApp) prepareRewardedAd();
-            }}
+            onSelect={(tpl) => selectTemplate(tpl)}
           />
         )}
       </AnimatePresence>

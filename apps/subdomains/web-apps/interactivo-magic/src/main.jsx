@@ -3,27 +3,76 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 
-try {
-  console.log("Starting React render...");
-  const root = ReactDOM.createRoot(document.getElementById('root'));
-  root.render(
-    <React.StrictMode>
-      <App />
-    </React.StrictMode>
-  );
-  console.log("React render call finished.");
-} catch (error) {
-  console.error("FATAL RENDER ERROR:", error);
-  document.body.innerHTML = `<div style="color: red; padding: 20px; background: white; z-index: 9999; position: fixed; top: 0; left: 0; width: 100%; height: 100%; overflow: auto;">
-    <h1>Fatal Render Error</h1>
-    <pre>${error.stack || error.message || error}</pre>
-  </div>`;
+class AppErrorBoundary extends React.Component {
+  constructor(props) {
+    super(props)
+    this.state = { hasError: false }
+  }
+
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+
+  componentDidCatch(error, info) {
+    console.error('[InteractivoMagic] Render error:', error, info)
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div
+          style={{
+            minHeight: '100vh',
+            background: '#09080f',
+            color: '#f8f7fc',
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '2rem',
+            textAlign: 'center',
+            fontFamily: "'Outfit', system-ui, sans-serif",
+            gap: '1rem',
+          }}
+        >
+          <h1 style={{ fontSize: '1.6rem', fontWeight: 800, margin: 0 }}>
+            Ocurrió un problema inesperado
+          </h1>
+          <p style={{ color: '#a6a2b8', maxWidth: '420px', lineHeight: 1.6, margin: 0 }}>
+            No pudimos cargar la vista correctamente. Recarga la página para continuar creando tu tarjeta.
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            style={{
+              marginTop: '0.5rem',
+              padding: '0.85rem 1.75rem',
+              borderRadius: '14px',
+              border: 'none',
+              background: 'linear-gradient(135deg, #f43f7f, #8b5cf6)',
+              color: '#ffffff',
+              fontSize: '0.95rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+            }}
+          >
+            Recargar InteractivoMagic
+          </button>
+        </div>
+      )
+    }
+
+    return this.props.children
+  }
 }
 
-window.onerror = function (msg, url, line, col, error) {
-  console.error("Window error:", msg, error);
-  const errDiv = document.createElement('div');
-  errDiv.style = "color: red; padding: 10px; background: #fee; border: 1px solid red; margin: 10px;";
-  errDiv.innerHTML = `<strong>Window Error:</strong> ${msg} at ${line}:${col}`;
-  document.body.appendChild(errDiv);
-};
+const rootEl = document.getElementById('root')
+if (rootEl) {
+  ReactDOM.createRoot(rootEl).render(
+    <React.StrictMode>
+      <AppErrorBoundary>
+        <App />
+      </AppErrorBoundary>
+    </React.StrictMode>
+  )
+}

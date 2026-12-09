@@ -271,6 +271,7 @@ export const FRIENDS_REQUEST_TEMPLATE = `<!DOCTYPE html>
 
             // Fix photo paths if empty
             const hasInitialImg = '{{image_src}}' && !'{{image_src}}'.includes('{{');
+            const hasSecondImg = '{{img2}}' && !'{{img2}}'.includes('{{');
             if(!hasInitialImg) mainImg.src = fallbackGifs.sad;
 
             let level = 0;
@@ -279,8 +280,10 @@ export const FRIENDS_REQUEST_TEMPLATE = `<!DOCTYPE html>
 
             function moveNo() {
                 level++;
-                const x = Math.random() * (window.innerWidth - noBtn.offsetWidth);
-                const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - 100);
+                const maxW = Math.max(20, window.innerWidth - noBtn.offsetWidth - 16);
+                const maxH = Math.max(20, window.innerHeight - noBtn.offsetHeight - 100);
+                const x = Math.max(16, Math.random() * maxW);
+                const y = Math.max(16, Math.random() * maxH);
                 
                 noBtn.style.position = 'fixed';
                 noBtn.style.left = x + 'px';
@@ -298,13 +301,15 @@ export const FRIENDS_REQUEST_TEMPLATE = `<!DOCTYPE html>
 
             noBtn.addEventListener('mouseenter', moveNo);
             noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); moveNo(); });
+            noBtn.addEventListener('click', (e) => { e.preventDefault(); moveNo(); });
 
             yesBtn.onclick = () => {
                 document.getElementById('main-ui').style.display = 'none';
                 document.getElementById('success-ui').style.display = 'flex';
                 
-                // Set success kitten GIF
-                document.getElementById('success-photo').src = fallbackGifs.happy;
+                if (!hasSecondImg && !hasInitialImg) {
+                    document.getElementById('success-photo').src = fallbackGifs.happy;
+                }
 
                 // Celebration
                 const end = Date.now() + (10 * 1000);
@@ -316,7 +321,7 @@ export const FRIENDS_REQUEST_TEMPLATE = `<!DOCTYPE html>
                     if (Date.now() < end) requestAnimationFrame(frame);
                 }());
 
-                toggleMusic(true);
+                if ('{{has_audio}}' === 'true') toggleMusic(true);
             };
 
             // Particles
@@ -366,14 +371,23 @@ export const FRIENDS_REQUEST_TEMPLATE = `<!DOCTYPE html>
                 }
             }
 
+            let progressInterval = null;
             function toggleMusic(play) {
                 const btn = document.getElementById('audio-toggle');
                 if(play) {
                     btn.textContent = '||';
-                    if(window.ytPlayer) window.ytPlayer.playVideo(); else player.play();
+                    if(platform === 'youtube') {
+                        if(window.ytPlayer && typeof window.ytPlayer.playVideo === 'function') window.ytPlayer.playVideo();
+                    } else if (player.getAttribute('src')) {
+                        player.play().catch(() => {});
+                    }
                 } else {
                     btn.textContent = '▶';
-                    if(window.ytPlayer) window.ytPlayer.pauseVideo(); else player.pause();
+                    if(platform === 'youtube') {
+                        if(window.ytPlayer && typeof window.ytPlayer.pauseVideo === 'function') window.ytPlayer.pauseVideo();
+                    } else {
+                        player.pause();
+                    }
                 }
                 updateAudioUI(play);
             }
@@ -381,11 +395,12 @@ export const FRIENDS_REQUEST_TEMPLATE = `<!DOCTYPE html>
             function updateAudioUI(playing) {
                 isPlaying = playing;
                 document.getElementById('audio-toggle').textContent = playing ? '||' : '▶';
-                if(playing) startProgressLoop();
+                if(playing && !progressInterval) startProgressLoop();
             }
 
             function startProgressLoop() {
-                setInterval(() => {
+                if(progressInterval) return;
+                progressInterval = setInterval(() => {
                     if(!isPlaying) return;
                     let cur, dur;
                     if(platform === 'youtube' && window.ytPlayer && window.ytPlayer.getCurrentTime) {

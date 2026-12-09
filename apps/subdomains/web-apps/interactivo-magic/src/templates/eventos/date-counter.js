@@ -228,7 +228,7 @@ export const DATE_COUNTER_TEMPLATE = `<!DOCTYPE html>
     <script>
         const hasAudio = '{{has_audio}}' === 'true';
         const youtubeId = "{{ youtube_id }}".replace(/[{}]/g, '').trim();
-        const startDateString = '{{startDate}}';
+        const startDateString = '{{start_date}}';
         let rawImageSrc = '{{image_src}}'.trim();
         
         // Google Drive Fix Logic (Client-side safety)
@@ -332,10 +332,18 @@ export const DATE_COUNTER_TEMPLATE = `<!DOCTYPE html>
             const btn = document.getElementById('play-btn');
             if(play) {
                 btn.textContent = '||';
-                if(ytPlayer) ytPlayer.playVideo(); else player.play();
+                if(youtubeId && youtubeId.length > 2) {
+                    if(ytPlayer && typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
+                } else if (player && player.getAttribute('src')) {
+                    player.play().catch(() => {});
+                }
             } else {
                 btn.textContent = '▶';
-                if(ytPlayer) ytPlayer.pauseVideo(); else player.pause();
+                if(youtubeId && youtubeId.length > 2) {
+                    if(ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+                } else if (player) {
+                    player.pause();
+                }
             }
         }
 

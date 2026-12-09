@@ -1,262 +1,186 @@
-import { saveAs } from 'file-saver';
+import saveAsPkg from 'file-saver';
+const saveAs = saveAsPkg?.saveAs || saveAsPkg;
+
+const LIGHT_TEMPLATE_IDS = new Set([
+    'forgive-me-cats',
+    'forgive-me-penguins',
+    'perdon-penguins',
+    'friends-request',
+    'be-friends',
+    'ruleta-love',
+    'love-certificate',
+    'love-vitamins',
+    'our-year-collage',
+    'christmas-tree',
+    'christmas-tree-photos',
+]);
+
+const DEFAULT_AUDIO_URL = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
+
+const escapeHtml = (value) =>
+    String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+const escapeHtmlAttrUrl = (value) =>
+    String(value ?? '')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+
+const escapeJsString = (value) =>
+    String(value ?? '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\r\n|\r|\n/g, '\\n')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '\\"')
+        .replace(/</g, '\\u003C')
+        .replace(/>/g, '\\u003E')
+        .replace(/\u2028/g, '\\u2028')
+        .replace(/\u2029/g, '\\u2029');
+
+const fixImageUrl = (url) => {
+    if (!url || typeof url !== 'string') return '';
+    const trimmed = url.trim();
+
+    if (trimmed.includes('drive.google.com')) {
+        const match =
+            trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/) ||
+            trimmed.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) ||
+            trimmed.match(/id=([a-zA-Z0-9_-]+)/);
+        if (match) {
+            return `https://drive.google.com/thumbnail?id=${match[1]}&sz=w1000`;
+        }
+    }
+
+    if (
+        trimmed.includes('imgur.com') &&
+        !trimmed.includes('i.imgur.com') &&
+        !trimmed.endsWith('.jpg') &&
+        !trimmed.endsWith('.png') &&
+        !trimmed.endsWith('.webp')
+    ) {
+        const id = trimmed.split('/').filter(Boolean).pop();
+        if (id && /^[a-zA-Z0-9]+$/.test(id)) return `https://i.imgur.com/${id}.jpg`;
+    }
+
+    if (trimmed.includes('google.com/imgres')) {
+        const match = trimmed.match(/imgurl=(.+?)&/);
+        if (match) {
+            try {
+                return decodeURIComponent(match[1]);
+            } catch {
+                return trimmed;
+            }
+        }
+    }
+
+    if (trimmed.includes('onedrive.live.com') && trimmed.includes('embed')) {
+        return trimmed.replace('embed', 'download');
+    }
+
+    return trimmed;
+};
+
+const sanitizeUrl = (rawUrl, kind = 'image') => {
+    if (!rawUrl || typeof rawUrl !== 'string') return '';
+    const trimmed = rawUrl.trim();
+    if (!trimmed) return '';
+
+    if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return trimmed;
+    if (trimmed.startsWith('./') || trimmed.startsWith('../')) return trimmed;
+    if (/^https?:\/\//i.test(trimmed)) return trimmed;
+    if (trimmed.startsWith('blob:')) return trimmed;
+
+    if (kind === 'image' && /^data:image\/(?:png|jpe?g|gif|webp|avif|bmp);base64,/i.test(trimmed)) {
+        return trimmed;
+    }
+    if (kind === 'audio' && /^data:audio\/[a-z0-9.+-]+(?:;[^,]*)?;base64,/i.test(trimmed)) {
+        return trimmed;
+    }
+
+    return '';
+};
+
+const extractYoutubeId = (url) => {
+    if (!url || typeof url !== 'string') return '';
+    const trimmed = url.trim();
+    if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed;
+    const regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
+    const match = trimmed.match(regExp);
+    return match && /^[a-zA-Z0-9_-]{11}$/.test(match[2]) ? match[2] : '';
+};
 
 const TemplateEngine = {
-    render: (templateHtml, data) => {
+    render: (templateHtml, data = {}) => {
+        if (!templateHtml || typeof templateHtml !== 'string') return '';
         let finalHtml = templateHtml;
-        
-        // Dark Mode / White Screen Fix: Force dark color-scheme and background
-        const darkModeFix = `
+
+        const tid = data.t || data.templateId || '';
+        const isLightTheme = LIGHT_TEMPLATE_IDS.has(tid);
+
+        // Preserve each template's own color palette while blocking Android/WebView forced inversion
+        const colorSchemeMeta = isLightTheme
+            ? `
+    <meta name="color-scheme" content="light only">
+    <style>:root { color-scheme: light only; }</style>
+        `
+            : `
     <meta name="color-scheme" content="dark only">
-    <style>
-        :root { color-scheme: dark only; }
-        html, body { background-color: #000 !important; color: white !important; }
-    </style>
+    <style>:root { color-scheme: dark only; } html { background-color: #05020a; }</style>
         `;
-        
+
         if (finalHtml.includes('</head>')) {
-            finalHtml = finalHtml.replace('</head>', darkModeFix + '</head>');
+            finalHtml = finalHtml.replace('</head>', () => colorSchemeMeta + '</head>');
         } else if (finalHtml.includes('<head>')) {
-            finalHtml = finalHtml.replace('<head>', '<head>' + darkModeFix);
+            finalHtml = finalHtml.replace('<head>', () => '<head>' + colorSchemeMeta);
         }
 
-        // Specific image URL fixing logic
-        const fixImageUrl = (url) => {
-            if (!url) return '';
+        const imageAllowed = data.hasImage !== false;
+        const imageSrc = imageAllowed ? sanitizeUrl(fixImageUrl(data.img || data.imageSrc || ''), 'image') : '';
+        const imageSrc2 = imageAllowed ? sanitizeUrl(fixImageUrl(data.img2 || data.imageSrc2 || ''), 'image') : '';
 
-            // Google Drive - improved pattern matching
-            if (url.includes('drive.google.com')) {
-                // Match /d/FILE_ID/view or /d/FILE_ID/edit or /file/d/FILE_ID/
-                const match = url.match(/\/d\/([a-zA-Z0-9_-]+)/) ||
-                    url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) ||
-                    url.match(/id=([a-zA-Z0-9_-]+)/);
-                if (match) {
-                    const fileId = match[1];
-                    console.log('[TemplateEngine] Google Drive detected, ID:', fileId);
-                    // thumbnail works best for mixed content, but uc is also common
-                    return `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`;
-                }
-            }
+        const hasAudioFlag = Boolean(data.hasAudio || data.audio);
+        const rawAudioSrc =
+            data.audioOption === 'default' ? DEFAULT_AUDIO_URL : (data.audioSrc || data.asrc || '');
+        const audioSrc = hasAudioFlag ? sanitizeUrl(rawAudioSrc, 'audio') : '';
 
-            // Imgur
-            if (url.includes('imgur.com') && !url.includes('i.imgur.com') && !url.endsWith('.jpg') && !url.endsWith('.png')) {
-                const id = url.split('/').pop();
-                if (id) return `https://i.imgur.com/${id}.jpg`;
-            }
+        const ytId =
+            hasAudioFlag && (data.audioOption === 'youtube' || data.yt || (!data.audioOption && data.youtubeUrl))
+                ? extractYoutubeId(data.yt || data.youtubeUrl || '')
+                : '';
 
-            // Pinterest
-            if (url.includes('pinterest.com/pin/')) {
-                // Pinterest direct images are harder, but often we can guess the format
-                // For now, if we can't easily fix it, let it be, but many direct links work.
-            }
+        const extraText = data.extraText || data.et || '';
+        const extraText2 = data.extraText2 || data.et2 || '';
+        const startDate = data.startDate || data.sd || '';
+        const driveFolder = sanitizeUrl(data.driveFolderUrl || data.df || '', 'link');
 
-            // Google Search Image result (redirects)
-            if (url.includes('google.com/imgres')) {
-                const match = url.match(/imgurl=(.+?)&/);
-                if (match) return decodeURIComponent(match[1]);
-            }
-
-            // OneDrive
-            if (url.includes('onedrive.live.com') && url.includes('embed')) {
-                return url.replace('embed', 'download');
-            }
-
-            // Google Photos (basic share links are hard to fix, but some work)
-            if (url.includes('photos.app.goo.gl')) {
-                // These are redirects, can't easily fix without a head request
-            }
-
-            return url;
+        const introMap = {
+            birthday: { emoji: '🎂', title: '¡Feliz Cumpleaños!' },
+            'birthday-classic': { emoji: '🎂', title: '¡Feliz Cumpleaños!' },
+            'christmas-tree': { emoji: '🎄', title: '¡Feliz Navidad!' },
+            'christmas-tree-photos': { emoji: '🎄', title: '¡Feliz Navidad!' },
+            'new-year': { emoji: '🥂', title: '¡Feliz Año Nuevo!' },
+            pocoyo: { emoji: '🕺', title: '¡A Bailar!' },
+            'soccer-card': { emoji: '⚽', title: '¡Tu Ficha Pro!' },
         };
+        const introConfig = introMap[tid] || { emoji: '🎁', title: '¡Tienes un regalo especial!' };
 
-        const extractId = (url, type) => {
-            if (!url) return '';
-            if (type === 'youtube') {
-                if (url.length === 11 && !url.includes('/') && !url.includes('=')) return url;
-                const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
-                const match = url.match(regExp);
-                return (match && match[2].length === 11) ? match[2] : '';
-            }
-            return url;
-        };
+        // Check if template already owns its intro/splash overlay
+        const hasOwnIntro =
+            finalHtml.includes('id="intro-overlay"') ||
+            finalHtml.includes('id="intro-wall"') ||
+            finalHtml.includes('id="intro"') ||
+            finalHtml.includes('id="wall"') ||
+            finalHtml.includes('id="splash-wall"') ||
+            finalHtml.includes('id="welcome-overlay"') ||
+            finalHtml.includes('id="start-overlay"');
 
-        const imageSrc = fixImageUrl(data.img || data.imageSrc || '');
-
-        console.log('[TemplateEngine DEBUG] Image data:', {
-            dataImg: data.img ? data.img.substring(0, 80) + '...' : 'NONE',
-            dataImageSrc: data.imageSrc ? data.imageSrc.substring(0, 80) + '...' : 'NONE',
-            finalImageSrc: imageSrc ? imageSrc : 'NONE'
-        });
-
-        // Specific audio logic
-        const audioSrc = data.audioOption === 'default'
-            ? 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'
-            : (data.audioSrc || data.asrc || '');
-
-        const ytId = (data.audioOption === 'youtube' || data.yt)
-            ? (data.yt || extractId(data.youtubeUrl, 'youtube'))
-            : '';
-
-        // Audio Debug Logging
-        console.log('[TemplateEngine 🎵 AUDIO DEBUG] ========');
-        console.log('  hasAudio:', data.hasAudio || data.audio);
-        console.log('  audioOption:', data.audioOption);
-        console.log('  audioSrc:', audioSrc ? `PRESENT (${audioSrc.substring(0, 50)}...)` : 'MISSING');
-        console.log('  ytId:', ytId || 'NONE');
-        console.log('  youtubeUrl:', data.youtubeUrl || 'NONE');
-        console.log('  rawYt:', data.yt || 'NONE');
-        console.log('[TemplateEngine 🎵 AUDIO DEBUG] ========');
-
-        // Standard variable replacement
-        finalHtml = finalHtml
-            .replace(/{{name}}/g, data.name || '')
-            .replace(/{{sender}}/g, data.sender || '')
-            .replace(/{{message}}/g, data.message || '');
-
-        console.log('[TemplateEngine] === IMAGE DEBUG START ===');
-        console.log('[TemplateEngine] data.img:', data.img);
-        console.log('[TemplateEngine] data.imageSrc:', data.imageSrc);
-        console.log('[TemplateEngine] data.hasImage:', data.hasImage);
-        console.log('[TemplateEngine] Final imageSrc:', imageSrc);
-        console.log('[TemplateEngine] === IMAGE DEBUG END ===');
-
-        finalHtml = finalHtml
-            .replace(/{{\s*audio_src\s*}}/g, audioSrc)
-            .replace(/{{\s*youtube_id\s*}}/g, ytId || '')
-            .replace(/{{\s*audio_display\s*}}/g, (data.hasAudio || data.audio) ? 'block' : 'none')
-            .replace(/{{\s*imagen_src\s*}}/g, imageSrc)
-            .replace(/{{\s*image_src\s*}}/g, imageSrc)
-            .replace(/{{\s*image_display\s*}}/g, (imageSrc || data.img) ? 'block' : 'none')
-            .replace(/{{\s*has_audio\s*}}/g, (data.hasAudio || data.audio) ? 'true' : 'false')
-            .replace(/{{extra_text}}/g, data.extraText || data.et || '')
-            .replace(/{{extra}}/g, data.extraText || data.et || '')
-            .replace(/{{extra_text_2}}/g, data.extraText2 || data.et2 || '')
-            .replace(/{{extra_display}}/g, (data.extraText || data.et) ? 'block' : 'none')
-            .replace(/{{start_date}}/g, data.startDate || data.sd || '')
-            // Variables de Vitaminas Amor
-            .replace(/{{vitamina_a_text}}/g, data.vitamina_a_text || data.va_text || data.va_t || '')
-            .replace(/{{vitamina_a_msg}}/g, data.vitamina_a_msg || data.va_msg || data.va_m || '')
-            .replace(/{{vitamina_a_emoji}}/g, data.vitamina_a_emoji || data.va_emoji || data.va_e || '')
-            .replace(/{{vitamina_a_img}}/g, fixImageUrl(data.vitamina_a_img || data.va_img || data.va_i || ''))
-            .replace(/{{vitamina_a_img_display}}/g, (data.vitamina_a_img || data.va_img || data.va_i) ? 'block' : 'none')
-
-            .replace(/{{vitamina_b_text}}/g, data.vitamina_b_text || data.vb_text || data.vb_t || '')
-            .replace(/{{vitamina_b_msg}}/g, data.vitamina_b_msg || data.vb_msg || data.vb_m || '')
-            .replace(/{{vitamina_b_emoji}}/g, data.vitamina_b_emoji || data.vb_emoji || data.vb_e || '')
-            .replace(/{{vitamina_b_img}}/g, fixImageUrl(data.vitamina_b_img || data.vb_img || data.vb_i || ''))
-            .replace(/{{vitamina_b_img_display}}/g, (data.vitamina_b_img || data.vb_img || data.vb_i) ? 'block' : 'none')
-
-            .replace(/{{vitamina_c_text}}/g, data.vitamina_c_text || data.vc_text || data.vc_t || '')
-            .replace(/{{vitamina_c_msg}}/g, data.vitamina_c_msg || data.vc_msg || data.vc_m || '')
-            .replace(/{{vitamina_c_emoji}}/g, data.vitamina_c_emoji || data.vc_emoji || data.vc_e || '')
-            .replace(/{{vitamina_c_img}}/g, fixImageUrl(data.vitamina_c_img || data.vc_img || data.vc_i || ''))
-            .replace(/{{vitamina_c_img_display}}/g, (data.vitamina_c_img || data.vc_img || data.vc_i) ? 'block' : 'none')
-
-            .replace(/{{vitamina_d_text}}/g, data.vitamina_d_text || data.vd_text || data.vd_t || '')
-            .replace(/{{vitamina_d_msg}}/g, data.vitamina_d_msg || data.vd_msg || data.vd_m || '')
-            .replace(/{{vitamina_d_emoji}}/g, data.vitamina_d_emoji || data.vd_emoji || data.vd_e || '')
-            .replace(/{{vitamina_d_img}}/g, fixImageUrl(data.vitamina_d_img || data.vd_img || data.vd_i || ''))
-            .replace(/{{vitamina_d_img_display}}/g, (data.vitamina_d_img || data.vd_img || data.vd_i) ? 'block' : 'none')
-
-            // Tarjeta Futbolista ⚽
-            .replace(/{{sc_rating}}/g, data.soccer_rating || data.sr || '82')
-            .replace(/{{sc_pos}}/g, data.soccer_pos || data.sp || 'ST')
-            .replace(/{{sc_name}}/g, data.soccer_name || data.sn || 'Messi')
-            .replace(/{{sc_info}}/g, data.soccer_info || data.si || '')
-            .replace(/{{sc_flag}}/g, data.soccer_flag || data.sf || '')
-            .replace(/{{sc_pac}}/g, data.soccer_pac || data.sa || '0')
-            .replace(/{{sc_sho}}/g, data.soccer_sho || data.ss || '0')
-            .replace(/{{sc_pas}}/g, data.soccer_pas || data.sl || '0')
-            .replace(/{{sc_dri}}/g, data.soccer_dri || data.sdr || '0')
-            .replace(/{{sc_def}}/g, data.soccer_def || data.se || '0')
-            .replace(/{{sc_phy}}/g, data.soccer_phy || data.sy || '0')
-            .replace(/{{sc_img}}/g, fixImageUrl(data.img || data.imageSrc || ''))
-            .replace(/{{drive_folder}}/g, data.driveFolderUrl || '');
-
-        // Dynamic Items logic (for books and mosaics)
-        const itemsList = data.items || data.it;
-        console.log('[TemplateEngine 📸 ITEMS DEBUG]', {
-            hasItems: !!itemsList,
-            itemsCount: itemsList?.length || 0,
-            firstItemType: itemsList?.[0]?.type,
-            firstItemPreview: itemsList?.[0]?.content?.substring(0, 50)
-        });
-
-        if (itemsList && Array.isArray(itemsList)) {
-            itemsList.forEach((item, idx) => {
-                const url = fixImageUrl(item.content || '');
-                console.log(`[TemplateEngine 📸] Replacing {{item_${idx}_url}} with: ${url.substring(0, 60)}...`);
-                const itemRegex = new RegExp(`{{item_${idx}_url}}`, 'g');
-                finalHtml = finalHtml.replace(itemRegex, url);
-
-                // Fallback for generic item_N
-                const genericRegex = new RegExp(`{{item_${idx}}}`, 'g');
-                finalHtml = finalHtml.replace(genericRegex, url);
-            });
-        }
-
-        const tid = data.t || data.templateId;
-        const isBookWithStatic = (tid === 'marvel-book' || tid === 'book-love');
-        let itemsOffset = data.pageOffset ? parseInt(data.pageOffset) : (isBookWithStatic ? 3 : 2);
-
-        // Book Love now has 4 fixed faces separated into 4 physical pages
-        if (tid === 'book-love' && !data.pageOffset) {
-            itemsOffset = 5;
-        }
-
-        if (data.items && Array.isArray(data.items)) {
-            let dynamicHtml = '';
-            let firstItemHtml = '';
-
-            data.items.forEach((item, index) => {
-                let itemHtml = '';
-                if (item.type === 'image') {
-                    const frameClass = (data.t === 'marvel-book' || data.templateId === 'marvel-book') ? 'pixel-frame' : 'photo-frame';
-                    const processedItemSrc = fixImageUrl(item.content || '');
-                    itemHtml = `
-                        <div class="${frameClass}">
-                            <img src="${processedItemSrc || 'https://i.imgur.com/rN7Yv4T.png'}" alt="Foto ${index + 1}">
-                        </div>
-                    `;
-                } else {
-                    if (data.t === 'marvel-book' || data.templateId === 'marvel-book') {
-                        itemHtml = `<div class="comic-text" style="font-size: 1.3rem; padding: 15px 25px; max-width: 85%; margin: 0 auto;">${item.content || '...'}</div>`;
-                    } else {
-                        itemHtml = `<p style="font-size: 1.3rem; line-height: 1.6; text-align: center; max-width: 90%; color: #333; margin: 0 auto;">${item.content || '...'}</p>`;
-                    }
-                }
-
-                if (index === 0 && !isBookWithStatic && !data.pageOffset) {
-                    firstItemHtml = itemHtml;
-                } else {
-                    const actualPageNum = isBookWithStatic || data.pageOffset ? (index + itemsOffset) : (index + 2);
-
-                    dynamicHtml += `
-                        <div class="page page${actualPageNum}" id="page${actualPageNum}">
-                            <div class="front inner-page">${itemHtml}</div>
-                            <div class="back inner-page decorative-back">
-                                <div class="logo-back">❤️</div>
-                            </div>
-                        </div>
-                    `;
-                }
-            });
-
-            finalHtml = finalHtml
-                .replace(/{{item_1_content}}/g, firstItemHtml)
-                .replace(/{{dynamic_pages}}/g, dynamicHtml);
-        } else {
-            finalHtml = finalHtml
-                .replace(/{{item_1_content}}/g, '')
-                .replace(/{{dynamic_pages}}/g, '');
-        }
-
-        // Check if we should wrap with Gift Box
-        const needsGiftWrap = !finalHtml.includes('id="intro-overlay"') &&
-            !finalHtml.includes('id="wall"') &&
-            !finalHtml.includes('id="splash-wall"') &&
-            !finalHtml.includes('id="welcome-overlay"');
-
-        if (needsGiftWrap) {
+        if (!hasOwnIntro) {
             const giftStyle = `
     <style>
         #magic-gift-overlay {
@@ -268,8 +192,8 @@ const TemplateEngine = {
             color: white; font-family: 'Outfit', sans-serif;
         }
         #magic-gift-overlay.hidden { opacity: 0; pointer-events: none; }
-        .gift-emoji { 
-            font-size: clamp(5rem, 15vw, 8rem); 
+        .gift-emoji {
+            font-size: clamp(5rem, 15vw, 8rem);
             filter: drop-shadow(0 0 20px rgba(255, 77, 148, 0.5));
             animation: giftBounce 2s infinite ease-in-out;
             display: flex; justify-content: center; align-items: center;
@@ -292,27 +216,12 @@ const TemplateEngine = {
         @keyframes giftPulse { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
     </style>`;
 
-            const introMap = {
-                'birthday': { emoji: '🎂', title: '¡Feliz Cumpleaños!' },
-                'birthday-classic': { emoji: '🎂', title: '¡Feliz Cumpleaños!' },
-                'christmas-tree': { emoji: '🎄', title: '¡Feliz Navidad!' },
-                'new-year': { emoji: '🥂', title: '¡Feliz Año Nuevo!' },
-                'pocoyo': { emoji: '🕺', title: '¡A Bailar!' },
-                'soccer-card': { emoji: '⚽', title: '¡Tu Ficha Pro!' }
-            };
-
-            const config = introMap[data.t] || { emoji: '🎁', title: '¡Tienes un regalo especial!' };
-            const introEmoji = config.emoji;
-            const introTitle = config.title;
-
             const giftHtml = `
     <div id="magic-gift-overlay" onclick="openMagicGift()">
-        <div class="gift-emoji">${introEmoji}</div>
-        <h2 class="gift-title">${introTitle}</h2>
+        <div class="gift-emoji">${introConfig.emoji}</div>
+        <h2 class="gift-title">${introConfig.title}</h2>
         <div class="gift-hint">TOCA PARA ABRIR ✨</div>
     </div>`;
-
-            finalHtml = finalHtml.replace(/{{template_title}}/g, config.title.toUpperCase());
 
             const giftScript = `
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
@@ -320,96 +229,313 @@ const TemplateEngine = {
         function openMagicGift() {
             const overlay = document.getElementById('magic-gift-overlay');
             if (!overlay) return;
-            
-            confetti({
-                particleCount: 150,
-                spread: 70,
-                origin: { y: 0.6 },
-                colors: ['#ff4d94', '#ff00ff', '#ffd700']
-            });
+
+            if (typeof confetti === 'function') {
+                confetti({
+                    particleCount: 150,
+                    spread: 70,
+                    origin: { y: 0.6 },
+                    colors: ['#ff4d94', '#ff00ff', '#ffd700']
+                });
+            }
 
             overlay.classList.add('hidden');
             setTimeout(() => overlay.remove(), 1000);
 
-            // 1. Handle specialized template triggers
             if (typeof startApp === 'function') startApp();
             if (typeof openBox === 'function') openBox();
             if (typeof ignite === 'function') ignite();
-            
-            // 2. Comprehensive Audio Trigger (Native + YouTube)
-            const hasAudioSetting = ${(data.hasAudio || data.audio) ? 'true' : 'false'};
-            
+            if (typeof startSurprise === 'function') startSurprise();
+            if (typeof startExperience === 'function') startExperience();
+
+            const hasAudioSetting = ${hasAudioFlag ? 'true' : 'false'};
             const tryPlay = () => {
                 if (!hasAudioSetting) return;
-
-                // Try YouTube Global Player (common in project)
                 if (window.ytPlayer && typeof window.ytPlayer.playVideo === 'function') {
                     window.ytPlayer.playVideo();
                 }
-                
-                // Try Native Audio Elements
                 const audios = [
                     document.getElementById('bg-audio'),
                     document.getElementById('player'),
                     document.getElementById('core-player'),
                     document.querySelector('audio')
                 ].filter(Boolean);
-                
+
                 audios.forEach(a => {
-                    if (a.paused) a.play().catch(e => console.log("Audio play blocked", e));
+                    if (a.paused && a.getAttribute('src')) a.play().catch(() => {});
                 });
             };
 
             tryPlay();
-            // Retry once after transition for late-loading players
             setTimeout(tryPlay, 500);
-            setTimeout(tryPlay, 1500); // Third attempt for slow networks
+            setTimeout(tryPlay, 1500);
         }
     </script>`;
 
             finalHtml = finalHtml
-                .replace('</head>', giftStyle + '</head>')
-                .replace('<body>', '<body>' + giftHtml)
-                .replace('</body>', giftScript + '</body>');
+                .replace('</head>', () => giftStyle + '</head>')
+                .replace('<body>', () => '<body>' + giftHtml)
+                .replace('</body>', () => giftScript + '</body>');
         }
 
-        // Replace other placeholders
-        // Generic replacement for any other variables passed in data
-        Object.keys(data).forEach(key => {
-            // Skip large/internal keys to avoid performance issues or data corruption
-            if (['audioSrc', 'audioFile', 'hasAudio', 'audioOption', 'items', 'it', 'asrc', 'img', 'img2', 'et', 'et2', 'html'].includes(key)) return;
-            const regex = new RegExp(`{{${key}}}`, 'g');
-            finalHtml = finalHtml.replace(regex, data[key]);
+        // Dynamic Items (shared between collages, 3D cube, and flipbooks)
+        const itemsList = Array.isArray(data.items)
+            ? data.items
+            : Array.isArray(data.it)
+                ? data.it
+                : [];
+
+        const urlTokenSet = new Set([
+            'audio_src',
+            'image_src',
+            'imagen_src',
+            'sc_img',
+            'img2',
+            'image_src_2',
+            'drive_folder',
+            'vitamina_a_img',
+            'vitamina_b_img',
+            'vitamina_c_img',
+            'vitamina_d_img',
+        ]);
+        const multilineTextSet = new Set([
+            'message',
+            'vitamina_a_msg',
+            'vitamina_b_msg',
+            'vitamina_c_msg',
+            'vitamina_d_msg',
+        ]);
+
+        const tokens = {
+            name: data.name || '',
+            sender: data.sender || '',
+            message: data.message || '',
+            extra_text: extraText,
+            extra: extraText,
+            extra_text_2: extraText2,
+            extra_2: extraText2,
+            start_date: startDate,
+            startDate: startDate,
+            template_title: introConfig.title.toUpperCase(),
+
+            audio_src: audioSrc,
+            youtube_id: ytId,
+            audio_display: hasAudioFlag ? 'block' : 'none',
+            has_audio: hasAudioFlag ? 'true' : 'false',
+
+            image_src: imageSrc,
+            imagen_src: imageSrc,
+            sc_img: imageSrc,
+            img2: imageSrc2,
+            image_src_2: imageSrc2,
+            image_display: imageSrc ? 'block' : 'none',
+            extra_display: extraText ? 'block' : 'none',
+            drive_folder: driveFolder,
+
+            // Vitaminas Amor
+            vitamina_a_text: data.vitamina_a_text || data.va_text || data.va_t || '',
+            vitamina_a_msg: data.vitamina_a_msg || data.va_msg || data.va_m || '',
+            vitamina_a_emoji: data.vitamina_a_emoji || data.va_emoji || data.va_e || '',
+            vitamina_a_img: sanitizeUrl(fixImageUrl(data.vitamina_a_img || data.va_img || data.va_i || ''), 'image'),
+            vitamina_a_img_display: (data.vitamina_a_img || data.va_img || data.va_i) ? 'block' : 'none',
+
+            vitamina_b_text: data.vitamina_b_text || data.vb_text || data.vb_t || '',
+            vitamina_b_msg: data.vitamina_b_msg || data.vb_msg || data.vb_m || '',
+            vitamina_b_emoji: data.vitamina_b_emoji || data.vb_emoji || data.vb_e || '',
+            vitamina_b_img: sanitizeUrl(fixImageUrl(data.vitamina_b_img || data.vb_img || data.vb_i || ''), 'image'),
+            vitamina_b_img_display: (data.vitamina_b_img || data.vb_img || data.vb_i) ? 'block' : 'none',
+
+            vitamina_c_text: data.vitamina_c_text || data.vc_text || data.vc_t || '',
+            vitamina_c_msg: data.vitamina_c_msg || data.vc_msg || data.vc_m || '',
+            vitamina_c_emoji: data.vitamina_c_emoji || data.vc_emoji || data.vc_e || '',
+            vitamina_c_img: sanitizeUrl(fixImageUrl(data.vitamina_c_img || data.vc_img || data.vc_i || ''), 'image'),
+            vitamina_c_img_display: (data.vitamina_c_img || data.vc_img || data.vc_i) ? 'block' : 'none',
+
+            vitamina_d_text: data.vitamina_d_text || data.vd_text || data.vd_t || '',
+            vitamina_d_msg: data.vitamina_d_msg || data.vd_msg || data.vd_m || '',
+            vitamina_d_emoji: data.vitamina_d_emoji || data.vd_emoji || data.vd_e || '',
+            vitamina_d_img: sanitizeUrl(fixImageUrl(data.vitamina_d_img || data.vd_img || data.vd_i || ''), 'image'),
+            vitamina_d_img_display: (data.vitamina_d_img || data.vd_img || data.vd_i) ? 'block' : 'none',
+
+            // Tarjeta Futbolista
+            sc_rating: data.soccer_rating || data.sr || '82',
+            sc_pos: data.soccer_pos || data.sp || 'ST',
+            sc_name: data.soccer_name || data.sn || 'Messi',
+            sc_info: data.soccer_info || data.si || '',
+            sc_flag: String(data.soccer_flag || data.sf || '').replace(/[^a-zA-Z0-9-]/g, '').toLowerCase(),
+            sc_pac: data.soccer_pac || data.sa || '0',
+            sc_sho: data.soccer_sho || data.ss || '0',
+            sc_pas: data.soccer_pas || data.sl || '0',
+            sc_dri: data.soccer_dri || data.sdr || '0',
+            sc_def: data.soccer_def || data.se || '0',
+            sc_phy: data.soccer_phy || data.sy || '0',
+        };
+
+        // Pre-populate cyclic item_0_url .. item_24_url (eliminates broken placeholders when fewer photos uploaded)
+        const maxGallerySlots = 25;
+        for (let idx = 0; idx < maxGallerySlots; idx++) {
+            const url =
+                itemsList.length > 0
+                    ? sanitizeUrl(fixImageUrl(itemsList[idx % itemsList.length]?.content || ''), 'image')
+                    : '';
+            tokens[`item_${idx}_url`] = url;
+            tokens[`item_${idx}`] = url;
+            urlTokenSet.add(`item_${idx}_url`);
+            urlTokenSet.add(`item_${idx}`);
+        }
+        itemsList.forEach((item, idx) => {
+            if (idx >= maxGallerySlots) {
+                const url = sanitizeUrl(fixImageUrl(item?.content || ''), 'image');
+                tokens[`item_${idx}_url`] = url;
+                tokens[`item_${idx}`] = url;
+                urlTokenSet.add(`item_${idx}_url`);
+                urlTokenSet.add(`item_${idx}`);
+            }
         });
+
+        // Include any extra scalar keys passed directly in data
+        const skipExtraKeys = new Set([
+            'audioSrc', 'audioFile', 'hasAudio', 'hasImage', 'audio', 'audioOption',
+            'items', 'it', 'asrc', 'img', 'img2', 'imageSrc', 'imageSrc2',
+            'et', 'et2', 'extraText', 'extraText2', 'sd', 'startDate',
+            'df', 'driveFolderUrl', 'html', 'dynamic_pages', 'item_1_content',
+        ]);
+        Object.keys(data).forEach((key) => {
+            if (skipExtraKeys.has(key) || Object.prototype.hasOwnProperty.call(tokens, key)) return;
+            if (data[key] !== undefined && data[key] !== null && typeof data[key] !== 'object') {
+                tokens[key] = String(data[key]);
+            }
+        });
+
+        // Context-aware token substitution: escape JS string literals inside <script>, HTML text/URLs outside
+        const parts = finalHtml.split(/(<script\b[^>]*>[\s\S]*?<\/script>)/gi);
+        let inBodyHtml = false;
+        finalHtml = parts
+            .map((part, idx) => {
+                if (idx % 2 === 1) {
+                    return part.replace(/{{\s*([a-zA-Z0-9_]+)\s*}}/g, (full, key) => {
+                        if (key === 'dynamic_pages' || key === 'item_1_content') return full;
+                        if (!Object.prototype.hasOwnProperty.call(tokens, key)) return '';
+                        return escapeJsString(tokens[key]);
+                    });
+                }
+
+                const result = part.replace(/{{\s*([a-zA-Z0-9_]+)\s*}}/g, (full, key) => {
+                    if (key === 'dynamic_pages' || key === 'item_1_content') return full;
+                    if (!Object.prototype.hasOwnProperty.call(tokens, key)) return '';
+                    const val = tokens[key];
+                    if (urlTokenSet.has(key)) return escapeHtmlAttrUrl(val);
+                    const escaped = escapeHtml(val);
+                    if (inBodyHtml && multilineTextSet.has(key)) {
+                        return escaped.replace(/\r\n|\r|\n/g, '<br>');
+                    }
+                    return inBodyHtml ? escaped : escaped.replace(/\r\n|\r|\n/g, ' ');
+                });
+
+                if (/<body\b/i.test(part)) inBodyHtml = true;
+                return result;
+            })
+            .join('');
+
+        // Dynamic book pages (must run after scalar substitution so captions cannot expand {{tokens}})
+        const isBookWithStatic = tid === 'marvel-book' || tid === 'book-love';
+        const parsedOffset = parseInt(data.pageOffset, 10);
+        const itemsOffset = isBookWithStatic
+            ? Math.max(Number.isFinite(parsedOffset) ? parsedOffset : 5, 5)
+            : (Number.isFinite(parsedOffset) ? parsedOffset : 2);
+
+        if (itemsList.length > 0) {
+            let dynamicHtml = '';
+            let firstItemHtml = '';
+
+            itemsList.forEach((item, index) => {
+                let itemHtml = '';
+                if (item && item.type === 'image') {
+                    const frameClass = tid === 'marvel-book' ? 'pixel-frame' : 'photo-frame';
+                    const processedItemSrc = escapeHtmlAttrUrl(
+                        sanitizeUrl(fixImageUrl(item.content || ''), 'image') || 'https://i.imgur.com/rN7Yv4T.png'
+                    );
+                    itemHtml = `
+                        <div class="${frameClass}">
+                            <img src="${processedItemSrc}" alt="Foto ${index + 1}">
+                        </div>
+                    `;
+                } else {
+                    const safeContent = escapeHtml(item?.content || '...').replace(/\r\n|\r|\n/g, '<br>');
+                    if (tid === 'marvel-book') {
+                        itemHtml = `<div class="comic-text" style="font-size: 1.3rem; padding: 15px 25px; max-width: 85%; margin: 0 auto;">${safeContent}</div>`;
+                    } else {
+                        itemHtml = `<p style="font-size: 1.3rem; line-height: 1.6; text-align: center; max-width: 90%; color: #333; margin: 0 auto;">${safeContent}</p>`;
+                    }
+                }
+
+                if (index === 0 && !isBookWithStatic && !data.pageOffset) {
+                    firstItemHtml = itemHtml;
+                } else {
+                    const actualPageNum = isBookWithStatic || data.pageOffset ? index + itemsOffset : index + 2;
+                    dynamicHtml += `
+                        <div class="page page${actualPageNum}" id="page${actualPageNum}">
+                            <div class="front inner-page">${itemHtml}</div>
+                            <div class="back inner-page decorative-back">
+                                <div class="logo-back">❤️</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+
+            finalHtml = finalHtml
+                .replace(/{{item_1_content}}/g, () => firstItemHtml)
+                .replace(/{{dynamic_pages}}/g, () => dynamicHtml);
+        } else {
+            finalHtml = finalHtml
+                .replace(/{{item_1_content}}/g, () => '')
+                .replace(/{{dynamic_pages}}/g, () => '');
+        }
 
         return finalHtml;
     },
 
-    generate: (shareUrl, data) => {
+    generate: (shareUrl, data = {}, renderedHtml = null) => {
+        const safeFileSlug = (data.name || 'sorpresa')
+            .toString()
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '') || 'sorpresa';
+
+        if (renderedHtml && typeof renderedHtml === 'string') {
+            const blob = new Blob([renderedHtml], { type: 'text/html;charset=utf-8' });
+            saveAs(blob, `mensaje-magico-${safeFileSlug}.html`);
+            return;
+        }
+
+        const safeName = escapeHtml(data.name || 'Alguien especial');
+        const safeSender = escapeHtml(data.sender || 'Con cariño');
+        const safeHref = escapeHtmlAttrUrl(sanitizeUrl(shareUrl, 'link') || 'https://magic.atpdev.dev/');
+        const safeJsUrl = escapeJsString(sanitizeUrl(shareUrl, 'link') || 'https://magic.atpdev.dev/');
+
         const redirectorHtml = `<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mensaje Mágico para ${data.name}</title>
-    
-    <!-- Open Graph / Meta Social -->
+    <title>Mensaje Mágico para ${safeName}</title>
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="InteractivoMagic | Un mensaje para ${data.name}" />
-    <meta property="og:description" content="Haz clic para abrir tu sorpresa interactiva de parte de ${data.sender} ✨" />
-    <meta property="og:image" content="https://magic.atpdev.dev/og-image.jpg" />
-
+    <meta property="og:title" content="InteractivoMagic | Un mensaje para ${safeName}" />
+    <meta property="og:description" content="Haz clic para abrir tu sorpresa interactiva de parte de ${safeSender} ✨" />
+    <meta property="og:image" content="https://magic.atpdev.dev/og-image.png" />
     <style>
-        body { 
-            background: #0a0514; 
-            color: white; 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            display: flex; 
+        body {
+            background: #0a0514;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
             flex-direction: column;
-            align-items: center; 
-            justify-content: center; 
-            height: 100vh; 
-            margin: 0; 
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
             text-align: center;
         }
         .container {
@@ -448,25 +574,24 @@ const TemplateEngine = {
         @keyframes spin { to { transform: rotate(360deg); } }
     </style>
     <script>
-        // Redirect after a short delay to show the nice UI
         setTimeout(() => {
-            window.location.href = "${shareUrl}";
+            window.location.href = "${safeJsUrl}";
         }, 1500);
     </script>
 </head>
 <body>
     <div class="container">
         <h1>✨ InteractivoMagic ✨</h1>
-        <p>Preparando tu sorpresa de parte de <strong>${data.sender}</strong>...</p>
+        <p>Preparando tu sorpresa de parte de <strong>${safeSender}</strong>...</p>
         <div class="loader"></div>
         <p style="font-size: 0.9rem; margin-top: 1rem;">Si no eres redirigido, haz clic en el botón:</p>
-        <a href="${shareUrl}" class="btn">Abrir Sorpresa ❤️</a>
+        <a href="${safeHref}" class="btn">Abrir Sorpresa ❤️</a>
     </div>
 </body>
 </html>`;
 
         const blob = new Blob([redirectorHtml], { type: 'text/html;charset=utf-8' });
-        saveAs(blob, `mensaje-magico-${data.name.replace(/\s+/g, '-').toLowerCase()}.html`);
+        saveAs(blob, `mensaje-magico-${safeFileSlug}.html`);
     }
 };
 

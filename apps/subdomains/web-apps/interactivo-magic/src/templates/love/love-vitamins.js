@@ -482,14 +482,12 @@ export const LOVE_VITAMINS_TEMPLATE = `<!DOCTYPE html>
 </head>
 <body>
     <!-- Start Overlay Container -->
-    <div style="display: {{audio_display}}">
-        <div id="start-overlay" class="start-overlay">
-            <div class="start-card">
-                <div class="start-heart">❤️</div>
-                <p style="color: #666; font-size: 1.1rem; margin-bottom: 0.5rem">Hola, <strong>{{name}}</strong></p>
-                <p style="color: #888; font-size: 0.9rem">Has recibido un mensaje especial de <strong>{{sender}}</strong></p>
-                <button class="start-btn" onclick="startExperience()">Abrir con Amor ✨</button>
-            </div>
+    <div id="start-overlay" class="start-overlay">
+        <div class="start-card">
+            <div class="start-heart">❤️</div>
+            <p style="color: #666; font-size: 1.1rem; margin-bottom: 0.5rem">Hola, <strong>{{name}}</strong></p>
+            <p style="color: #888; font-size: 0.9rem">Has recibido un mensaje especial de <strong>{{sender}}</strong></p>
+            <button class="start-btn" onclick="startExperience()">Abrir con Amor ✨</button>
         </div>
     </div>
 
@@ -669,10 +667,10 @@ export const LOVE_VITAMINS_TEMPLATE = `<!DOCTYPE html>
         // Iniciar experiencia
         function startExperience() {
             const overlay = document.getElementById('start-overlay');
+            if (!overlay) return;
             overlay.classList.add('fade-out');
             setTimeout(() => {
                 overlay.style.display = 'none';
-                overlay.parentElement.style.display = 'none';
             }, 800);
             
             if (hasAudio) {
@@ -697,7 +695,7 @@ export const LOVE_VITAMINS_TEMPLATE = `<!DOCTYPE html>
                         events: { 'onReady': () => toggleMusic(true) }
                     });
                 };
-            } else if (player.src && player.src.length > 10) {
+            } else if (player && player.getAttribute('src')) {
                 player.play().catch(e => console.log("Error playing audio:", e));
                 toggleMusic(true);
             }
@@ -707,10 +705,18 @@ export const LOVE_VITAMINS_TEMPLATE = `<!DOCTYPE html>
             const btn = document.getElementById('play-toggle');
             if (play) {
                 btn.textContent = '||';
-                if (ytPlayer) ytPlayer.playVideo(); else player.play();
+                if (youtubeId && youtubeId.length > 5) {
+                    if (ytPlayer && typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
+                } else if (player && player.getAttribute('src')) {
+                    player.play().catch(() => {});
+                }
             } else {
                 btn.textContent = '▶';
-                if (ytPlayer) ytPlayer.pauseVideo(); else player.pause();
+                if (youtubeId && youtubeId.length > 5) {
+                    if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') ytPlayer.pauseVideo();
+                } else if (player) {
+                    player.pause();
+                }
             }
         }
 

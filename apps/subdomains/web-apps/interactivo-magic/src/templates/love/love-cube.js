@@ -21,12 +21,15 @@ export const LOVE_CUBE_TEMPLATE = `<!DOCTYPE html>
             background: var(--dark); 
             color: white; 
             font-family: 'Outfit', sans-serif; 
-            height: 100vh; 
+            min-height: 100vh; 
             display: flex; 
             flex-direction: column;
             align-items: center; 
-            justify-content: center; 
-            overflow: hidden;
+            justify-content: flex-start;
+            gap: 1.75rem;
+            padding: 1.5rem 1rem 8rem;
+            overflow-x: hidden;
+            overflow-y: auto;
             perspective: 1500px;
         }
 
@@ -47,10 +50,11 @@ export const LOVE_CUBE_TEMPLATE = `<!DOCTYPE html>
 
         /* 3D Scene */
         .scene {
-            width: 250px;
-            height: 250px;
-            margin-top: -50px;
+            width: 240px;
+            height: 240px;
+            margin: 1.5rem auto;
             z-index: 10;
+            flex-shrink: 0;
         }
 
         .cube {
@@ -94,11 +98,11 @@ export const LOVE_CUBE_TEMPLATE = `<!DOCTYPE html>
 
         /* Header Text */
         .header {
-            position: absolute;
-            top: 40px;
+            position: relative;
             text-align: center;
             z-index: 100;
             width: 100%;
+            max-width: 600px;
         }
         .header h1 {
             font-family: 'Dancing Script', cursive;
@@ -122,9 +126,8 @@ export const LOVE_CUBE_TEMPLATE = `<!DOCTYPE html>
 
         /* Message Card */
         .message-container {
-            position: absolute;
-            top: 160px;
-            max-width: 80%;
+            position: relative;
+            max-width: min(90%, 520px);
             background: rgba(255, 255, 255, 0.05);
             backdrop-filter: blur(10px);
             padding: 15px 25px;
@@ -322,6 +325,10 @@ export const LOVE_CUBE_TEMPLATE = `<!DOCTYPE html>
 
         if (!nameData || nameData.includes('{{')) document.getElementById('names-header').style.display = 'none';
         if (!msgData || msgData.includes('{{')) document.getElementById('message-container').style.display = 'none';
+        if (!hasAudio) {
+            const hud = document.querySelector('.music-hud');
+            if (hud) hud.style.display = 'none';
+        }
 
         // -- Audio Logic --
         window.startApp = function() {
