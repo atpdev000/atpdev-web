@@ -79,6 +79,148 @@ const WA_LOOP_QUICK_PHRASES = [
   { label: '🎄 Feliz Navidad', text: '¡Feliz Navidad, {nombre}!' },
 ];
 
+const WHATSAPP_HEART_ART = [
+  '🤍🤍❤️❤️🤍🤍❤️❤️🤍🤍',
+  '🤍❤️❤️❤️❤️❤️❤️❤️❤️🤍',
+  '❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️',
+  '❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️',
+  '🤍❤️❤️❤️❤️❤️❤️❤️❤️🤍',
+  '🤍🤍❤️❤️❤️❤️❤️❤️🤍🤍',
+  '🤍🤍🤍❤️❤️❤️❤️🤍🤍🤍',
+  '🤍🤍🤍🤍❤️❤️🤍🤍🤍🤍',
+].join('\n');
+
+const ACROSTIC_BANK = {
+  A: [
+    'Adoro cada sonrisa, abrazo y momento que comparto contigo',
+    'Amo tu forma de ser, tu ternura y la paz que me das',
+    'A tu lado cualquier día común se convierte en mi favorito',
+  ],
+  B: [
+    'Brillas con una luz propia que enamora a cualquiera',
+    'Basta escuchar tu voz para que todo mi día mejore',
+  ],
+  C: [
+    'Contigo aprendí lo bonito que es querer sin medida',
+    'Cada recuerdo a tu lado vale oro para mi corazón',
+  ],
+  D: [
+    'Desde que llegaste, mi vida tiene mil razones más para sonreír',
+    'Daría todo por verte feliz hoy, mañana y siempre',
+  ],
+  E: [
+    'Eres mi lugar favorito en todo el mundo entero',
+    'En tus ojos encuentro la calma que siempre busqué',
+    'Eres ese detalle hermoso que le da sentido a mis días',
+  ],
+  F: [
+    'Felicidad es poder caminar de tu mano hacia nuestros sueños',
+    'Formas parte de mis pensamientos más bonitos cada día',
+  ],
+  G: [
+    'Gracias por existir y por coincidir conmigo en esta vida',
+    'Guardo cada instante contigo como mi mayor tesoro',
+  ],
+  H: [
+    'Haces que lo cotidiano se vuelva mágico solo con estar cerca',
+    'Hoy y siempre te elegiría a ti sin dudarlo ni un segundo',
+  ],
+  I: [
+    'Iluminas hasta mis días más grises con una sola sonrisa',
+    'Inmenso es el cariño sincero que siento por ti',
+  ],
+  J: [
+    'Juntos somos el mejor equipo y la historia más bonita',
+    'Jamás me cansaré de recordarte lo especial que eres',
+  ],
+  K: [
+    'Kilómetros de abrazos y besos te debo por hacerme tan feliz',
+  ],
+  L: [
+    'Llegaste a mi vida para llenarla de amor, risas y calma',
+    'Lo mejor de mi día siempre empieza cuando hablo contigo',
+  ],
+  M: [
+    'Me encantas tal y como eres, con cada pequeño detalle',
+    'Mi corazón late más feliz cada vez que escucha tu nombre',
+  ],
+  N: [
+    'Nunca imaginé encontrar a alguien tan increíble como tú',
+    'No importa el tiempo que pase, me sigues enamorando igual',
+  ],
+  'Ñ': [
+    'Ñoñerías, risas y momentos tiernos solo quiero vivirlos contigo',
+  ],
+  O: [
+    'Ojalá nunca se nos acaben las ganas de reír y soñar juntos',
+    'Orgulloso estoy de la persona maravillosa que eres',
+  ],
+  P: [
+    'Pensar en ti es mi parte favorita al despertar y al dormir',
+    'Para mí eres el regalo más bonito que me dio la vida',
+  ],
+  Q: [
+    'Qué suerte tan grande la mía de tenerte en mi camino',
+    'Quiero seguir creando recuerdos inolvidables a tu lado',
+  ],
+  R: [
+    'Regalas alegría y calidez a cada lugar al que llegas',
+    'Razones para quererte me sobran todos los días del año',
+  ],
+  S: [
+    'Siempre tendrás en mí un abrazo sincero y un apoyo real',
+    'Solo tú logras sacarme una sonrisa en medio de cualquier día',
+  ],
+  T: [
+    'Tu mirada tiene una magia que me conquista una y otra vez',
+    'Te amo bonito, sincero y con todo mi corazón',
+  ],
+  U: [
+    'Única, especial e irremplazable: así eres tú para mí',
+  ],
+  V: [
+    'Valoro cada palabra, cada gesto y cada risa compartida contigo',
+    'Vivir la vida a tu lado es mi plan favorito para siempre',
+  ],
+  W: [
+    'Wow, todavía me sorprende la suerte de haberte conocido',
+  ],
+  X: [
+    'X siempre guardaré un lugar especial para ti en mi corazón',
+  ],
+  Y: [
+    'Yo te elegiría a ti en esta y en mil vidas más',
+    'Y cada día descubro una nueva razón para quererte más',
+  ],
+  Z: [
+    'Zarpemos juntos hacia todas las aventuras que nos esperan',
+  ],
+};
+
+function buildAcrosticLines(rawName, useHearts = true) {
+  const clean = String(rawName || 'AMOR').trim() || 'AMOR';
+  const hearts = ['❤️', '💖', '💕', '💗', '🌹', '✨'];
+  const usedCount = {};
+  const lines = [];
+  let idx = 0;
+
+  for (const ch of clean) {
+    if (!/[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ]/.test(ch)) continue;
+    const upper = ch.toUpperCase();
+    const key =
+      upper === 'Ñ'
+        ? 'Ñ'
+        : upper.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const pool = ACROSTIC_BANK[key] || ['Eres una persona maravillosa que ilumina mi vida'];
+    const pickIdx = (usedCount[key] || 0) % pool.length;
+    usedCount[key] = (usedCount[key] || 0) + 1;
+    const icon = useHearts ? ` ${hearts[idx % hearts.length]}` : '';
+    lines.push(`*${upper}:* ${pool[pickIdx]}${icon}`);
+    idx++;
+  }
+  return lines;
+}
+
 const ROMANTIC_RANDOM_PHRASES = [
   'Te amo muchísimo, {nombre}, más de lo que las palabras alcanzan a decir',
   'Eres mi lugar favorito en todo el mundo, {nombre}',
@@ -126,6 +268,7 @@ function buildWhatsAppPythonCode({
   loopHearts = true,
   loopDelivery = 'separate',
   loopContent = 'random',
+  loopDrawHeart = true,
 }) {
   const safePhone = cleanPhone(phone);
   const safeName = name || 'mi amor';
@@ -141,13 +284,118 @@ function buildWhatsAppPythonCode({
     const phrasesPyList = ROMANTIC_RANDOM_PHRASES
       .map((p) => `    ${pyStr(p.replace(/\{nombre\}/gi, safeName))},`)
       .join('\n');
+    const acrosticList = buildAcrosticLines(safeName, loopHearts);
+    const acrosticPyList = acrosticList.map((line) => `    ${pyStr(line)},`).join('\n');
+
+    if (loopContent === 'acrostic') {
+      if (loopDelivery === 'separate') {
+        return `# -*- coding: utf-8 -*-
+# Generado en InteractivoMagic (https://magic.atpdev.dev)
+# Envía un Corazón de Emojis + Acróstico con el nombre de ${safeName} letra por letra (burbujas separadas)
+# Paso 1 (solo la primera vez): pip install pyautogui pyperclip
+# Paso 2: abre el chat en WhatsApp Web o Desktop y ejecuta -> python acrostico_amor.py
+
+import platform
+import time
+import pyautogui
+import pyperclip
+
+# Seguridad: mueve el mouse a la esquina superior izquierda para detener al instante
+pyautogui.FAILSAFE = True
+
+DESTINATARIO = ${pyStr(safeName)}
+PAUSA_SEGUNDOS = 1.6
+DIBUJAR_CORAZON = ${loopDrawHeart ? 'True' : 'False'}
+FIRMA = ${pyStr(sender || '')}
+
+CORAZON_ARTE = ${pyStr(WHATSAPP_HEART_ART)}
+
+ACROSTICO = [
+${acrosticPyList}
+]
+
+tecla_pegar = "command" if platform.system() == "Darwin" else "ctrl"
+
+def enviar_burbuja(texto):
+    # Portapapeles: garantiza emojis ❤️💖🌹✨ 100 % nítidos sin símbolos  en Windows
+    pyperclip.copy(texto)
+    pyautogui.hotkey(tecla_pegar, "v")
+    time.sleep(0.15)
+    pyautogui.press("enter")
+
+print(f"Abre el chat de WhatsApp de {DESTINATARIO} y haz clic en el cuadro de escribir...")
+for seg in range(5, 0, -1):
+    print(f"Empezando en {seg}...")
+    time.sleep(1)
+
+if DIBUJAR_CORAZON:
+    enviar_burbuja(CORAZON_ARTE)
+    time.sleep(PAUSA_SEGUNDOS)
+
+enviar_burbuja(f"✨ *Para ti, {DESTINATARIO}* ✨")
+time.sleep(PAUSA_SEGUNDOS)
+
+for linea in ACROSTICO:
+    enviar_burbuja(linea)
+    print(f"Enviado: {linea}")
+    time.sleep(PAUSA_SEGUNDOS)
+
+if FIRMA:
+    enviar_burbuja(f"Con todo mi amor, *{FIRMA}* ❤️")
+
+print("¡Acróstico romántico enviado letra por letra con éxito! ❤️")
+`;
+      }
+
+      return `# -*- coding: utf-8 -*-
+# Generado en InteractivoMagic (https://magic.atpdev.dev)
+# Envía un Corazón de Emojis + Acróstico completo con el nombre en 1 solo mensaje de WhatsApp
+# Paso 1 (solo la primera vez): pip install pywhatkit
+# Paso 2: inicia sesión en WhatsApp Web y ejecuta -> python acrostico_amor.py
+
+import pywhatkit
+
+TELEFONO = ${pyStr(safePhone)}  # Incluye código de país (ej. +51 Perú)
+DESTINATARIO = ${pyStr(safeName)}
+DIBUJAR_CORAZON = ${loopDrawHeart ? 'True' : 'False'}
+FIRMA = ${pyStr(sender || '')}
+
+CORAZON_ARTE = ${pyStr(WHATSAPP_HEART_ART)}
+
+ACROSTICO = [
+${acrosticPyList}
+]
+
+bloques = []
+if DIBUJAR_CORAZON:
+    bloques.append(CORAZON_ARTE)
+bloques.append(f"✨ *Para ti, {DESTINATARIO}* ✨")
+bloques.append("\\n".join(ACROSTICO))
+if FIRMA:
+    bloques.append(f"— Con todo mi amor, *{FIRMA}* ❤️")
+
+MENSAJE_COMPLETO = "\\n\\n".join(bloques)
+
+print(f"Enviando acróstico de {DESTINATARIO} a {TELEFONO}...")
+
+pywhatkit.sendwhatmsg_instantly(
+    phone_no=TELEFONO,
+    message=MENSAJE_COMPLETO,
+    wait_time=15,
+    tab_close=True,
+    close_time=4,
+)
+
+print("¡Acróstico enviado con éxito! ❤️")
+`;
+    }
 
     if (loopDelivery === 'separate') {
       return `# -*- coding: utf-8 -*-
 # Generado en InteractivoMagic (https://magic.atpdev.dev)
-# Envía ${safeCount} mensajes bonitos UNO POR UNO (burbujas separadas) con emojis 100 % nítidos (sin símbolos )
+# Envía ${safeCount} mensajes bonitos UNO POR UNO (burbujas separadas) con corazón y emojis 100 % nítidos
 # Paso 1 (solo la primera vez): pip install pyautogui pyperclip
-# Paso 2: abre el chat de ${safeName} en WhatsApp Web o WhatsApp Desktop
+# Paso 2: abre el chat en WhatsApp Web o WhatsApp Desktop
 # Paso 3: ejecuta -> python bucle_mensajes_amor.py y haz clic en la caja de texto del chat (tienes 5 seg)
 
 import platform
@@ -163,17 +411,27 @@ DESTINATARIO = ${pyStr(safeName)}
 CANTIDAD = ${safeCount}
 PAUSA_SEGUNDOS = 1.8          # Pausa humana segura entre cada burbuja
 MODO_ALEATORIO = ${loopContent === 'random' ? 'True' : 'False'}
+DIBUJAR_CORAZON = ${loopDrawHeart ? 'True' : 'False'}
 FRASE_FIJA = ${pyStr(basePhrase)}
 NUMERAR = ${loopNumbered ? 'True' : 'False'}
 USAR_CORAZONES = ${loopHearts ? 'True' : 'False'}
 FIRMA = ${pyStr(sender || '')}
 CORAZONES = ["❤️", "💖", "💕", "💗", "🌹", "✨"]
 
+CORAZON_ARTE = ${pyStr(WHATSAPP_HEART_ART)}
+
 FRASES_AMOR = [
 ${phrasesPyList}
 ]
 
 tecla_pegar = "command" if platform.system() == "Darwin" else "ctrl"
+
+def enviar_burbuja(texto):
+    # Usar portapapeles evita que los emojis salgan como  en Windows
+    pyperclip.copy(texto)
+    pyautogui.hotkey(tecla_pegar, "v")
+    time.sleep(0.15)
+    pyautogui.press("enter")
 
 # Preparar lista sin repetir frases consecutivas
 pool = FRASES_AMOR[:]
@@ -183,6 +441,10 @@ print(f"Abre el chat de WhatsApp de {DESTINATARIO} y haz clic en el cuadro de es
 for seg in range(5, 0, -1):
     print(f"Empezando en {seg}...")
     time.sleep(1)
+
+if DIBUJAR_CORAZON:
+    enviar_burbuja(CORAZON_ARTE)
+    time.sleep(PAUSA_SEGUNDOS)
 
 for i in range(1, CANTIDAD + 1):
     if MODO_ALEATORIO:
@@ -197,20 +459,12 @@ for i in range(1, CANTIDAD + 1):
     icono = f" {CORAZONES[(i - 1) % len(CORAZONES)]}" if USAR_CORAZONES else ""
     mensaje = f"{prefijo}{texto_base}{icono}"
 
-    # Usar portapapeles evita que los emojis salgan como  en Windows
-    pyperclip.copy(mensaje)
-    pyautogui.hotkey(tecla_pegar, "v")
-    time.sleep(0.15)
-    pyautogui.press("enter")
+    enviar_burbuja(mensaje)
     print(f"[{i}/{CANTIDAD}] Enviado: {mensaje}")
     time.sleep(PAUSA_SEGUNDOS)
 
 if FIRMA:
-    cierre = f"Con todo mi amor, {FIRMA} ❤️"
-    pyperclip.copy(cierre)
-    pyautogui.hotkey(tecla_pegar, "v")
-    time.sleep(0.15)
-    pyautogui.press("enter")
+    enviar_burbuja(f"Con todo mi amor, *{FIRMA}* ❤️")
 
 print(f"¡Listo! Se enviaron {CANTIDAD} mensajes bonitos uno por uno ❤️")
 `;
@@ -218,7 +472,7 @@ print(f"¡Listo! Se enviaron {CANTIDAD} mensajes bonitos uno por uno ❤️")
 
     return `# -*- coding: utf-8 -*-
 # Generado en InteractivoMagic (https://magic.atpdev.dev)
-# Bucle Python romántico (${safeCount} líneas en 1 solo mensaje — sin riesgo de bloqueo)
+# Bucle Python romántico (${safeCount} líneas + corazón de emojis en 1 solo mensaje — sin riesgo de bloqueo)
 # Paso 1 (solo la primera vez): pip install pywhatkit
 # Paso 2: inicia sesión en WhatsApp Web y ejecuta -> python bucle_mensajes_amor.py
 
@@ -228,11 +482,14 @@ import pywhatkit
 TELEFONO = ${pyStr(safePhone)}  # Incluye código de país (ej. +51 Perú)
 CANTIDAD = ${safeCount}
 MODO_ALEATORIO = ${loopContent === 'random' ? 'True' : 'False'}
+DIBUJAR_CORAZON = ${loopDrawHeart ? 'True' : 'False'}
 FRASE_FIJA = ${pyStr(basePhrase)}
 NUMERAR = ${loopNumbered ? 'True' : 'False'}
 USAR_CORAZONES = ${loopHearts ? 'True' : 'False'}
 FIRMA = ${pyStr(sender || '')}
 CORAZONES = ["❤️", "💖", "💕", "💗", "🌹", "✨"]
+
+CORAZON_ARTE = ${pyStr(WHATSAPP_HEART_ART)}
 
 FRASES_AMOR = [
 ${phrasesPyList}
@@ -242,6 +499,9 @@ pool = FRASES_AMOR[:]
 random.shuffle(pool)
 
 lineas = []
+if DIBUJAR_CORAZON:
+    lineas.append(CORAZON_ARTE + "\\n")
+
 for i in range(1, CANTIDAD + 1):
     if MODO_ALEATORIO:
         if not pool:
@@ -256,7 +516,7 @@ for i in range(1, CANTIDAD + 1):
     lineas.append(f"{prefijo}{texto_base}{icono}")
 
 if FIRMA:
-    lineas.append(f"\\n— Con todo mi amor, {FIRMA} ❤️")
+    lineas.append(f"\\n— Con todo mi amor, *{FIRMA}* ❤️")
 
 MENSAJE_COMPLETO = "\\n".join(lineas)
 
@@ -926,6 +1186,7 @@ function WhatsAppPreviewCard({
   loopHearts = true,
   loopDelivery = 'separate',
   loopContent = 'random',
+  loopDrawHeart = true,
 }) {
   const safeName = name || 'María';
   const resolved = (message || '').replace(/\{nombre\}/gi, safeName);
@@ -938,6 +1199,28 @@ function WhatsAppPreviewCard({
     if (waMode !== 'pywhatkit-love-loop') {
       return [sender ? `${resolved}\n\n— ${sender}` : resolved];
     }
+
+    if (loopContent === 'acrostic') {
+      const acroLines = buildAcrosticLines(safeName, loopHearts).map((l) => l.replace(/\*/g, ''));
+      if (loopDelivery === 'separate') {
+        const bubbles = [];
+        if (loopDrawHeart) bubbles.push(WHATSAPP_HEART_ART);
+        const shown = acroLines.slice(0, 3);
+        bubbles.push(...shown);
+        if (acroLines.length > 3) {
+          bubbles.push(`... (+${acroLines.length - 3} letras más del acróstico de ${safeName})`);
+        }
+        if (sender) bubbles.push(`Con todo mi amor, ${sender} ❤️`);
+        return bubbles;
+      }
+      const blocks = [];
+      if (loopDrawHeart) blocks.push(WHATSAPP_HEART_ART);
+      blocks.push(`✨ Para ti, ${safeName} ✨`);
+      blocks.push(acroLines.join('\n'));
+      if (sender) blocks.push(`— Con todo mi amor, ${sender} ❤️`);
+      return [blocks.join('\n\n')];
+    }
+
     const hearts = ['❤️', '💖', '💕', '💗', '🌹', '✨'];
     const maxLoop = loopDelivery === 'separate' ? 30 : 100;
     const total = Math.max(1, Math.min(maxLoop, Number.parseInt(loopCount, 10) || 10));
@@ -954,6 +1237,7 @@ function WhatsAppPreviewCard({
 
     if (loopDelivery === 'separate') {
       const bubbles = [];
+      if (loopDrawHeart) bubbles.push(WHATSAPP_HEART_ART);
       const shown = Math.min(3, total);
       for (let i = 1; i <= shown; i++) bubbles.push(mkLine(i));
       if (total > 3) {
@@ -964,13 +1248,14 @@ function WhatsAppPreviewCard({
     }
 
     const lines = [];
+    if (loopDrawHeart) lines.push(WHATSAPP_HEART_ART + '\n');
     const headCount = Math.min(4, total);
     for (let i = 1; i <= headCount; i++) lines.push(mkLine(i));
     if (total > 5) lines.push(`... (+${total - 5} líneas más del bucle) ...`);
     if (total > 4) lines.push(mkLine(total));
     if (sender) lines.push(`\n— Con todo mi amor, ${sender} ❤️`);
     return [lines.join('\n')];
-  }, [waMode, resolved, sender, safeName, loopCount, loopNumbered, loopHearts, loopDelivery, loopContent]);
+  }, [waMode, resolved, sender, safeName, loopCount, loopNumbered, loopHearts, loopDelivery, loopContent, loopDrawHeart]);
 
   return (
     <div
@@ -1320,7 +1605,8 @@ export default function PythonCodeStudio() {
   const [minute, setMinute] = useState('00');
   const [contactsText, setContactsText] = useState('María, +51999888777\nCarlos, +51988777666\nSofía, +51977666555');
   const [loopDelivery, setLoopDelivery] = useState('separate'); // 'separate' | 'single'
-  const [loopContent, setLoopContent] = useState('random'); // 'random' | 'repeat'
+  const [loopContent, setLoopContent] = useState('acrostic'); // 'acrostic' | 'random' | 'repeat'
+  const [loopDrawHeart, setLoopDrawHeart] = useState(true);
   const [loopCount, setLoopCount] = useState(10);
   const [loopNumbered, setLoopNumbered] = useState(true);
   const [loopHearts, setLoopHearts] = useState(true);
@@ -1365,6 +1651,7 @@ export default function PythonCodeStudio() {
         loopHearts,
         loopDelivery,
         loopContent,
+        loopDrawHeart,
       });
     }
     return activeProject.buildCode({
@@ -1373,7 +1660,7 @@ export default function PythonCodeStudio() {
       message: message || activeProject.defaultMessage,
       accent,
     });
-  }, [isWhatsApp, waMode, phone, name, sender, message, hour, minute, contactsText, loopCount, loopNumbered, loopHearts, loopDelivery, loopContent, activeProject, accent]);
+  }, [isWhatsApp, waMode, phone, name, sender, message, hour, minute, contactsText, loopCount, loopNumbered, loopHearts, loopDelivery, loopContent, loopDrawHeart, activeProject, accent]);
 
   const handleCopy = async () => {
     try {
@@ -1416,11 +1703,20 @@ export default function PythonCodeStudio() {
     const safeName = name || 'María';
     const resolved = (message || '').replace(/\{nombre\}/gi, safeName);
     if (waMode === 'pywhatkit-love-loop') {
+      if (loopContent === 'acrostic') {
+        const blocks = [];
+        if (loopDrawHeart) blocks.push(WHATSAPP_HEART_ART);
+        blocks.push(`✨ *Para ti, ${safeName}* ✨`);
+        blocks.push(buildAcrosticLines(safeName, loopHearts).join('\n'));
+        if (sender) blocks.push(`— Con todo mi amor, *${sender}* ❤️`);
+        return blocks.join('\n\n');
+      }
       const hearts = ['❤️', '💖', '💕', '💗', '🌹', '✨'];
       const maxLoop = loopDelivery === 'separate' ? 30 : 100;
       const total = Math.max(1, Math.min(maxLoop, Number.parseInt(loopCount, 10) || 10));
       const fixedPhrase = resolved.trim() || `Te amo, ${safeName}`;
       const lines = [];
+      if (loopDrawHeart) lines.push(WHATSAPP_HEART_ART + '\n');
       for (let i = 1; i <= total; i++) {
         const base =
           loopContent === 'random'
@@ -1430,11 +1726,11 @@ export default function PythonCodeStudio() {
         const icon = loopHearts ? ` ${hearts[(i - 1) % hearts.length]}` : '';
         lines.push(`${pref}${base}${icon}`);
       }
-      if (sender) lines.push(`\n— Con todo mi amor, ${sender} ❤️`);
+      if (sender) lines.push(`\n— Con todo mi amor, *${sender}* ❤️`);
       return lines.join('\n');
     }
     return sender ? `${resolved}\n\n— ${sender}` : resolved;
-  }, [name, sender, message, waMode, loopCount, loopNumbered, loopHearts, loopDelivery, loopContent]);
+  }, [name, sender, message, waMode, loopCount, loopNumbered, loopHearts, loopDelivery, loopContent, loopDrawHeart]);
 
   const directWaHref = useMemo(() => {
     const digits = cleanPhone(phone).replace('+', '');
@@ -1746,12 +2042,28 @@ export default function PythonCodeStudio() {
                     </div>
                   </div>
 
-                  {/* Content source: Random love phrases vs Repeat custom phrase */}
+                  {/* Content source: Name Acrostic vs Random love phrases vs Repeat custom phrase */}
                   <div>
                     <div style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--text-muted)', marginBottom: '0.35rem' }}>
                       Contenido de cada mensaje
                     </div>
                     <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        onClick={() => setLoopContent('acrostic')}
+                        style={{
+                          padding: '0.32rem 0.72rem',
+                          borderRadius: '999px',
+                          border: '1px solid var(--glass-border)',
+                          background: loopContent === 'acrostic' ? 'var(--primary)' : 'var(--bg-surface)',
+                          color: loopContent === 'acrostic' ? '#ffffff' : 'var(--text-light)',
+                          fontSize: '0.75rem',
+                          fontWeight: 700,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        ✨ Acróstico con su nombre
+                      </button>
                       <button
                         type="button"
                         onClick={() => setLoopContent('random')}
@@ -1766,7 +2078,7 @@ export default function PythonCodeStudio() {
                           cursor: 'pointer',
                         }}
                       >
-                        🎲 Frases de amor bonitas (30 aleatorias)
+                        🎲 Frases de amor (30 aleatorias)
                       </button>
                       <button
                         type="button"
@@ -1787,44 +2099,57 @@ export default function PythonCodeStudio() {
                     </div>
                   </div>
 
-                  {/* Count selector */}
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
-                    <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-light)' }}>
-                      Cantidad (<code>for i in range</code>): <strong>{loopCount}</strong>
-                    </label>
-                    <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
-                      {(loopDelivery === 'separate' ? [5, 10, 15, 20] : [10, 25, 50, 100]).map((n) => (
-                        <button
-                          key={n}
-                          type="button"
-                          onClick={() => setLoopCount(n)}
-                          style={{
-                            padding: '0.24rem 0.62rem',
-                            borderRadius: '999px',
-                            border: '1px solid var(--glass-border)',
-                            background: Number(loopCount) === n ? 'var(--primary)' : 'var(--bg-surface)',
-                            color: Number(loopCount) === n ? '#ffffff' : 'var(--text-light)',
-                            fontSize: '0.74rem',
-                            fontWeight: 700,
-                            cursor: 'pointer',
-                          }}
-                        >
-                          ×{n}
-                        </button>
-                      ))}
+                  {/* Count selector (shown for random & repeat modes) */}
+                  {loopContent !== 'acrostic' && (
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem' }}>
+                      <label style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-light)' }}>
+                        Cantidad (<code>for i in range</code>): <strong>{loopCount}</strong>
+                      </label>
+                      <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap' }}>
+                        {(loopDelivery === 'separate' ? [5, 10, 15, 20] : [10, 25, 50, 100]).map((n) => (
+                          <button
+                            key={n}
+                            type="button"
+                            onClick={() => setLoopCount(n)}
+                            style={{
+                              padding: '0.24rem 0.62rem',
+                              borderRadius: '999px',
+                              border: '1px solid var(--glass-border)',
+                              background: Number(loopCount) === n ? 'var(--primary)' : 'var(--bg-surface)',
+                              color: Number(loopCount) === n ? '#ffffff' : 'var(--text-light)',
+                              fontSize: '0.74rem',
+                              fontWeight: 700,
+                              cursor: 'pointer',
+                            }}
+                          >
+                            ×{n}
+                          </button>
+                        ))}
+                      </div>
                     </div>
-                  </div>
+                  )}
 
                   <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', fontSize: '0.79rem', color: 'var(--text-muted)' }}>
-                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer' }}>
+                    <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer', color: 'var(--text-light)', fontWeight: 600 }}>
                       <input
                         type="checkbox"
-                        checked={loopNumbered}
-                        onChange={(e) => setLoopNumbered(e.target.checked)}
+                        checked={loopDrawHeart}
+                        onChange={(e) => setLoopDrawHeart(e.target.checked)}
                         style={{ width: 'auto', margin: 0 }}
                       />
-                      Numerar (1. ... {loopCount}.)
+                      ❤️ Dibujar corazón de emojis
                     </label>
+                    {loopContent !== 'acrostic' && (
+                      <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer' }}>
+                        <input
+                          type="checkbox"
+                          checked={loopNumbered}
+                          onChange={(e) => setLoopNumbered(e.target.checked)}
+                          style={{ width: 'auto', margin: 0 }}
+                        />
+                        Numerar (1. ... {loopCount}.)
+                      </label>
+                    )}
                     <label style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', cursor: 'pointer' }}>
                       <input
                         type="checkbox"
@@ -1838,8 +2163,8 @@ export default function PythonCodeStudio() {
                 </div>
               )}
 
-              {/* Quick Autocomplete Message Chips (hidden when random love phrases are active) */}
-              {!(waMode === 'pywhatkit-love-loop' && loopContent === 'random') && (
+              {/* Quick Autocomplete Message Chips (only for repeat or other WA modes) */}
+              {!(waMode === 'pywhatkit-love-loop' && (loopContent === 'random' || loopContent === 'acrostic')) && (
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '0.65rem' }}>
                   {(waMode === 'pywhatkit-love-loop' ? WA_LOOP_QUICK_PHRASES : WA_QUICK_MESSAGES).map((q) => (
                     <button
@@ -1894,7 +2219,7 @@ export default function PythonCodeStudio() {
             </div>
           )}
 
-          {!(isWhatsApp && waMode === 'pywhatkit-love-loop' && loopContent === 'random') && (
+          {!(isWhatsApp && waMode === 'pywhatkit-love-loop' && (loopContent === 'random' || loopContent === 'acrostic')) && (
             <div style={{ marginBottom: '0.85rem' }}>
               <label style={{ display: 'block', fontSize: '0.8rem', fontWeight: 700, marginBottom: '0.35rem', color: 'var(--text-muted)' }}>
                 {isWhatsApp ? 'Mensaje (usa {nombre} para personalizar)' : 'Mensaje personalizado'}
@@ -1966,6 +2291,7 @@ export default function PythonCodeStudio() {
               loopHearts={loopHearts}
               loopDelivery={loopDelivery}
               loopContent={loopContent}
+              loopDrawHeart={loopDrawHeart}
             />
           ) : (
             <PythonPreviewCanvas
@@ -1985,7 +2311,9 @@ export default function PythonCodeStudio() {
               <Terminal size={17} color={isWhatsApp ? '#16a34a' : 'var(--primary)'} />
               <strong style={{ fontSize: '0.95rem', color: 'var(--text-light)' }}>
                 {isWhatsApp
-                  ? (waMode === 'pywhatkit-love-loop' ? 'bucle_mensajes_amor.py' : 'enviar_whatsapp.py')
+                  ? (waMode === 'pywhatkit-love-loop'
+                    ? (loopContent === 'acrostic' ? 'acrostico_amor.py' : 'bucle_mensajes_amor.py')
+                    : 'enviar_whatsapp.py')
                   : `${activeProject.id.replace('py-', '')}.py`}
               </strong>
             </div>
