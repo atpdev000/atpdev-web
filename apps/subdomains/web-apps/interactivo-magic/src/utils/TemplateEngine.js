@@ -164,7 +164,9 @@ const TemplateEngine = {
             'birthday-classic': { emoji: '🎂', title: '¡Feliz Cumpleaños!' },
             'christmas-tree': { emoji: '🎄', title: '¡Feliz Navidad!' },
             'christmas-tree-photos': { emoji: '🎄', title: '¡Feliz Navidad!' },
+            'christmas-gifts': { emoji: '🎄', title: '¡Feliz Navidad!' },
             'new-year': { emoji: '🥂', title: '¡Feliz Año Nuevo!' },
+            'new-year-gala': { emoji: '🥂', title: '¡Feliz Año Nuevo!' },
             pocoyo: { emoji: '🕺', title: '¡A Bailar!' },
             'soccer-card': { emoji: '⚽', title: '¡Tu Ficha Pro!' },
         };

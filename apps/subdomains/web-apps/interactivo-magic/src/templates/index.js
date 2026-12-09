@@ -33,7 +33,9 @@ import { PHOTO_HEART_COLLAGE_TEMPLATE } from './love/photo-heart-collage';
 import { OUR_YEAR_COLLAGE_TEMPLATE } from './love/our-year-collage';
 import { LOVE_CUBE_TEMPLATE } from './love/love-cube';
 import { CHRISTMAS_TREE_PHOTOS_TEMPLATE } from './seasonal/christmas-tree-photos';
+import { CHRISTMAS_GIFTS_TREE_TEMPLATE } from './seasonal/christmas-gifts-tree';
 import { NEW_YEAR_CELEBRATION_TEMPLATE } from './seasonal/new-year-celebration';
+import { NEW_YEAR_GALA_TEMPLATE } from './seasonal/new-year-gala';
 import { HIDDEN_MESSAGE_TEMPLATE } from './love/hidden-message';
 
 // --- EXPORTS ---
@@ -64,7 +66,9 @@ export {
     OUR_YEAR_COLLAGE_TEMPLATE,
     FRIENDS_REQUEST_TEMPLATE,
     CHRISTMAS_TREE_PHOTOS_TEMPLATE,
+    CHRISTMAS_GIFTS_TREE_TEMPLATE,
     NEW_YEAR_CELEBRATION_TEMPLATE,
+    NEW_YEAR_GALA_TEMPLATE,
     LOVE_CUBE_TEMPLATE,
     HIDDEN_MESSAGE_TEMPLATE
 };

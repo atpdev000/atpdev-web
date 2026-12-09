@@ -29,7 +29,9 @@ const TEMPLATE_IMPORTERS = {
   'heart-photo': () => import('./love/photo-heart-collage.js').then((m) => m.PHOTO_HEART_COLLAGE_TEMPLATE),
   'our-year': () => import('./love/our-year-collage.js').then((m) => m.OUR_YEAR_COLLAGE_TEMPLATE),
   'christmas': () => import('./seasonal/christmas-tree-photos.js').then((m) => m.CHRISTMAS_TREE_PHOTOS_TEMPLATE),
+  'christmas-gifts': () => import('./seasonal/christmas-gifts-tree.js').then((m) => m.CHRISTMAS_GIFTS_TREE_TEMPLATE),
   'new-year': () => import('./seasonal/new-year-celebration.js').then((m) => m.NEW_YEAR_CELEBRATION_TEMPLATE),
+  'new-year-gala': () => import('./seasonal/new-year-gala.js').then((m) => m.NEW_YEAR_GALA_TEMPLATE),
   'love-cube': () => import('./love/love-cube.js').then((m) => m.LOVE_CUBE_TEMPLATE),
   'hidden-msg': () => import('./love/hidden-message.js').then((m) => m.HIDDEN_MESSAGE_TEMPLATE),
 };

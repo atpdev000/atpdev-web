@@ -5,12 +5,13 @@ import {
   Filter, Gamepad, BookOpen, UserPlus, Image, Music2, Camera, Clock,
   Stamp, Shirt, Ghost, Pill, Layers, RefreshCcw, Smile, PartyPopper,
   TreePine, Flame, Eye, Lock, Minus, ChevronUp, ChevronDown, Disc,
-  ChevronLeft, ChevronRight, Sun, Moon
+  ChevronLeft, ChevronRight, Sun, Moon, Code2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import TemplateEngine from './utils/TemplateEngine';
-// Version: 1.2.0 - UI Updates & Lazy Template Loading
+// Version: 1.3.0 - Seasonal 3D Gifts + Golden New Year + Python Studio
 import { loadTemplateHtml, prefetchTemplateHtml } from './templates/loader';
+const PythonCodeStudio = React.lazy(() => import('./components/PythonCodeStudio'));
 import { buildCompactShareUrl, encodeLegacyShareUrl, decodeShareUrlParams } from './utils/shareCodec';
 import { isNativePlatform, shareHTMLFile } from './utils/platformUtils';
 import { getBaseUrl, SHORTENER_API } from './config/appConfig';
@@ -29,6 +30,34 @@ const CATEGORIES = [
 ];
 
 const TEMPLATES = [
+  {
+    id: 'christmas-gifts',
+    category: 'eventos',
+    name: 'Árbol de Navidad con Regalos 🎄',
+    description: 'Árbol iluminado con nieve y 5 cajas de regalo que se abren revelando tus mensajes.',
+    icon: <TreePine />,
+    color: '#e12d6c',
+    hasImage: false,
+    hasAudio: true,
+    optionalAudio: true,
+    hasExtra: true,
+    extraLabel: '5 mensajes para los regalos (separados por | — opcional, si lo dejas vacío usa mensajes navideños)',
+    preview: '/previews-webp/31-arbol-regalos-navidad.webp'
+  },
+  {
+    id: 'new-year-gala',
+    category: 'eventos',
+    name: 'Año Nuevo Dorado 🥂',
+    description: 'Fuegos artificiales interactivos a 60 FPS, año dinámico en oro y tarjeta de deseos.',
+    icon: <PartyPopper />,
+    color: '#f3c44d',
+    hasImage: false,
+    hasAudio: true,
+    optionalAudio: true,
+    hasExtra: true,
+    extraLabel: '3 deseos destacados de Año Nuevo (separados por | — opcional)',
+    preview: '/previews-webp/32-ano-nuevo-dorado.webp'
+  },
   {
     id: 'love',
     category: 'amor',
@@ -781,6 +810,7 @@ function App() {
   }, [selectedTemplate?.id]);
 
   const [isGenerating, setIsGenerating] = useState(false);
+  const [studioMode, setStudioMode] = useState('cards'); // 'cards' | 'python'
   const [searchTermFlag, setSearchTermFlag] = useState('Argentina');
   const [flagPickerOpen, setFlagPickerOpen] = useState(false);
   const [formData, setFormData] = useState({
@@ -920,7 +950,7 @@ function App() {
     setFormData(prev => ({
       ...prev,
       hasImage: tpl.hasImage || false,
-      hasAudio: tpl.hasAudio || false,
+      hasAudio: tpl.optionalAudio ? false : (tpl.hasAudio || false),
       hasItems: tpl.hasItems || false,
       audioOption: prev.audioOption,
       youtubeUrl: prev.youtubeUrl,
@@ -1510,8 +1540,9 @@ function App() {
 
           {/* Desktop Navigation */}
           <nav className="desktop-nav" style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
-            <a href="#inicio" onClick={(e) => { e.preventDefault(); setSelectedTemplate(null); setShowResult(false); setViewData(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ color: 'var(--text-light)', textDecoration: 'none', fontWeight: '500', transition: 'color 0.3s' }}>Inicio</a>
-            <a href="#plantillas" onClick={(e) => { e.preventDefault(); setSelectedTemplate(null); setShowResult(false); setViewData(null); setTimeout(scrollToTemplates, 50); }} style={{ color: 'var(--text-light)', textDecoration: 'none', fontWeight: '500', transition: 'color 0.3s' }}>Plantillas</a>
+            <a href="#inicio" onClick={(e) => { e.preventDefault(); setStudioMode('cards'); setSelectedTemplate(null); setShowResult(false); setViewData(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ color: 'var(--text-light)', textDecoration: 'none', fontWeight: '500', transition: 'color 0.3s' }}>Inicio</a>
+            <a href="#plantillas" onClick={(e) => { e.preventDefault(); setStudioMode('cards'); setSelectedTemplate(null); setShowResult(false); setViewData(null); setTimeout(scrollToTemplates, 50); }} style={{ color: 'var(--text-light)', textDecoration: 'none', fontWeight: '500', transition: 'color 0.3s' }}>Plantillas</a>
+            <a href="#python-studio" onClick={(e) => { e.preventDefault(); setStudioMode('python'); setSelectedTemplate(null); setShowResult(false); setViewData(null); setTimeout(() => document.getElementById('studio-switcher')?.scrollIntoView({ behavior: 'smooth' }), 60); }} style={{ color: studioMode === 'python' ? 'var(--primary)' : 'var(--text-light)', textDecoration: 'none', fontWeight: studioMode === 'python' ? '700' : '500', transition: 'color 0.3s' }}>Código Python</a>
             <a href="#como-funciona" onClick={(e) => { e.preventDefault(); setSelectedTemplate(null); setShowResult(false); setViewData(null); setTimeout(() => document.getElementById('como-funciona')?.scrollIntoView({ behavior: 'smooth' }), 50); }} style={{ color: 'var(--text-light)', textDecoration: 'none', fontWeight: '500', transition: 'color 0.3s' }}>Cómo funciona</a>
             
             {/* Theme Toggle Button */}
@@ -1560,8 +1591,9 @@ function App() {
               style={{ overflow: 'hidden' }}
             >
               <nav style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                <a href="#inicio" onClick={() => { setMenuOpen(false); setSelectedTemplate(null); setShowResult(false); setViewData(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ color: 'var(--text-light)', textDecoration: 'none', padding: '0.75rem', borderRadius: '12px', background: 'var(--glass-bg)' }}>Inicio</a>
-                <a href="#plantillas" onClick={(e) => { e.preventDefault(); setMenuOpen(false); setSelectedTemplate(null); setShowResult(false); setViewData(null); setTimeout(scrollToTemplates, 50); }} style={{ color: 'var(--text-light)', textDecoration: 'none', padding: '0.75rem', borderRadius: '12px', background: 'var(--glass-bg)' }}>Plantillas</a>
+                <a href="#inicio" onClick={() => { setMenuOpen(false); setStudioMode('cards'); setSelectedTemplate(null); setShowResult(false); setViewData(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }} style={{ color: 'var(--text-light)', textDecoration: 'none', padding: '0.75rem', borderRadius: '12px', background: 'var(--glass-bg)' }}>Inicio</a>
+                <a href="#plantillas" onClick={(e) => { e.preventDefault(); setMenuOpen(false); setStudioMode('cards'); setSelectedTemplate(null); setShowResult(false); setViewData(null); setTimeout(scrollToTemplates, 50); }} style={{ color: 'var(--text-light)', textDecoration: 'none', padding: '0.75rem', borderRadius: '12px', background: 'var(--glass-bg)' }}>Plantillas 3D</a>
+                <a href="#python-studio" onClick={(e) => { e.preventDefault(); setMenuOpen(false); setStudioMode('python'); setSelectedTemplate(null); setShowResult(false); setViewData(null); setTimeout(() => document.getElementById('studio-switcher')?.scrollIntoView({ behavior: 'smooth' }), 60); }} style={{ color: 'var(--text-light)', textDecoration: 'none', padding: '0.75rem', borderRadius: '12px', background: 'var(--glass-bg)' }}>Código Python (.py)</a>
                 <a href="#como-funciona" onClick={(e) => { e.preventDefault(); setMenuOpen(false); setSelectedTemplate(null); setShowResult(false); setViewData(null); setTimeout(() => document.getElementById('como-funciona')?.scrollIntoView({ behavior: 'smooth' }), 50); }} style={{ color: 'var(--text-light)', textDecoration: 'none', padding: '0.75rem', borderRadius: '12px', background: 'var(--glass-bg)' }}>Cómo funciona</a>
                 
                 {/* Mobile Theme Toggle */}
@@ -1617,7 +1649,7 @@ function App() {
               Crea tarjetas interactivas 3D que se recuerdan
             </h1>
             <p style={{ fontSize: 'clamp(1rem, 2.2vw, 1.2rem)', color: 'var(--text-muted)', maxWidth: '58ch', margin: '0 auto 2.2rem', lineHeight: 1.6 }}>
-              30 experiencias animadas con música, galaxias, libros 3D y minijuegos. Personaliza en menos de un minuto y comparte por enlace directo o archivo HTML sin crear cuenta.
+              32 experiencias animadas (Navidad con regalos, Año Nuevo dorado, galaxias y libros 3D) más estudio de código Python listo para copiar y ejecutar.
             </p>
             <div style={{
               display: 'flex',
@@ -1626,8 +1658,16 @@ function App() {
               justifyContent: 'center',
               alignItems: 'center'
             }}>
-              <button className="btn btn-primary" onClick={scrollToTemplates} style={{ fontSize: '1.05rem', padding: '1rem 2rem' }}>
-                <Sparkles size={20} /> Explorar 30 plantillas
+              <button className="btn btn-primary" onClick={() => { setStudioMode('cards'); setTimeout(scrollToTemplates, 40); }} style={{ fontSize: '1.05rem', padding: '1rem 2rem' }}>
+                <Sparkles size={20} /> Explorar 32 plantillas
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                onClick={() => { setStudioMode('python'); setTimeout(() => document.getElementById('studio-switcher')?.scrollIntoView({ behavior: 'smooth' }), 60); }}
+                style={{ fontSize: '0.98rem', padding: '0.95rem 1.5rem' }}
+              >
+                <Code2 size={18} /> Código Python (.py)
               </button>
               <a
                 href={DOWNLOAD_LINKS.apkDirect}
@@ -1638,7 +1678,7 @@ function App() {
                   textDecoration: 'none'
                 }}
               >
-                <Download size={18} /> Descargar App Android
+                <Download size={18} /> App Android
               </a>
               {DOWNLOAD_LINKS.playStore && DOWNLOAD_LINKS.playStore !== '#' && (
                 <a
@@ -1660,7 +1700,7 @@ function App() {
 
           {/* Interactive 4-Card Live Studio Showcase */}
           <div className="hero-showcase-strip" aria-label="Plantillas destacadas">
-            {['love', 'book-love', 'love-cube', 'soccer-card']
+            {['christmas-gifts', 'new-year-gala', 'love', 'book-love']
               .map((id) => TEMPLATES.find((t) => t.id === id))
               .filter(Boolean)
               .map((tpl) => (
@@ -1706,9 +1746,47 @@ function App() {
         </section>
       )}
 
-      {/* Templates Section */}
-      {!selectedTemplate ? (
-        <section id="templates-section" style={{ marginTop: isMobileApp ? '2rem' : '4.5rem' }}>
+      {/* Studio Mode Switcher: 3D Cards vs Runnable Python Scripts */}
+      {!selectedTemplate && !isMobileApp && (
+        <div id="studio-switcher" className="container" style={{ display: 'flex', justifyContent: 'center', marginBottom: '2rem' }}>
+          <div className="studio-mode-switcher" role="tablist" aria-label="Modo de creación">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={studioMode === 'cards'}
+              onClick={() => setStudioMode('cards')}
+              className={`studio-mode-tab ${studioMode === 'cards' ? 'active' : ''}`}
+            >
+              <Sparkles size={16} />
+              <span>Tarjetas 3D ({TEMPLATES.length})</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={studioMode === 'python'}
+              onClick={() => setStudioMode('python')}
+              className={`studio-mode-tab ${studioMode === 'python' ? 'active' : ''}`}
+            >
+              <Code2 size={16} />
+              <span>Código Python (.py)</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Python Code Studio (Lazy-loaded on demand) */}
+      {!selectedTemplate && studioMode === 'python' ? (
+        <React.Suspense
+          fallback={
+            <div className="container" style={{ padding: '3rem 0', textAlign: 'center', color: 'var(--text-muted)' }}>
+              Cargando Estudio Python...
+            </div>
+          }
+        >
+          <PythonCodeStudio />
+        </React.Suspense>
+      ) : !selectedTemplate ? (
+        <section id="templates-section" style={{ marginTop: isMobileApp ? '2rem' : '1.5rem' }}>
           {!isMobileApp && (
             <div className="container" style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
               <h2 style={{
@@ -1718,7 +1796,7 @@ function App() {
                 fontWeight: '800',
                 letterSpacing: '-0.03em'
               }}>
-                Explora las 30 plantillas interactivas
+                Explora las {TEMPLATES.length} plantillas interactivas
               </h2>
               <p style={{ color: 'var(--text-muted)', fontSize: '1.05rem', maxWidth: '48ch', margin: '0 auto', lineHeight: 1.55 }}>
                 Elige tu favorita, personaliza nombres, fotos o música y compártela en un minuto.

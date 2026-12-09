@@ -445,6 +445,190 @@ body.light-theme .glass:hover {
   box-shadow: 0 20px 50px -20px rgba(20, 17, 29, 0.45);
 }
 
+/* Studio Mode Switcher (Tarjetas 3D vs Código Python) */
+.studio-mode-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem;
+  border-radius: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.studio-mode-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.studio-mode-tab:hover {
+  color: var(--text-light);
+}
+
+.studio-mode-tab.active {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 4px 12px -4px rgba(200, 30, 92, 0.45);
+}
+
+/* Python Code Studio */
+.py-projects-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.95rem;
+  margin-bottom: 1.75rem;
+}
+
+@media (max-width: 900px) {
+  .py-projects-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .py-projects-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.py-project-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 1.1rem 1.15rem;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.py-project-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.py-project-card.active {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px var(--primary-soft), var(--glass-shadow);
+}
+
+.py-project-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.py-project-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  border: 1px solid var(--glass-border);
+}
+
+.py-project-title {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-light);
+  line-height: 1.25;
+}
+
+.py-project-desc {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.py-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+  gap: 1.35rem;
+  align-items: stretch;
+}
+
+.py-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: 20px;
+  padding: 1.4rem;
+  box-shadow: var(--glass-shadow);
+  display: flex;
+  flex-direction: column;
+}
+
+.py-code-box {
+  margin: 0;
+  padding: 1.1rem 1.15rem;
+  border-radius: 14px;
+  background: #0d0c14;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #e8e4f5;
+  font-family: 'Cascadia Code', 'Fira Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  overflow: auto;
+  max-height: 520px;
+  flex: 1;
+  text-align: left;
+  tab-size: 4;
+}
+
+.py-run-tips {
+  margin-top: 0.9rem;
+  padding: 0.9rem 1rem;
+  border-radius: 12px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  text-align: left;
+}
+
+.py-run-tips strong {
+  color: var(--text-light);
+}
+
+.py-run-tips code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+@media (max-width: 960px) {
+  .py-workbench {
+    grid-template-columns: 1fr;
+  }
+}
+
 .magic-final-cta h2 {
   color: #ffffff !important;
   text-shadow: none !important;
