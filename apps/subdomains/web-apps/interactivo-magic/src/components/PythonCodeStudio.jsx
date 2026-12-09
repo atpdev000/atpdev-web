@@ -264,7 +264,7 @@ function buildWhatsAppPythonCode({
   minute,
   contactsText,
   loopCount = 10,
-  loopNumbered = true,
+  loopNumbered = false,
   loopHearts = true,
   loopDelivery = 'separate',
   loopContent = 'random',
@@ -537,7 +537,7 @@ print(f"¡Bucle de {CANTIDAD} líneas enviado con éxito!")
   if (waMode === 'stdlib-web') {
     return `# -*- coding: utf-8 -*-
 # Generado en InteractivoMagic (https://magic.atpdev.dev)
-# 100 % librería estándar (NO requiere pip install)
+# 100 % librería estándar (NO requiere pip install) — usa web.whatsapp.com para emojis 100 % nítidos
 # Ejecuta con: python enviar_whatsapp.py
 
 import webbrowser
@@ -546,8 +546,8 @@ import urllib.parse
 TELEFONO = ${pyStr(safePhone.replace('+', ''))}  # Código país + número sin '+'
 MENSAJE = ${pyStr(fullMsg)}
 
-url = f"https://wa.me/{TELEFONO}?text={urllib.parse.quote(MENSAJE)}"
-print("Abriendo WhatsApp con tu mensaje listo para enviar...")
+url = f"https://web.whatsapp.com/send?phone={TELEFONO}&text={urllib.parse.quote(MENSAJE)}"
+print("Abriendo WhatsApp Web con tu mensaje y emojis listos para enviar...")
 webbrowser.open(url)
 `;
   }
@@ -1182,7 +1182,7 @@ function WhatsAppPreviewCard({
   hour,
   minute,
   loopCount = 10,
-  loopNumbered = true,
+  loopNumbered = false,
   loopHearts = true,
   loopDelivery = 'separate',
   loopContent = 'random',
@@ -1608,7 +1608,7 @@ export default function PythonCodeStudio() {
   const [loopContent, setLoopContent] = useState('acrostic'); // 'acrostic' | 'random' | 'repeat'
   const [loopDrawHeart, setLoopDrawHeart] = useState(true);
   const [loopCount, setLoopCount] = useState(10);
-  const [loopNumbered, setLoopNumbered] = useState(true);
+  const [loopNumbered, setLoopNumbered] = useState(false);
   const [loopHearts, setLoopHearts] = useState(true);
   const [copiedMsg, setCopiedMsg] = useState(false);
   const [name, setName] = useState('María');
@@ -1734,7 +1734,13 @@ export default function PythonCodeStudio() {
 
   const directWaHref = useMemo(() => {
     const digits = cleanPhone(phone).replace('+', '');
-    return `https://wa.me/${digits}?text=${encodeURIComponent(fullPlainMessage)}`;
+    const isMobileUa =
+      typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    // Bypass wa.me & api.whatsapp.com server-side bug that turns UTF-8 emojis into replacement diamonds
+    if (isMobileUa) {
+      return `whatsapp://send?phone=${digits}&text=${encodeURIComponent(fullPlainMessage)}`;
+    }
+    return `https://web.whatsapp.com/send?phone=${digits}&text=${encodeURIComponent(fullPlainMessage)}`;
   }, [phone, fullPlainMessage]);
 
   const handleCopyPlainMessage = async () => {
@@ -2345,9 +2351,10 @@ export default function PythonCodeStudio() {
                     rel="noopener noreferrer"
                     className="btn btn-whatsapp"
                     style={{ padding: '0.55rem 1rem', fontSize: '0.85rem' }}
+                    title="Abre WhatsApp Web directamente con emojis 100 % nítidos"
                   >
                     <Send size={15} />
-                    <span>Probar ahora</span>
+                    <span>Abrir en WhatsApp</span>
                   </a>
                 </>
               )}
