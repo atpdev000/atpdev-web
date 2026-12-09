@@ -446,19 +446,19 @@ const TEMPLATES = [
 
 const FEATURES = [
   {
-    icon: <Sparkles size={32} />,
-    title: '100% Real',
-    description: 'Mensajes animados e interactivos que funcionan en cualquier dispositivo.'
+    icon: <Sparkles size={20} />,
+    title: 'Experiencias 100% interactivas',
+    description: 'Animaciones 3D, partículas y música que abren directo en cualquier celular o navegador.'
   },
   {
-    icon: <Zap size={32} />,
-    title: 'Rápido y fácil',
-    description: 'Crea tu mensaje en menos de 2 minutos. Sin registros ni complicaciones.'
+    icon: <Zap size={20} />,
+    title: 'Listo en menos de un minuto',
+    description: 'Edita nombres, fotos y dedicatoria al instante, sin crear cuentas ni instalar programas.'
   },
   {
-    icon: <Users size={32} />,
-    title: '100% Seguro',
-    description: 'Tus datos son privados. Comparte con confianza por WhatsApp o email.'
+    icon: <Users size={20} />,
+    title: 'Privado y listo para compartir',
+    description: 'Tu tarjeta viaja en un enlace compacto o archivo HTML independiente para WhatsApp o correo.'
   }
 ];
 
@@ -1479,7 +1479,7 @@ function App() {
 
       {/* Header Navigation */}
       <header className="site-header">
-        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1.5rem 2rem' }}>
+        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '1rem 1.75rem' }}>
           <div
             className="logo"
             onClick={() => {
@@ -1488,11 +1488,23 @@ function App() {
               setViewData(null);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
-            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', cursor: 'pointer' }}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', cursor: 'pointer' }}
           >
-            <Sparkles size={28} color="#ff00ff" />
-            <span style={{ fontSize: '1.5rem', fontWeight: '800', background: 'linear-gradient(135deg, var(--primary), var(--secondary))', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
-              InteractivoMagic
+            <span style={{
+              width: '34px',
+              height: '34px',
+              borderRadius: '10px',
+              background: 'var(--primary)',
+              color: '#ffffff',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              boxShadow: '0 4px 12px -4px rgba(200, 30, 92, 0.45)'
+            }}>
+              <Sparkles size={18} />
+            </span>
+            <span style={{ fontSize: '1.3rem', fontWeight: '800', letterSpacing: '-0.03em', color: 'var(--text-light)' }}>
+              Interactivo<span style={{ color: 'var(--primary)' }}>Magic</span>
             </span>
           </div>
 
@@ -1523,7 +1535,7 @@ function App() {
                 boxShadow: 'var(--glass-shadow)'
               }}
             >
-              {isDark ? <Sun size={20} color="#f59e0b" /> : <Moon size={20} color="#ec4899" />}
+              {isDark ? <Sun size={18} color="#f59e0b" /> : <Moon size={18} color="#14111d" />}
             </button>
 
             <button className="btn btn-primary" onClick={() => { setSelectedTemplate(null); setShowResult(false); setViewData(null); setTimeout(scrollToTemplates, 50); }} style={{ padding: '0.7rem 1.5rem', fontSize: '0.95rem' }}>
@@ -1675,31 +1687,20 @@ function App() {
         </section>
       )}
 
-      {/* Features Grid (Web only) */}
+      {/* Architectural Feature Strip (Web only) */}
       {!selectedTemplate && !isMobileApp && (
-        <section className="container" style={{ marginBottom: '6rem' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '2rem' }}>
+        <section className="container" style={{ marginBottom: '4.5rem' }}>
+          <div className="magic-feature-strip">
             {FEATURES.map((feat, idx) => (
-              <motion.div
-                key={idx}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ delay: idx * 0.2 }}
-                className="glass feature-card"
-                style={{ padding: '2rem', textAlign: 'center' }}
-              >
-                <div style={{
-                  display: 'inline-flex',
-                  padding: '1rem',
-                  borderRadius: '16px',
-                  background: 'rgba(255, 0, 255, 0.1)',
-                  marginBottom: '1rem'
-                }}>
+              <div key={idx} className="magic-feature-cell">
+                <div className="magic-feature-icon">
                   {feat.icon}
                 </div>
-                <h3 style={{ marginBottom: '0.75rem', fontSize: '1.25rem' }}>{feat.title}</h3>
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>{feat.description}</p>
-              </motion.div>
+                <div>
+                  <h3>{feat.title}</h3>
+                  <p>{feat.description}</p>
+                </div>
+              </div>
             ))}
           </div>
         </section>
@@ -1707,58 +1708,58 @@ function App() {
 
       {/* Templates Section */}
       {!selectedTemplate ? (
-        <section id="templates-section" style={{ marginTop: isMobileApp ? '2rem' : '6rem' }}>
+        <section id="templates-section" style={{ marginTop: isMobileApp ? '2rem' : '4.5rem' }}>
           {!isMobileApp && (
-            <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+            <div className="container" style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
               <h2 style={{
-                fontSize: 'clamp(2rem, 5vw, 3rem)',
-                marginBottom: '1rem',
-                background: 'linear-gradient(135deg, var(--primary), var(--accent))',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent'
+                fontSize: 'clamp(1.9rem, 4.2vw, 2.75rem)',
+                marginBottom: '0.65rem',
+                color: 'var(--text-light)',
+                fontWeight: '800',
+                letterSpacing: '-0.03em'
               }}>
-                Explora nuestras plantillas mágicas
+                Explora las 30 plantillas interactivas
               </h2>
-              <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', maxWidth: '600px', margin: '0 auto' }}>
-                Elige la plantilla perfecta para tu ocasión especial y personalízala en segundos
+              <p style={{ color: 'var(--text-muted)', fontSize: '1.05rem', maxWidth: '48ch', margin: '0 auto', lineHeight: 1.55 }}>
+                Elige tu favorita, personaliza nombres, fotos o música y compártela en un minuto.
               </p>
             </div>
           )}
 
           {/* Search and Category Filters */}
-          <div className="container" style={{ marginBottom: '3rem' }}>
-            <div className="glass" style={{ padding: '1.5rem', borderRadius: '24px' }}>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', justifyContent: 'space-between' }}>
-                {/* Search Bar */}
-                <div style={{ position: 'relative', flexGrow: 1, maxWidth: '500px' }}>
-                  <Search size={20} className="search-icon" style={{ position: 'absolute', left: '15px', top: '50%', transform: 'translateY(-50%)' }} />
-                  <input
-                    type="text"
-                    placeholder="Busca una plantilla... (ej: Marvel, Amor)"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="search-input"
-                    style={{
-                      paddingLeft: '45px',
-                      borderRadius: '15px',
-                      width: '100%'
-                    }}
-                  />
-                </div>
+          <div className="container" style={{ marginBottom: '2.25rem' }}>
+            <div className="magic-filter-bar">
+              {/* Search Bar */}
+              <div style={{ position: 'relative', flex: '1 1 280px', maxWidth: '440px' }}>
+                <Search size={18} className="search-icon" style={{ position: 'absolute', left: '14px', top: '50%', transform: 'translateY(-50%)' }} />
+                <input
+                  type="text"
+                  placeholder="Buscar plantilla... (ej. Galaxia, Libro, Cumpleaños)"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="search-input"
+                  style={{
+                    padding: '0.72rem 1rem 0.72rem 42px',
+                    borderRadius: '11px',
+                    fontSize: '0.92rem',
+                    width: '100%'
+                  }}
+                />
+              </div>
 
-                {/* Categories */}
-                <div style={{ display: 'flex', gap: '0.6rem', overflowX: 'auto', paddingBottom: '0.5rem', scrollbarWidth: 'none' }}>
-                  {CATEGORIES.map(cat => (
-                    <button
-                      key={cat.id}
-                      onClick={() => setActiveCategory(cat.id)}
-                      className={`category-chip ${activeCategory === cat.id ? 'active' : ''}`}
-                    >
-                      {cat.icon}
-                      <span>{cat.name}</span>
-                    </button>
-                  ))}
-                </div>
+              {/* Categories */}
+              <div style={{ display: 'flex', gap: '0.45rem', overflowX: 'auto', scrollbarWidth: 'none', alignItems: 'center' }}>
+                {CATEGORIES.map(cat => (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    onClick={() => setActiveCategory(cat.id)}
+                    className={`category-chip ${activeCategory === cat.id ? 'active' : ''}`}
+                  >
+                    {cat.icon}
+                    <span>{cat.name}</span>
+                  </button>
+                ))}
               </div>
             </div>
           </div>
@@ -1836,8 +1837,8 @@ function App() {
                         <span
                           className="magic-tpl-icon"
                           style={{
-                            backgroundColor: `${tpl.color || '#f43f7f'}22`,
-                            color: tpl.color || 'var(--primary)'
+                            backgroundColor: 'var(--primary-soft)',
+                            color: 'var(--primary)'
                           }}
                         >
                           {tpl.icon}
@@ -3712,12 +3713,11 @@ function App() {
                   ✨🎉✨
                 </motion.div>
                 <h2 style={{
-                  marginBottom: '1rem',
-                  fontSize: '2rem',
-                  background: 'linear-gradient(135deg, var(--primary), var(--secondary), var(--accent))',
-                  WebkitBackgroundClip: 'text',
-                  WebkitTextFillColor: 'transparent',
-                  fontWeight: '700'
+                  marginBottom: '0.85rem',
+                  fontSize: 'clamp(1.6rem, 3.5vw, 2rem)',
+                  color: 'var(--text-light)',
+                  fontWeight: '800',
+                  letterSpacing: '-0.025em'
                 }}>
                   ¡Tu mensaje mágico está listo!
                 </h2>
@@ -3872,50 +3872,28 @@ function App() {
       {
         !selectedTemplate && (
           <section id="como-funciona" style={{ marginTop: '8rem', marginBottom: '6rem' }}>
-            <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
+            <div style={{ textAlign: 'center', marginBottom: '3rem' }}>
               <h2 style={{
-                fontSize: 'clamp(2rem, 5vw, 3rem)',
-                marginBottom: '1rem',
-                background: 'linear-gradient(135deg, var(--secondary), var(--accent))',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent'
+                fontSize: 'clamp(1.9rem, 4.2vw, 2.6rem)',
+                marginBottom: '0.65rem',
+                color: 'var(--text-light)',
+                fontWeight: '800',
+                letterSpacing: '-0.03em'
               }}>
-                ¿Cómo funciona la magia?
+                ¿Cómo funciona?
               </h2>
-              <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', maxWidth: '600px', margin: '0 auto' }}>
-                Crear mensajes interactivos nunca fue tan fácil. Solo sigue estos 3 simples pasos
+              <p style={{ color: 'var(--text-muted)', fontSize: '1.05rem', maxWidth: '48ch', margin: '0 auto' }}>
+                Diseña y envía tu tarjeta interactiva en tres pasos, directo desde tu navegador.
               </p>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '3rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.5rem' }}>
               {STEPS.map((step, idx) => (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, y: 30 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: idx * 0.2 }}
-                  className="glass"
-                  style={{ padding: '2.5rem', position: 'relative', textAlign: 'center' }}
-                >
-                  <div style={{
-                    width: '60px',
-                    height: '60px',
-                    borderRadius: '50%',
-                    background: `linear-gradient(135deg, ${TEMPLATES[idx % 3].color}, ${TEMPLATES[(idx + 1) % 3].color})`,
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '1.8rem',
-                    fontWeight: '800',
-                    margin: '0 auto 1.5rem',
-                    boxShadow: `0 8px 25px ${TEMPLATES[idx % 3].color}40`
-                  }}>
-                    {step.number}
-                  </div>
-                  <h3 style={{ fontSize: '1.4rem', marginBottom: '1rem' }}>{step.title}</h3>
-                  <p style={{ color: 'var(--text-muted)', lineHeight: '1.6' }}>{step.description}</p>
-                </motion.div>
+                <div key={idx} className="magic-step-card">
+                  <span className="magic-step-num">0{step.number}</span>
+                  <h3 style={{ fontSize: '1.2rem', color: 'var(--text-light)', margin: 0 }}>{step.title}</h3>
+                  <p style={{ color: 'var(--text-muted)', lineHeight: '1.6', fontSize: '0.94rem', margin: 0 }}>{step.description}</p>
+                </div>
               ))}
             </div>
           </section>
@@ -3925,35 +3903,23 @@ function App() {
       {/* Final CTA */}
       {
         !selectedTemplate && (
-          <section style={{ marginBottom: '6rem' }}>
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              viewport={{ once: true }}
-              className="glass"
-              style={{
-                padding: 'clamp(3rem, 6vw, 5rem)',
-                textAlign: 'center',
-                background: 'linear-gradient(135deg, rgba(255, 0, 255, 0.1), rgba(0, 242, 255, 0.1))',
-                border: '2px solid rgba(255, 0, 255, 0.3)'
-              }}
-            >
+          <section className="container" style={{ marginBottom: '5rem' }}>
+            <div className="magic-final-cta">
               <h2 style={{
-                fontSize: 'clamp(1.8rem, 4vw, 2.5rem)',
-                marginBottom: '1.5rem',
-                background: 'linear-gradient(135deg, var(--primary), var(--accent))',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent'
+                fontSize: 'clamp(1.75rem, 3.8vw, 2.4rem)',
+                marginBottom: '1rem',
+                fontWeight: '800',
+                letterSpacing: '-0.03em'
               }}>
-                ¿Listo para crear tu primera experiencia?
+                Crea tu primera tarjeta interactiva ahora
               </h2>
-              <p style={{ color: 'var(--text-muted)', fontSize: '1.1rem', marginBottom: '2.5rem', maxWidth: '600px', margin: '0 auto 2.5rem' }}>
-                Únete a miles de usuarios que ya están sorprendiendo a sus seres queridos con mensajes únicos e interactivos.
+              <p style={{ fontSize: '1.05rem', maxWidth: '48ch', margin: '0 auto 2rem', lineHeight: 1.6 }}>
+                Elige una de las 30 experiencias animadas y compártela gratis por WhatsApp o archivo HTML.
               </p>
-              <button className="btn btn-primary" onClick={scrollToTemplates} style={{ fontSize: '1.2rem', padding: '1.3rem 3rem' }}>
-                <Sparkles size={24} /> Comenzar Gratis
+              <button className="btn btn-primary" onClick={scrollToTemplates} style={{ fontSize: '1.05rem', padding: '1rem 2.25rem' }}>
+                <Sparkles size={19} /> Explorar plantillas gratis
               </button>
-            </motion.div>
+            </div>
           </section>
         )
       }
@@ -3961,13 +3927,26 @@ function App() {
       {/* Footer */}
       {
         !selectedTemplate && !isMobileApp && (
-          <footer style={{ borderTop: '1px solid rgba(255,255,255,0.1)', padding: '3rem 0', marginTop: '4rem' }}>
+          <footer style={{ borderTop: '1px solid var(--glass-border)', padding: '3rem 0', marginTop: '3.5rem' }}>
             <div className="container">
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '3rem', marginBottom: '3rem' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '3rem', marginBottom: '2.5rem' }}>
                 <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-                    <Sparkles size={24} color="#ff00ff" />
-                    <span style={{ fontSize: '1.3rem', fontWeight: '800' }}>InteractivoMagic</span>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.9rem' }}>
+                    <span style={{
+                      width: '28px',
+                      height: '28px',
+                      borderRadius: '8px',
+                      background: 'var(--primary)',
+                      color: '#ffffff',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      justifyContent: 'center'
+                    }}>
+                      <Sparkles size={15} />
+                    </span>
+                    <span style={{ fontSize: '1.2rem', fontWeight: '800', letterSpacing: '-0.025em', color: 'var(--text-light)' }}>
+                      Interactivo<span style={{ color: 'var(--primary)' }}>Magic</span>
+                    </span>
                   </div>
                   <p style={{ color: 'var(--text-muted)', fontSize: '0.95rem' }}>
                     Transforma mensajes simples en experiencias mágicas e interactivas. Hecho con ❤️ para compartir.
