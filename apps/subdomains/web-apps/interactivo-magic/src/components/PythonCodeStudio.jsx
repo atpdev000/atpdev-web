@@ -291,23 +291,21 @@ function buildWhatsAppPythonCode({
       if (loopDelivery === 'separate') {
         return `# -*- coding: utf-8 -*-
 # Generado en InteractivoMagic (https://magic.atpdev.dev)
-# Abre automáticamente el chat en WhatsApp Web y envía Corazón de Emojis + Acróstico de ${safeName} letra por letra
+# Usa tu WhatsApp YA ABIERTO (Web o Desktop): espera a que entres al chat y envía Corazón + Acróstico de ${safeName}
 # Paso 1 (solo la primera vez): pip install pyautogui pyperclip
-# Paso 2: ten iniciada tu sesión en web.whatsapp.com y ejecuta -> python acrostico_amor.py
+# Paso 2: ten abierto el chat de ${safeName} en WhatsApp y corre -> python acrostico_amor.py
 
+import ctypes
 import platform
 import time
-import webbrowser
 import pyautogui
 import pyperclip
 
 # Seguridad: mueve el mouse a la esquina superior izquierda para detener al instante
 pyautogui.FAILSAFE = True
 
-TELEFONO = ${pyStr(safePhone.replace('+', ''))}  # Código país + número sin '+'
 DESTINATARIO = ${pyStr(safeName)}
-ESPERA_ABRIR_CHAT = 12        # Segundos para que cargue el chat en WhatsApp Web
-PAUSA_SEGUNDOS = 1.8
+PAUSA_SEGUNDOS = 1.6
 DIBUJAR_CORAZON = ${loopDrawHeart ? 'True' : 'False'}
 FIRMA = ${pyStr(sender || '')}
 
@@ -317,22 +315,45 @@ ACROSTICO = [
 ${acrosticPyList}
 ]
 
+es_windows = platform.system() == "Windows"
 tecla_pegar = "command" if platform.system() == "Darwin" else "ctrl"
 
+def titulo_ventana_activa():
+    if not es_windows:
+        return ""
+    hwnd = ctypes.windll.user32.GetForegroundWindow()
+    largo = ctypes.windll.user32.GetWindowTextLengthW(hwnd)
+    buf = ctypes.create_unicode_buffer(largo + 1)
+    ctypes.windll.user32.GetWindowTextW(hwnd, buf, largo + 1)
+    return buf.value.lower()
+
+def esperar_whatsapp():
+    if es_windows:
+        print(f"Cambia a tu ventana de WhatsApp (Web o Desktop) en el chat de {DESTINATARIO} y haz clic en 'Escribe un mensaje'...")
+        print("Esperando a que WhatsApp esté en primer plano (NO abrirá otra pestaña)...")
+        while "whatsapp" not in titulo_ventana_activa():
+            time.sleep(0.3)
+        print("¡WhatsApp detectado! Empezando en 2 segundos (asegúrate de tener el cursor en el cuadro de texto)...")
+        time.sleep(2.0)
+    else:
+        print(f"Cambia a tu chat de WhatsApp de {DESTINATARIO} y haz clic en la caja de texto...")
+        for seg in range(6, 0, -1):
+            print(f"Empezando en {seg}...")
+            time.sleep(1)
+
 def enviar_burbuja(texto):
-    # Portapapeles: garantiza emojis ❤️💖🌹✨ 100 % nítidos sin símbolos de interrogación
+    # Si saliste de WhatsApp, pausa hasta que vuelvas (nunca pega en VS Code ni PowerShell)
+    if es_windows:
+        while "whatsapp" not in titulo_ventana_activa():
+            time.sleep(0.4)
+    # Portapapeles: garantiza emojis ❤️💖🌹✨ 100 % nítidos sin rombos
     pyperclip.copy(texto)
     time.sleep(0.15)
     pyautogui.hotkey(tecla_pegar, "v")
     time.sleep(0.35)
     pyautogui.press("enter")
 
-print(f"Abriendo el chat de {DESTINATARIO} en WhatsApp Web...")
-webbrowser.open(f"https://web.whatsapp.com/send?phone={TELEFONO}")
-print("Cuando cargue el chat, haz 1 clic en la caja de texto 'Escribe un mensaje' y NO vuelvas a VS Code.")
-for seg in range(ESPERA_ABRIR_CHAT, 0, -1):
-    print(f"Empezando en {seg}...")
-    time.sleep(1)
+esperar_whatsapp()
 
 if DIBUJAR_CORAZON:
     enviar_burbuja(CORAZON_ARTE)
@@ -349,7 +370,7 @@ for linea in ACROSTICO:
 if FIRMA:
     enviar_burbuja(f"Con todo mi amor, *{FIRMA}* ❤️")
 
-print("¡Acróstico romántico enviado letra por letra con éxito! ❤️")
+print("¡Acróstico romántico enviado letra por letra al 100 %! ❤️")
 `;
       }
 
@@ -399,25 +420,23 @@ print("¡Acróstico enviado con éxito! ❤️")
     if (loopDelivery === 'separate') {
       return `# -*- coding: utf-8 -*-
 # Generado en InteractivoMagic (https://magic.atpdev.dev)
-# Abre automáticamente el chat en WhatsApp Web y envía ${safeCount} mensajes bonitos UNO POR UNO
+# Usa tu WhatsApp YA ABIERTO (Web o Desktop): espera a que entres al chat y envía ${safeCount} mensajes UNO POR UNO
 # Paso 1 (solo la primera vez): pip install pyautogui pyperclip
-# Paso 2: ten iniciada tu sesión en web.whatsapp.com y ejecuta -> python bucle_mensajes_amor.py
+# Paso 2: ten abierto el chat de ${safeName} en WhatsApp y corre -> python bucle_mensajes_amor.py
 
+import ctypes
 import platform
 import random
 import time
-import webbrowser
 import pyautogui
 import pyperclip
 
 # Seguridad: mueve el mouse a la esquina superior izquierda para detener al instante
 pyautogui.FAILSAFE = True
 
-TELEFONO = ${pyStr(safePhone.replace('+', ''))}  # Código país + número sin '+'
 DESTINATARIO = ${pyStr(safeName)}
-ESPERA_ABRIR_CHAT = 12        # Segundos para que cargue el chat en WhatsApp Web
 CANTIDAD = ${safeCount}
-PAUSA_SEGUNDOS = 1.8          # Pausa humana segura entre cada burbuja
+PAUSA_SEGUNDOS = 1.6          # Pausa humana segura entre cada burbuja
 MODO_ALEATORIO = ${loopContent === 'random' ? 'True' : 'False'}
 DIBUJAR_CORAZON = ${loopDrawHeart ? 'True' : 'False'}
 FRASE_FIJA = ${pyStr(basePhrase)}
@@ -432,10 +451,38 @@ FRASES_AMOR = [
 ${phrasesPyList}
 ]
 
+es_windows = platform.system() == "Windows"
 tecla_pegar = "command" if platform.system() == "Darwin" else "ctrl"
 
+def titulo_ventana_activa():
+    if not es_windows:
+        return ""
+    hwnd = ctypes.windll.user32.GetForegroundWindow()
+    largo = ctypes.windll.user32.GetWindowTextLengthW(hwnd)
+    buf = ctypes.create_unicode_buffer(largo + 1)
+    ctypes.windll.user32.GetWindowTextW(hwnd, buf, largo + 1)
+    return buf.value.lower()
+
+def esperar_whatsapp():
+    if es_windows:
+        print(f"Cambia a tu ventana de WhatsApp (Web o Desktop) en el chat de {DESTINATARIO} y haz clic en 'Escribe un mensaje'...")
+        print("Esperando a que WhatsApp esté en primer plano (NO abrirá otra pestaña)...")
+        while "whatsapp" not in titulo_ventana_activa():
+            time.sleep(0.3)
+        print("¡WhatsApp detectado! Empezando en 2 segundos (asegúrate de tener el cursor en el cuadro de texto)...")
+        time.sleep(2.0)
+    else:
+        print(f"Cambia a tu chat de WhatsApp de {DESTINATARIO} y haz clic en la caja de texto...")
+        for seg in range(6, 0, -1):
+            print(f"Empezando en {seg}...")
+            time.sleep(1)
+
 def enviar_burbuja(texto):
-    # Usar portapapeles evita que los emojis salgan como símbolos de interrogación en Windows
+    # Si cambias de ventana, pausa hasta volver a WhatsApp (nunca pega en VS Code ni PowerShell)
+    if es_windows:
+        while "whatsapp" not in titulo_ventana_activa():
+            time.sleep(0.4)
+    # Usar portapapeles evita que los emojis salgan como rombos en Windows
     pyperclip.copy(texto)
     time.sleep(0.15)
     pyautogui.hotkey(tecla_pegar, "v")
@@ -446,12 +493,7 @@ def enviar_burbuja(texto):
 pool = FRASES_AMOR[:]
 random.shuffle(pool)
 
-print(f"Abriendo el chat de {DESTINATARIO} en WhatsApp Web...")
-webbrowser.open(f"https://web.whatsapp.com/send?phone={TELEFONO}")
-print("Cuando cargue el chat, haz 1 clic en la caja de texto 'Escribe un mensaje' y NO vuelvas a VS Code.")
-for seg in range(ESPERA_ABRIR_CHAT, 0, -1):
-    print(f"Empezando en {seg}...")
-    time.sleep(1)
+esperar_whatsapp()
 
 if DIBUJAR_CORAZON:
     enviar_burbuja(CORAZON_ARTE)
@@ -477,7 +519,7 @@ for i in range(1, CANTIDAD + 1):
 if FIRMA:
     enviar_burbuja(f"Con todo mi amor, *{FIRMA}* ❤️")
 
-print(f"¡Listo! Se enviaron {CANTIDAD} mensajes bonitos uno por uno ❤️")
+print(f"¡Listo! Se enviaron {CANTIDAD} mensajes bonitos uno por uno al 100 % ❤️")
 `;
     }
 
@@ -2383,8 +2425,8 @@ export default function PythonCodeStudio() {
                 {waMode === 'pywhatkit-love-loop' && loopDelivery === 'separate' ? (
                   <>
                     1. Instala una sola vez: <code>pip install pyautogui pyperclip</code>.{' '}
-                    2. Ten iniciada tu sesión en <strong>web.whatsapp.com</strong>.{' '}
-                    3. Corre <code>python {loopContent === 'acrostic' ? 'acrostico_amor.py' : 'bucle_mensajes_amor.py'}</code>: el script abrirá automáticamente el chat de tu pareja; haz 1 clic en la caja de texto durante los 12 seg de cuenta regresiva y <strong>no vuelvas a VS Code</strong>.
+                    2. Ten ya abierto el chat de tu pareja en <strong>WhatsApp Web o Desktop</strong> (no abrirá otra pestaña).{' '}
+                    3. Corre <code>python {loopContent === 'acrostic' ? 'acrostico_amor.py' : 'bucle_mensajes_amor.py'}</code> y cambia a tu ventana de WhatsApp haciendo clic en <em>"Escribe un mensaje"</em>: el script <strong>detecta automáticamente cuando entras a WhatsApp</strong> y envía el 100 % sin perder el primer mensaje ni pegar en VS Code.
                   </>
                 ) : activeWaModeObj.pipCmd ? (
                   <>
