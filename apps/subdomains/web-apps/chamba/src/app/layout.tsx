@@ -40,18 +40,29 @@ const ibmPlexMono = IBM_Plex_Mono({
   display: "swap",
 });
 
+function getPeruYear(): number {
+  try {
+    return Number(
+      new Intl.DateTimeFormat("en-US", { timeZone: "America/Lima", year: "numeric" }).format(new Date())
+    );
+  } catch {
+    return new Date().getFullYear();
+  }
+}
+
 export async function generateMetadata(): Promise<Metadata> {
+  const currentYear = getPeruYear();
   const config = getSubdomainConfig("chamba");
   const rawDbTitle = config.seo?.meta_title || "";
   const defaultTitle =
     rawDbTitle && !/chamba\s*pro/i.test(rawDbTitle)
       ? rawDbTitle
-      : "Convocatorias Perú — Convocatorias CAS 2026, Empleos del Estado y Remoto";
+      : `ConvocatoriasPE — Convocatorias Perú CAS ${currentYear} y Empleos del Estado`;
   const rawDbDesc = config.seo?.meta_description || "";
   const defaultDescription =
     rawDbDesc && !/chamba\s*pro/i.test(rawDbDesc)
       ? rawDbDesc
-      : "Convocatorias de trabajo en Perú 2026: plazas CAS 1057, D.L. 728, prácticas, sector privado y empleo remoto internacional. Bases oficiales en PDF y herramientas gratuitas.";
+      : `ConvocatoriasPE: convocatorias de trabajo en Perú ${currentYear} — plazas CAS 1057, D.L. 728, prácticas, sector privado y empleo remoto. Bases oficiales en PDF y alertas diarias.`;
   const customKeywords = Array.isArray(config.seo?.keywords) && config.seo.keywords.length > 0
     ? config.seo.keywords
     : [];
@@ -70,12 +81,15 @@ export async function generateMetadata(): Promise<Metadata> {
     metadataBase: new URL(SITE_URL),
     title: {
       default: defaultTitle,
-      template: "%s | Convocatorias Perú",
+      template: "%s | ConvocatoriasPE",
     },
     description: defaultDescription,
     keywords: [
       ...new Set([
         ...customKeywords,
+        "convocatoriaspe",
+        "convocatoriaspe.com",
+        "convocatorias peru",
         "chamba",
         "chamba peru",
         "empleos",
@@ -84,9 +98,9 @@ export async function generateMetadata(): Promise<Metadata> {
         "trabajo peru",
         "bolsa de trabajo",
         "convocatorias de trabajo",
-        "convocatorias de trabajo 2026",
+        `convocatorias de trabajo ${currentYear}`,
         "trabajo en el estado",
-        "convocatorias cas 2026",
+        `convocatorias cas ${currentYear}`,
         "portal de empleo peru",
         "servir convocatorias",
         "sunat empleos",
@@ -96,8 +110,6 @@ export async function generateMetadata(): Promise<Metadata> {
         "trabajo lima",
         "trabajo remoto peru",
         "ofertas laborales peru",
-        "convocatorias peru",
-        "convocatoriaspe",
       ]),
     ],
     alternates: {
@@ -118,7 +130,7 @@ export async function generateMetadata(): Promise<Metadata> {
       title: defaultTitle,
       description: defaultDescription,
       url: SITE_URL,
-      siteName: "Convocatorias Perú",
+      siteName: "ConvocatoriasPE",
       locale: "es_PE",
       type: "website",
       images: [
@@ -126,7 +138,7 @@ export async function generateMetadata(): Promise<Metadata> {
           url: `${SITE_URL}/opengraph-image`,
           width: 1200,
           height: 630,
-          alt: "Convocatorias Perú — Convocatorias CAS 2026, Empleos del Estado y Remoto",
+          alt: `ConvocatoriasPE — Convocatorias Perú CAS ${currentYear} y Empleos del Estado`,
         },
       ],
     },
@@ -277,10 +289,10 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "WebSite",
-              name: "Convocatorias Perú",
-              alternateName: "ConvocatoriasPE",
+              name: "ConvocatoriasPE",
+              alternateName: ["Convocatorias Perú", "convocatoriaspe.com", "ConvocatoriasPE.com"],
               url: SITE_URL,
-              description: "Buscador de convocatorias CAS 1057, D.L. 728, 276 y sector privado en Perú con enlace directo a fuentes oficiales.",
+              description: "ConvocatoriasPE: buscador de convocatorias CAS 1057, D.L. 728, 276 y sector privado en Perú con enlace directo a fuentes oficiales.",
               inLanguage: "es-PE",
               potentialAction: {
                 "@type": "SearchAction",
@@ -300,13 +312,13 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": ["Organization", "EmploymentAgency"],
-              name: "Convocatorias Perú — Convocatorias de Trabajo y Empleos en Perú",
-              alternateName: ["ConvocatoriasPE", "Convocatorias Perú Oficial"],
+              name: "ConvocatoriasPE",
+              alternateName: ["Convocatorias Perú", "convocatoriaspe.com", "Convocatorias Perú Oficial"],
               legalName: "ATP DEV",
               url: SITE_URL,
-              logo: `${SITE_URL}/icon.svg`,
+              logo: `${SITE_URL}/icon-192.png`,
               image: `${SITE_URL}/opengraph-image`,
-              description: "Plataforma oficial de difusión de convocatorias CAS 1057, D.L. 728, D.L. 276, Ley 30057 y empleos en el Perú con descarga directa de bases oficiales en PDF y enlaces institucionales verificados.",
+              description: "ConvocatoriasPE es la plataforma de difusión de convocatorias CAS 1057, D.L. 728, D.L. 276, Ley 30057 y empleos en el Perú con descarga directa de bases oficiales en PDF y enlaces institucionales verificados.",
               areaServed: {
                 "@type": "Country",
                 name: "Perú",
@@ -318,7 +330,11 @@ export default function RootLayout({
                 addressRegion: "Lima",
                 addressCountry: "PE",
               },
-              sameAs: ["https://atpdev.dev"],
+              sameAs: [
+                "https://atpdev.dev",
+                "https://t.me/convocatoriaspe",
+                "https://whatsapp.com/channel/0029Vb8z5GfAe5Vx0CFY7H32",
+              ],
               knowsAbout: [
                 "Convocatorias CAS 1057",
                 "Bases Oficiales de Convocatorias en PDF",
@@ -713,7 +729,7 @@ export default function RootLayout({
               {/* Bottom Bar: Disclaimer Legal No Gubernamental */}
               <div className="border-t border-slate-200 dark:border-slate-900 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-600 dark:text-slate-400 font-medium text-center md:text-left">
                 <p>
-                  © {new Date().getFullYear()} <strong>Convocatorias Perú</strong> — Desarrollado por <a href="https://atpdev.dev" target="_blank" className="text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold">ATP DEV</a>. Todos los derechos reservados.
+                  © {getPeruYear()} <strong>ConvocatoriasPE</strong> (Convocatorias Perú) — Desarrollado por <a href="https://atpdev.dev" target="_blank" className="text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 font-semibold">ATP DEV</a>. Todos los derechos reservados.
                 </p>
                 <p className="max-w-md text-xs leading-relaxed text-pretty">
                   <strong>Aviso Legal:</strong> Convocatorias Perú es un portal privado e independiente de difusión laboral. No somos una entidad gubernamental ni representamos a SERVIR. Toda postulación se realiza de forma gratuita y directa en los portales oficiales de cada institución. Cumplimiento de la Ley&nbsp;N°&nbsp;29733.
