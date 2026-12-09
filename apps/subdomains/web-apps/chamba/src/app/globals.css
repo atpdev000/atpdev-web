@@ -151,6 +151,17 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Progressive paint optimization: browser skips offscreen layout/paint until scrolled */
+.cv-section {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 420px;
+}
+
+.cv-footer {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
+}
+
 /* Editorial Card System — Crisp Single-Elevation Hairlines */
 .glass-card {
   background: #ffffff;

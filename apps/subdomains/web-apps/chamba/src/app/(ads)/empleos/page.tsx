@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getJobPostings, getSubdomainConfig } from "@atpdev/database";
 import { JobCard } from "@/components/JobCard";
+import { ProgressiveJobsGrid } from "@/components/ProgressiveJobsGrid";
 import { JobFilterClient } from "@/components/JobFilterClient";
 import WhatsAppSubscribeWidget from "@/components/WhatsAppSubscribeWidget";
 import { AdBannerSlot } from "@/components/AdBannerSlot";
-import { Search, Filter, Briefcase } from "lucide-react";
-import { SITE_URL } from "@/lib/siteConfig";
+import { Search } from "lucide-react";
+import { SITE_URL, getPeruYear } from "@/lib/siteConfig";
 
 export const revalidate = 1800; // 30 minutos de caché en CDN
 
@@ -20,15 +21,16 @@ export async function generateMetadata({
   const region = params.region?.trim();
   const regimen = params.regimen?.trim();
 
-  let title = "Buscador de Convocatorias de Trabajo Perú 2026";
+  const year = getPeruYear();
+  let title = `Buscador de Convocatorias de Trabajo Perú ${year}`;
   if (q) {
-    title = `Convocatorias de "${q}" en Perú 2026 | Convocatorias Perú`;
+    title = `Convocatorias de "${q}" en Perú ${year}`;
   } else if (region && regimen) {
-    title = `Convocatorias ${regimen} en ${region} 2026 | Convocatorias Perú`;
+    title = `Convocatorias ${regimen} en ${region} ${year}`;
   } else if (region) {
-    title = `Convocatorias de Trabajo en ${region} 2026 | Convocatorias Perú`;
+    title = `Convocatorias de Trabajo en ${region} ${year}`;
   } else if (regimen) {
-    title = `Convocatorias ${regimen} Perú 2026 | Convocatorias Perú`;
+    title = `Convocatorias ${regimen} Perú ${year}`;
   }
 
   return {
@@ -70,7 +72,7 @@ export default async function EmpleosPage({
   const hideExpired = params.hide_expired !== "false"; // Por defecto true para no mostrar ofertas vencidas
   const parsedPage = Number.parseInt(params.page || "1", 10);
   const currentPageRaw = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
-  const PAGE_SIZE = 18;
+  const PAGE_SIZE = 12;
 
   const [allJobs, config] = await Promise.all([
     getJobPostings(),
@@ -286,6 +288,26 @@ export default async function EmpleosPage({
                 ))}
               </div>
 
+              {startIndex + paginatedJobs.length < filteredJobs.length && (
+                <ProgressiveJobsGrid
+                  mode="search"
+                  initialOffset={startIndex + paginatedJobs.length}
+                  batchSize={12}
+                  totalAvailable={filteredJobs.length}
+                  gridColsClass="grid-cols-1 md:grid-cols-2"
+                  queryParams={{
+                    ...(q ? { q } : {}),
+                    ...(region ? { region } : {}),
+                    ...(regimen ? { regimen } : {}),
+                    ...(categoria ? { categoria } : {}),
+                    ...(educacion ? { educacion } : {}),
+                    ...(sueldo ? { sueldo } : {}),
+                    ...(sort ? { sort } : {}),
+                    ...(!hideExpired ? { hide_expired: "false" } : {}),
+                  }}
+                />
+              )}
+
               {totalPages > 1 && (
                 <nav
                   aria-label="Paginación de convocatorias"
@@ -336,20 +358,22 @@ export default async function EmpleosPage({
       </div>
 
       {/* WhatsApp / Telegram Subscription Widget */}
-      <WhatsAppSubscribeWidget 
-        whatsappEnabled={config.modules?.whatsapp_channel_enabled ?? true}
-        telegramEnabled={config.modules?.telegram_channel_enabled ?? true}
-        whatsappUrl={
-          process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL ||
-          config.contact?.whatsapp_channel_url ||
-          (config.contact?.whatsapp ? `https://wa.me/${config.contact.whatsapp.replace(/[^0-9]/g, '')}` : undefined)
-        }
-        telegramUrl={
-          process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_URL ||
-          config.contact?.telegram_channel_url ||
-          undefined
-        }
-      />
+      <div className="cv-section">
+        <WhatsAppSubscribeWidget 
+          whatsappEnabled={config.modules?.whatsapp_channel_enabled ?? true}
+          telegramEnabled={config.modules?.telegram_channel_enabled ?? true}
+          whatsappUrl={
+            process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL ||
+            config.contact?.whatsapp_channel_url ||
+            (config.contact?.whatsapp ? `https://wa.me/${config.contact.whatsapp.replace(/[^0-9]/g, '')}` : undefined)
+          }
+          telegramUrl={
+            process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_URL ||
+            config.contact?.telegram_channel_url ||
+            undefined
+          }
+        />
+      </div>
     </div>
   );
 }

@@ -19,6 +19,7 @@ import { EntityLogo } from "@/components/EntityLogo";
 import { JobCountdownClock } from "@/components/JobCountdownClock";
 import { SaveJobButton } from "@/components/SaveJobButton";
 import { cleanJobTitle } from "@/lib/entityUtils";
+import { resolveEntityLogoCandidates } from "@/lib/logoResolver";
 
 interface JobCardProps {
   job: JobPosting;
@@ -127,6 +128,7 @@ export function JobCard({ job }: JobCardProps) {
 
   const isPaidFeatured = job.plan_tier === "destacado" || job.plan_tier === "vip";
   const uStyle = URGENCY_STYLES[getJobUrgencyTier(job.end_date, job.status)];
+  const logoCandidates = resolveEntityLogoCandidates(cleanEntity, job.entity_logo);
 
   const regimeBadgeClass =
     job.sector_type === "CAS 1057"
@@ -158,7 +160,12 @@ export function JobCard({ job }: JobCardProps) {
             className="flex items-center gap-3 min-w-0 flex-1 group/entity"
             aria-label={`Convocatoria de empleo ${cleanTitle} en ${cleanEntity}`}
           >
-            <EntityLogo entityName={cleanEntity} logoUrl={job.entity_logo} size="sm" />
+            <EntityLogo
+              entityName={cleanEntity}
+              logoUrl={job.entity_logo}
+              candidates={logoCandidates}
+              size="sm"
+            />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200 group-hover/entity:text-emerald-700 dark:group-hover/entity:text-emerald-400 transition-colors truncate">

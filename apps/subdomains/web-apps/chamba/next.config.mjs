@@ -10,6 +10,7 @@ const nextConfig = {
   cacheMaxMemorySize: 16 * 1024 * 1024,
   experimental: {
     cpus: 4,
+    inlineCss: true,
   },
   turbopack: {
     root: path.resolve(__dirname, '../../../..'),
@@ -37,6 +38,18 @@ const nextConfig = {
   transpilePackages: ['@atpdev/database'],
   async headers() {
     return [
+      {
+        source: '/logos/:path*',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' },
+        ],
+      },
+      {
+        source: '/(favicon-48\\.png|icon-192\\.png|icon\\.svg)',
+        headers: [
+          { key: 'Cache-Control', value: 'public, max-age=2592000, stale-while-revalidate=86400' },
+        ],
+      },
       {
         source: '/(.*)',
         headers: [

@@ -15,6 +15,7 @@ import {
 import { CvMatcherTool } from "@/components/CvMatcherTool";
 import { SaveJobButton } from "@/components/SaveJobButton";
 import { EntityLogo } from "@/components/EntityLogo";
+import { resolveEntityLogoCandidates } from "@/lib/logoResolver";
 import { JobCard } from "@/components/JobCard";
 import { AdBannerSlot } from "@/components/AdBannerSlot";
 import { PlazasList } from "@/components/PlazasList";
@@ -640,7 +641,13 @@ export default async function JobDetailPage({
         <div className="p-6 sm:p-8 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-6 bg-white dark:bg-slate-900 shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
             <div className="flex items-center gap-3">
-              <EntityLogo entityName={job.entity_name} logoUrl={job.entity_logo} size="lg" />
+              <EntityLogo
+                entityName={job.entity_name}
+                logoUrl={job.entity_logo}
+                candidates={resolveEntityLogoCandidates(job.entity_name, job.entity_logo)}
+                size="lg"
+                priority
+              />
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
                   <Link

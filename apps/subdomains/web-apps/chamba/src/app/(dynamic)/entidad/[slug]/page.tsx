@@ -20,6 +20,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { EntityLogo } from '@/components/EntityLogo';
+import { resolveEntityLogoCandidates } from '@/lib/logoResolver';
 import { JobCard } from '@/components/JobCard';
 import { AdBannerSlot } from '@/components/AdBannerSlot';
 import WhatsAppSubscribeWidget from '@/components/WhatsAppSubscribeWidget';
@@ -187,7 +188,9 @@ export default async function EntidadDetailPage({
             <EntityLogo
               entityName={organization.name}
               logoUrl={organization.logo}
+              candidates={resolveEntityLogoCandidates(organization.name, organization.logo)}
               size="lg"
+              priority
             />
             <div className="min-w-0 space-y-1.5">
               <div className="flex flex-wrap items-center gap-2 text-xs">

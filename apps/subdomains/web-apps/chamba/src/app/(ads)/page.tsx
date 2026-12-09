@@ -3,6 +3,7 @@ import Link from "next/link";
 import { getJobPostings, getSubdomainConfig } from "@atpdev/database";
 import { JobSearchHero } from "@/components/JobSearchHero";
 import { JobCard } from "@/components/JobCard";
+import { ProgressiveJobsGrid } from "@/components/ProgressiveJobsGrid";
 import { RegionesGrid } from "@/components/RegionesGrid";
 import WhatsAppSubscribeWidget from "@/components/WhatsAppSubscribeWidget";
 import { AdBannerSlot } from "@/components/AdBannerSlot";
@@ -104,6 +105,7 @@ export default async function HomePage() {
   });
 
   const featuredJobs = sortedActive.slice(0, 12);
+  const initialHomeJobs = featuredJobs.slice(0, 6);
   const totalVacancies = activeJobs.reduce(
     (acc, curr) => acc + (curr.vacancies_count || 1),
     0
@@ -308,7 +310,7 @@ export default async function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {featuredJobs.slice(0, 3).map((job) => (
+            {initialHomeJobs.slice(0, 3).map((job) => (
               <JobCard key={job.id} job={job} />
             ))}
 
@@ -317,19 +319,28 @@ export default async function HomePage() {
               <AdBannerSlot type="in-feed" />
             </div>
 
-            {featuredJobs.slice(3).map((job) => (
+            {initialHomeJobs.slice(3).map((job) => (
               <JobCard key={job.id} job={job} />
             ))}
           </div>
+
+          <ProgressiveJobsGrid
+            mode="featured"
+            initialOffset={initialHomeJobs.length}
+            batchSize={6}
+            totalAvailable={sortedActive.length}
+            gridColsClass="grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+            exploreAllHref="/empleos"
+          />
         </section>
 
         {/* Regional Department Grid (Real Counts) */}
-        <section>
+        <section className="cv-section">
           <RegionesGrid regionCounts={regionCounts} />
         </section>
 
         {/* International Remote Jobs Banner (High-Value Global Talent Track) */}
-        <section className="rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/8 p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-sm">
+        <section className="cv-section rounded-2xl bg-white dark:bg-[#111827] border border-slate-200 dark:border-white/8 p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 shadow-sm">
           <div className="flex items-start gap-4 max-w-2xl">
             <div className="w-11 h-11 rounded-xl bg-sky-50 dark:bg-sky-950/50 border border-sky-200 dark:border-sky-800/60 text-sky-700 dark:text-sky-400 flex items-center justify-center shrink-0">
               <Globe size={22} />
@@ -362,7 +373,7 @@ export default async function HomePage() {
         </section>
 
         {/* Asymmetric Career Toolkit Section (Breaks Card-Kit Monotony) */}
-        <section className="space-y-6">
+        <section className="cv-section space-y-6">
           <div className="pb-3 border-b border-slate-200 dark:border-white/8">
             <h2 className="text-xl sm:text-2xl font-extrabold font-display text-slate-900 dark:text-white tracking-tight">
               Suite gratuita para preparar tu postulación
@@ -442,7 +453,7 @@ export default async function HomePage() {
         </section>
 
         {/* Job Alerts Subscription Widget */}
-        <section>
+        <section className="cv-section">
           <WhatsAppSubscribeWidget
             whatsappEnabled={config.modules?.whatsapp_channel_enabled ?? true}
             telegramEnabled={config.modules?.telegram_channel_enabled ?? true}
@@ -462,7 +473,7 @@ export default async function HomePage() {
         </section>
 
         {/* Editorial Guides Section */}
-        <section className="space-y-6">
+        <section className="cv-section space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-3 border-b border-slate-200 dark:border-white/8">
             <div>
               <h2 className="text-xl sm:text-2xl font-extrabold font-display text-slate-900 dark:text-white tracking-tight">
@@ -521,7 +532,7 @@ export default async function HomePage() {
         </section>
 
         {/* Interactive FAQ & Editorial Trust Split */}
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-2">
+        <section className="cv-section grid grid-cols-1 lg:grid-cols-12 gap-8 pt-2">
           <div className="lg:col-span-4 space-y-3">
             <h2 className="text-xl sm:text-2xl font-extrabold font-display text-slate-900 dark:text-white tracking-tight">
               Preguntas frecuentes

@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getJobPostings, JobPosting } from '@atpdev/database';
+import { resolveEntityLogoCandidates } from '@/lib/logoResolver';
 
 export const dynamic = 'force-dynamic';
 
@@ -302,7 +303,10 @@ export async function POST(req: Request) {
         detectedRegion: candidateRegion,
         topKeywords: detectedKeywords
       },
-      recommendations: recommendations.slice(0, 36)
+      recommendations: recommendations.slice(0, 36).map((rec) => {
+        const resolved = resolveEntityLogoCandidates(rec.job.entity_name, rec.job.entity_logo)[0];
+        return resolved ? { ...rec, job: { ...rec.job, entity_logo: resolved } } : rec;
+      })
     });
   } catch (err: any) {
     console.error('Error in /api/ai/match-cv:', err);

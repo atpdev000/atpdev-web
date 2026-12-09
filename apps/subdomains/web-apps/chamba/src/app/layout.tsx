@@ -31,6 +31,7 @@ const publicSans = Public_Sans({
   subsets: ["latin"],
   variable: "--font-inter",
   display: "swap",
+  preload: false,
 });
 
 const ibmPlexMono = IBM_Plex_Mono({
@@ -38,6 +39,7 @@ const ibmPlexMono = IBM_Plex_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
   display: "swap",
+  preload: false,
 });
 
 function getPeruYear(): number {
@@ -242,12 +244,10 @@ export default function RootLayout({
       className={`${theme.theme_mode === 'light' ? 'light' : 'dark'} ${outfit.variable} ${publicSans.variable} ${ibmPlexMono.variable}`}
     >
       <head>
-        {/* Core Web Vitals Resource Hints */}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossOrigin="anonymous" />
+        {/* Core Web Vitals Resource Hints (fonts self-hosted by next/font; keep only lightweight DNS hints) */}
         <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com" />
         <link rel="dns-prefetch" href="https://www.googletagmanager.com" />
+        <link rel="dns-prefetch" href="https://www.clarity.ms" />
 
         {/* Dynamic Subdomain Theme Custom Properties */}
         <style dangerouslySetInnerHTML={{
@@ -388,51 +388,6 @@ export default function RootLayout({
         suppressHydrationWarning={true}
         className="bg-[#f7f8fa] dark:bg-[#090e1a] text-slate-900 dark:text-slate-50 antialiased transition-colors"
       >
-        {/* Anti-Extension Hydration Sanitizer: elimina atributos inyectados por extensiones del navegador (Bitdefender, UrbanVPN, LastPass, etc.) antes de la hidratación de React */}
-        <Script
-          id="anti-extension-hydration"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                var badAttrs = ['bis_skin_checked', 'bis_register', 'cz-shortcut-listen', 'fdprocessedid'];
-                function sanitize(el) {
-                  if (!el || el.nodeType !== 1) return;
-                  for (var i = 0; i < badAttrs.length; i++) {
-                    if (el.hasAttribute(badAttrs[i])) el.removeAttribute(badAttrs[i]);
-                  }
-                  var attrs = el.attributes;
-                  if (attrs) {
-                    for (var j = attrs.length - 1; j >= 0; j--) {
-                      var n = attrs[j].name;
-                      if (n.indexOf('__processed_') === 0 || n.indexOf('bis_') === 0) {
-                        el.removeAttribute(n);
-                      }
-                    }
-                  }
-                }
-                if (typeof document !== 'undefined') {
-                  sanitize(document.body);
-                  var all = document.querySelectorAll('*');
-                  for (var k = 0; k < all.length; k++) sanitize(all[k]);
-                  try {
-                    var obs = new MutationObserver(function(muts) {
-                      for (var m = 0; m < muts.length; m++) {
-                        var mut = muts[m];
-                        if (mut.type === 'attributes') sanitize(mut.target);
-                        else if (mut.type === 'childList') {
-                          for (var p = 0; p < mut.addedNodes.length; p++) sanitize(mut.addedNodes[p]);
-                        }
-                      }
-                    });
-                    obs.observe(document.documentElement, { attributes: true, childList: true, subtree: true });
-                    setTimeout(function() { try { obs.disconnect(); } catch (e) {} }, 3500);
-                  } catch (e) {}
-                }
-              })();
-            `
-          }}
-        />
         {/* Google Consent Mode v2 Default Signals (AdSense & GA4 Compliance) */}
         <Script
           id="google-consent-mode-default"
@@ -453,7 +408,7 @@ export default function RootLayout({
           }}
         />
 
-        {/* Google Analytics 4 (GA4) & Google Tag (GTM) */}
+        {/* Google Analytics 4 (GA4) & Google Tag (GTM) — deferred past LCP via lazyOnload */}
         {gaId && (
           <>
             <Script
@@ -463,9 +418,9 @@ export default function RootLayout({
                   ? `https://www.googletagmanager.com/gtm.js?id=${gaId}`
                   : `https://www.googletagmanager.com/gtag/js?id=${gaId}`
               }
-              strategy="afterInteractive"
+              strategy="lazyOnload"
             />
-            <Script id="google-tags-init" strategy="afterInteractive">
+            <Script id="google-tags-init" strategy="lazyOnload">
               {`
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
@@ -477,11 +432,11 @@ export default function RootLayout({
           </>
         )}
 
-        {/* Microsoft Clarity Behavioral Analytics */}
+        {/* Microsoft Clarity Behavioral Analytics — deferred past LCP via lazyOnload */}
         {clarityId && (
           <Script
             id="microsoft-clarity-init"
-            strategy="afterInteractive"
+            strategy="lazyOnload"
             dangerouslySetInnerHTML={{
               __html: `
                 (function(c,l,a,r,i,t,y){
@@ -526,7 +481,7 @@ export default function RootLayout({
           <main className="min-h-[calc(100vh-180px)]">{children}</main>
 
           {/* Global Footer (Google AdSense & E-E-A-T Compliant) */}
-          <footer className="bg-white dark:bg-[#060a14] border-t border-slate-200 dark:border-white/8 py-14 px-4 sm:px-6 lg:px-8 mt-20 text-slate-600 dark:text-slate-400 text-xs transition-colors">
+          <footer className="cv-footer bg-white dark:bg-[#060a14] border-t border-slate-200 dark:border-white/8 py-14 px-4 sm:px-6 lg:px-8 mt-20 text-slate-600 dark:text-slate-400 text-xs transition-colors">
             <div className="max-w-7xl mx-auto space-y-10">
               <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
 
