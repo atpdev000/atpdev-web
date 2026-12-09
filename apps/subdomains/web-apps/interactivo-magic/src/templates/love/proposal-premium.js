@@ -59,7 +59,7 @@ export const PROPOSAL_PREMIUM_TEMPLATE = `<!DOCTYPE html>
     <div class="audio-player" id="audio-ui" style="display: none;"><div class="play-pause" id="audio-toggle">▶</div><div style="color: white; font-size: 0.8rem; font-weight: 600;">Audio Mágico</div></div>
     <audio id="native-audio" src="{{audio_src}}" loop></audio>
     <div id="yt-player" style="position:fixed; top:-100px; opacity:0;"></div>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script>
         (function() {
             const hasAudio = '{{has_audio}}' === 'true';
@@ -120,8 +120,13 @@ export const PROPOSAL_PREMIUM_TEMPLATE = `<!DOCTYPE html>
             };
             noBtn.onmouseover = moveNo; noBtn.ontouchstart = (e) => { e.preventDefault(); moveNo(); }; noBtn.onclick = (e) => { e.preventDefault(); moveNo(); };
             document.getElementById('yesBtn').onclick = function() {
-                document.getElementById('mainCard').style.display = 'none'; document.getElementById('success').classList.add('visible');
-                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#ff416c', '#ff4b2b', '#ffcc00'] });
+                document.getElementById('mainCard').style.display = 'none';
+                const extraEl = document.querySelector('.extra-msg');
+                if (extraEl && !extraEl.textContent.trim()) extraEl.textContent = '¡Sabía que dirías que sí! 💖';
+                document.getElementById('success').classList.add('visible');
+                if (typeof confetti === 'function') {
+                    confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#ff416c', '#ff4b2b', '#ffcc00'] });
+                }
             };
         })();
     </script>

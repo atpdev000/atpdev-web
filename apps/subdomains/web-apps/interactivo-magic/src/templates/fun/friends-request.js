@@ -228,7 +228,7 @@ export const FRIENDS_REQUEST_TEMPLATE = `<!DOCTYPE html>
         <div class="card">
             <h1 class="question">¿Podemos volver a ser amig@s? 🥺💖</h1>
             <div class="photo-area">
-                <img id="main-photo" src="{{image_src}}" onerror="this.src='https://media.tenor.com/XU684T4zQ_4AAAAC/penguin-crying.gif'">
+                <img id="main-photo" src="{{image_src}}" alt="Gatito tierno">
             </div>
             <div class="btns">
                 <button id="noBtn">No 😢</button>
@@ -241,7 +241,7 @@ export const FRIENDS_REQUEST_TEMPLATE = `<!DOCTYPE html>
         <div class="card">
             <div class="sender-tag">De: {{sender}}</div>
             <h2 class="success-title">¡SIII! ✨💖</h2>
-            <img id="success-photo" src="{{img2}}" class="victory-img" onerror="this.src='{{image_src}}'; this.onerror=function(){this.src='https://media.tenor.com/_q1fJ7eXRE8AAAAd/love-penguin.gif'}">
+            <img id="success-photo" src="{{img2}}" alt="Amigos" class="victory-img">
             <div style="color: var(--primary); font-size: 1.3rem; font-weight: 800; margin-bottom: 1rem;">{{extra_text}}</div>
             <p style="color: #666; font-weight: 500; line-height: 1.5;">{{message}}</p>
             <div style="font-size: 3rem; margin-top: 1.5rem;">🐱✨🎈</div>
@@ -257,22 +257,51 @@ export const FRIENDS_REQUEST_TEMPLATE = `<!DOCTYPE html>
     <audio id="player" src="{{audio_src}}" loop></audio>
     <div id="yt-wrap" style="display:none"><div id="yt-player"></div></div>
 
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script>
         (function() {
+            function makeKittyArt(mood) {
+                const bg = mood === 'happy' ? '#fff0f6' : (mood === 'crying' ? '#f0f4ff' : '#fff5f9');
+                const tear = mood === 'crying'
+                    ? '<ellipse cx="112" cy="176" rx="7" ry="15" fill="#60a5fa"/><ellipse cx="188" cy="176" rx="7" ry="15" fill="#60a5fa"/>'
+                    : (mood === 'sad' ? '<ellipse cx="114" cy="172" rx="5" ry="9" fill="#93c5fd"/>' : '');
+                const mouth = mood === 'happy'
+                    ? '<path d="M134 176 Q150 196 166 176" fill="none" stroke="#ff4d94" stroke-width="5" stroke-linecap="round"/>'
+                    : '<path d="M138 186 Q150 176 162 186" fill="none" stroke="#6b7280" stroke-width="4" stroke-linecap="round"/>';
+                const deco = mood === 'happy'
+                    ? '<text x="48" y="76" font-size="34">💖</text><text x="220" y="76" font-size="32">✨</text><text x="225" y="230" font-size="30">🌸</text>'
+                    : '<text x="218" y="78" font-size="30">🥺</text>';
+                const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">' +
+                    '<rect width="300" height="300" rx="36" fill="' + bg + '"/>' +
+                    '<polygon points="84,122 104,64 138,104" fill="#ffb7c5" stroke="#ff85a1" stroke-width="4"/>' +
+                    '<polygon points="216,122 196,64 162,104" fill="#ffb7c5" stroke="#ff85a1" stroke-width="4"/>' +
+                    '<circle cx="150" cy="162" r="78" fill="#ffffff" stroke="#ffd1dc" stroke-width="5"/>' +
+                    '<circle cx="122" cy="150" r="14" fill="#1f2937"/><circle cx="127" cy="145" r="5" fill="#fff"/><circle cx="118" cy="154" r="2.5" fill="#fff"/>' +
+                    '<circle cx="178" cy="150" r="14" fill="#1f2937"/><circle cx="183" cy="145" r="5" fill="#fff"/><circle cx="174" cy="154" r="2.5" fill="#fff"/>' +
+                    '<ellipse cx="102" cy="170" rx="12" ry="7" fill="#ff85a1" opacity="0.55"/>' +
+                    '<ellipse cx="198" cy="170" rx="12" ry="7" fill="#ff85a1" opacity="0.55"/>' +
+                    '<polygon points="144,166 156,166 150,173" fill="#ff4d94"/>' +
+                    tear + mouth + deco +
+                    '</svg>';
+                return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+            }
+
             const noBtn = document.getElementById('noBtn');
             const yesBtn = document.getElementById('yesBtn');
             const mainImg = document.getElementById('main-photo');
+            const successImg = document.getElementById('success-photo');
             const fallbackGifs = {
-                sad: "https://media.tenor.com/v8tT9L3NksUAAAAC/sad-hamster-hamster.gif",
-                crying: "https://media.tenor.com/2X87W6w_S0kAAAAd/puss-in-boots-puss-in-boots-eyes.gif",
-                happy: "https://media.tenor.com/9v_69DkXWToAAAAC/happy-cat-jumping.gif"
+                sad: makeKittyArt('sad'),
+                crying: makeKittyArt('crying'),
+                happy: makeKittyArt('happy')
             };
 
-            // Fix photo paths if empty
-            const hasInitialImg = '{{image_src}}' && !'{{image_src}}'.includes('{{');
-            const hasSecondImg = '{{img2}}' && !'{{img2}}'.includes('{{');
-            if(!hasInitialImg) mainImg.src = fallbackGifs.sad;
+            const hasInitialImg = '{{image_src}}'.trim().length > 0 && !'{{image_src}}'.includes('{{');
+            const hasSecondImg = '{{img2}}'.trim().length > 0 && !'{{img2}}'.includes('{{');
+            mainImg.onerror = function() { this.onerror = null; this.src = fallbackGifs.sad; };
+            successImg.onerror = function() { this.onerror = null; this.src = hasInitialImg ? '{{image_src}}' : fallbackGifs.happy; };
+            if (!hasInitialImg) mainImg.src = fallbackGifs.sad;
+            if (!hasSecondImg) successImg.src = hasInitialImg ? '{{image_src}}' : fallbackGifs.happy;
 
             let level = 0;
             let scale = 1;
@@ -316,8 +345,10 @@ export const FRIENDS_REQUEST_TEMPLATE = `<!DOCTYPE html>
                 const colors = ['#ff4d94', '#ff85a1', '#ffffff'];
 
                 (function frame() {
-                    confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: colors });
-                    confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: colors });
+                    if (typeof confetti === 'function') {
+                        confetti({ particleCount: 3, angle: 60, spread: 55, origin: { x: 0 }, colors: colors });
+                        confetti({ particleCount: 3, angle: 120, spread: 55, origin: { x: 1 }, colors: colors });
+                    }
                     if (Date.now() < end) requestAnimationFrame(frame);
                 }());
 

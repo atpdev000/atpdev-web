@@ -38,7 +38,7 @@ export const DEDICATE_SONG_TEMPLATE = `<!DOCTYPE html>
 </head>
 <body>
     <div class="bg-container">
-        <img class="bg-image" src="{{image_src}}" id="main-bg" alt="Fondo" onerror="this.src='https://images.unsplash.com/photo-1514525253361-bee8d48700ef?q=80&w=2071&auto=format&fit=crop'">
+        <img class="bg-image" src="{{image_src}}" id="main-bg" alt="Fondo musical">
         <div class="bg-overlay"></div>
     </div>
     <div class="hearts-container" id="hearts"></div>
@@ -65,15 +65,35 @@ export const DEDICATE_SONG_TEMPLATE = `<!DOCTYPE html>
             </div>
         </div>
         <div class="lyrics-container">
-            <span class="lyrics-label">Lyrics</span>
+            <span class="lyrics-label">Letra · Dedicada por {{sender}}</span>
             <div class="lyrics-text" id="lyrics-display">MIRA LO QUE PREPARÉ PARA TI... ✨</div>
         </div>
     </div>
     <audio id="bg-audio" src="{{audio_src}}" loop></audio>
     <div id="yt-player"></div>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script>
         (function() {
+            const fallbackBgSvg = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+                '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200">' +
+                '<defs><radialGradient id="a" cx="30%" cy="28%" r="70%"><stop offset="0%" stop-color="#c81e5c" stop-opacity="0.85"/><stop offset="55%" stop-color="#2a1045"/><stop offset="100%" stop-color="#07050d"/></radialGradient>' +
+                '<radialGradient id="b" cx="75%" cy="72%" r="60%"><stop offset="0%" stop-color="#f59e0b" stop-opacity="0.38"/><stop offset="100%" stop-color="transparent"/></radialGradient></defs>' +
+                '<rect width="900" height="1200" fill="url(#a)"/><rect width="900" height="1200" fill="url(#b)"/>' +
+                '<circle cx="450" cy="360" r="190" fill="rgba(10,8,18,0.75)" stroke="rgba(255,255,255,0.18)" stroke-width="4"/>' +
+                '<circle cx="450" cy="360" r="140" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>' +
+                '<circle cx="450" cy="360" r="95" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="2"/>' +
+                '<circle cx="450" cy="360" r="52" fill="#e12d6c"/><circle cx="450" cy="360" r="14" fill="#07050d"/></svg>'
+            );
+            const mainBg = document.getElementById('main-bg');
+            if (mainBg) {
+                mainBg.onerror = function() { this.onerror = null; this.src = fallbackBgSvg; };
+                if (!mainBg.getAttribute('src') || mainBg.getAttribute('src').includes('{{')) {
+                    mainBg.src = fallbackBgSvg;
+                }
+            }
+            const extraEl = document.getElementById('display-extra');
+            if (extraEl && !extraEl.textContent.trim()) extraEl.textContent = 'Para ti con amor';
+
             const hasAudio = '{{has_audio}}' === 'true';
             const youtubeId = "{{youtube_id}}".replace(/[{}]/g, '');
             const lyricsMsg = "{{message}}";

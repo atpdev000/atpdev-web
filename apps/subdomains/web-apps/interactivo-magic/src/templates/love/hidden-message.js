@@ -26,10 +26,11 @@ export const HIDDEN_MESSAGE_TEMPLATE = `<!DOCTYPE html>
             position: absolute;
             inset: 0;
             z-index: 1;
+            background: radial-gradient(circle at 30% 25%, #5b1046 0%, #1d0c3a 48%, #07040e 100%);
             background-size: cover;
             background-position: center;
-            background-image: url('{{image_src}}');
-            filter: brightness(0.7);
+            background-image: url('{{image_src}}'), radial-gradient(circle at 30% 25%, #5b1046 0%, #1d0c3a 48%, #07040e 100%);
+            filter: brightness(0.75);
             opacity: 1;
         }
 
@@ -178,15 +179,15 @@ export const HIDDEN_MESSAGE_TEMPLATE = `<!DOCTYPE html>
 </head>
 <body>
 
-    <div id="intro-overlay">
-        <button class="btn-open" onclick="startExperience()">Abre la sorpresa 🤭</button>
+    <div id="intro-overlay" onclick="startExperience()">
+        <button class="btn-open" onclick="event.stopPropagation(); startExperience()">Abre la sorpresa 🤭</button>
     </div>
 
     <div class="reveal-background" id="reveal-bg"></div>
     
     <div class="neon-content" id="neon-content">
         <div style="font-size: 0.78rem; font-weight: 800; color: rgba(255,255,255,0.75); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 6px;">PARA: {{name}}</div>
-        <div class="neon-text">{{extra_text}}</div>
+        <div class="neon-text" id="neon-title-el">{{extra_text}}</div>
         <div class="special-message">{{message}}</div>
         <div class="sender-info">CON AMOR: {{sender}}</div>
     </div>
@@ -222,6 +223,8 @@ export const HIDDEN_MESSAGE_TEMPLATE = `<!DOCTYPE html>
         
         let width, height;
         let isStarted = false;
+        const neonTitleEl = document.getElementById('neon-title-el');
+        if (neonTitleEl && !neonTitleEl.textContent.trim()) neonTitleEl.textContent = 'TE QUIERO ✨';
 
         class Heart {
             constructor() {

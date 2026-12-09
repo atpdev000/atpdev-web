@@ -75,7 +75,7 @@ export const MARVEL_BOOK_TEMPLATE = `<!DOCTYPE html>
             <div class="front cover">
                 <h1>{{message}}</h1>
                 <div class="cover-sticker">CON AMOR</div>
-                <div class="marvel-logo-area" style="display: {{image_display}}"><img src="{{image_src}}" alt="Cover" onerror="this.src='https://i.imgur.com/rN7Yv4T.png'"></div>
+                <div class="marvel-logo-area" style="display: {{image_display}}"><img src="{{image_src}}" alt="Cover" onerror="this.onerror=null;this.parentElement.style.display='none'"></div>
                 <div style="margin-top: 2rem; font-family: 'Bangers'; font-size: 1.2rem; color: #ffd700; letter-spacing: 2px;">{{sender}} & {{name}}</div>
             </div>
             <div class="back inner-page decorative-back">
@@ -224,7 +224,13 @@ export const MARVEL_BOOK_TEMPLATE = `<!DOCTYPE html>
             }
         }
 
-        (function initPages() { document.querySelectorAll('.page').forEach((p, i, a) => p.style.zIndex = a.length - i); })();
+        (function initPages() {
+            document.querySelectorAll('.page').forEach((p, i, a) => p.style.zIndex = a.length - i);
+            const coverImg = document.querySelector('.marvel-logo-area img');
+            if (coverImg && !coverImg.getAttribute('src')) {
+                coverImg.parentElement.style.display = 'none';
+            }
+        })();
         
         document.getElementById('play-btn').onclick = (e) => {
             e.stopPropagation();

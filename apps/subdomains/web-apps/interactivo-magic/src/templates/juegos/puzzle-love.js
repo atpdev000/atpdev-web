@@ -1,4 +1,4 @@
-﻿export const PUZZLE_LOVE_TEMPLATE = `<!DOCTYPE html>
+export const PUZZLE_LOVE_TEMPLATE = `<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -133,13 +133,13 @@
 
     <div id="game-ui">
         <div class="game-header">
-            <h1>¡Reconstruye el Momento! 💫</h1>
+            <h1>¡Reconstruye el Momento, {{name}}! 💫</h1>
             <p>Desliza las piezas de tu foto</p>
         </div>
         <div class="puzzle-container" id="p-container">
             <div class="reference-label">REFERENCIA</div>
             <div class="reference-img">
-                <img src="{{image_src}}" alt="Imagen de referencia">
+                <img id="ref-img" src="{{image_src}}" alt="Imagen de referencia">
             </div>
             <div class="puzzle-board" id="board"></div>
         </div>
@@ -147,9 +147,9 @@
 
     <div class="message-box" id="win-ui">
         <div class="photo-reveal">
-            <img src="{{image_src}}" alt="Foto Completa">
+            <img id="win-img" src="{{image_src}}" alt="Foto Completa">
         </div>
-        <h2 class="win-title">¡LO LOGRASTE! 😍</h2>
+        <h2 class="win-title" id="win-title-el">{{extra_text}}</h2>
         <div class="win-msg">{{message}}</div>
         <p style="color:rgba(255,255,255,0.4); text-transform:uppercase; letter-spacing:2px; font-size:0.8rem;">De tu amor:</p>
         <div class="win-sender">{{sender}}</div>
@@ -252,7 +252,28 @@
 
         // Puzzle Logic
         const board = document.getElementById('board');
-        const imgSrc = "{{image_src}}";
+        const fallbackPuzzleSvg = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">' +
+            '<defs><linearGradient id="pg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff4d94"/><stop offset="50%" stop-color="#7c1d6f"/><stop offset="100%" stop-color="#1e1b4b"/></linearGradient></defs>' +
+            '<rect width="320" height="320" fill="url(#pg)"/>' +
+            '<circle cx="70" cy="70" r="24" fill="rgba(255,215,0,0.35)"/><circle cx="255" cy="95" r="18" fill="rgba(255,255,255,0.2)"/>' +
+            '<path d="M160 250 C70 185 52 125 96 90 C124 68 150 86 160 112 C170 86 196 68 224 90 C268 125 250 185 160 250 Z" fill="#fff" opacity="0.92"/>' +
+            '<text x="160" y="168" font-size="34" font-family="sans-serif" font-weight="900" text-anchor="middle" fill="#e12d6c">AMOR</text></svg>'
+        );
+        const rawImgSrc = "{{image_src}}".trim();
+        const imgSrc = (rawImgSrc && !rawImgSrc.includes('{{')) ? rawImgSrc : fallbackPuzzleSvg;
+        const refImgEl = document.getElementById('ref-img');
+        const winImgEl = document.getElementById('win-img');
+        if (refImgEl) {
+            refImgEl.onerror = function() { this.onerror = null; this.src = fallbackPuzzleSvg; };
+            refImgEl.src = imgSrc;
+        }
+        if (winImgEl) {
+            winImgEl.onerror = function() { this.onerror = null; this.src = fallbackPuzzleSvg; };
+            winImgEl.src = imgSrc;
+        }
+        const winTitleEl = document.getElementById('win-title-el');
+        if (winTitleEl && !winTitleEl.textContent.trim()) winTitleEl.textContent = '¡LO LOGRASTE! 😍';
         let state = [0, 1, 2, 3, 4, 5, 6, 7, 8]; // 8 is the empty one
         
         function shuffle(array) {

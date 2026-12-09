@@ -233,7 +233,7 @@ export const FORGIVE_ME_PENGUINS_TEMPLATE = `<!DOCTYPE html>
         <div class="card" id="main-card">
             <!-- Cover Photo Area -->
             <div class="photo-container" id="cover-area">
-                <img id="cover-photo" src="{{image_src}}" class="img-block" onerror="this.src='https://media.tenor.com/XU684T4zQ_4AAAAC/penguin-crying.gif'">
+                <img id="cover-photo" src="{{image_src}}" alt="Pingüino tierno" class="img-block">
             </div>
             
             <div class="message">Dame otra oportunidad 💐</div>
@@ -250,7 +250,7 @@ export const FORGIVE_ME_PENGUINS_TEMPLATE = `<!DOCTYPE html>
             <h2 class="victory-msg">¡GRACIAS! ❤️</h2>
             
             <!-- Result Photo Area -->
-            <img src="{{img2}}" class="victory-photo-circle" id="result-photo" onerror="this.src='{{image_src}}'; this.onerror=function(){this.src='https://media.tenor.com/_q1fJ7eXRE8AAAAd/love-penguin.gif'}">
+            <img src="{{img2}}" class="victory-photo-circle" id="result-photo" alt="Gracias">
             
             <div class="message" style="color: #333; margin-top: 1.5rem;">{{extra_text}}</div>
             <p style="color: rgba(0,0,0,0.5); font-style: italic; max-width: 300px; margin: 0 auto;">{{message}}</p>
@@ -266,17 +266,55 @@ export const FORGIVE_ME_PENGUINS_TEMPLATE = `<!DOCTYPE html>
     <audio id="player" src="{{audio_src}}" loop></audio>
     <div id="yt-wrap" style="display:none"><div id="yt-player"></div></div>
 
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script>
+        function makePenguinArt(mood) {
+            const bg = mood === 'happy' ? '#fff0f6' : (mood === 'crying' ? '#eef5ff' : '#fff5f8');
+            const cheek = mood === 'happy' ? '#ff5c8a' : '#ff9ebb';
+            const tears = mood === 'crying'
+                ? '<ellipse cx="115" cy="148" rx="7" ry="14" fill="#60a5fa"/><ellipse cx="185" cy="148" rx="7" ry="14" fill="#60a5fa"/><ellipse cx="110" cy="175" rx="5" ry="9" fill="#93c5fd"/><ellipse cx="190" cy="175" rx="5" ry="9" fill="#93c5fd"/>'
+                : (mood === 'sad' ? '<ellipse cx="118" cy="146" rx="5" ry="9" fill="#93c5fd"/>' : '');
+            const hearts = mood === 'happy'
+                ? '<text x="58" y="82" font-size="34">💖</text><text x="218" y="78" font-size="30">✨</text><text x="225" y="155" font-size="28">❤️</text>'
+                : '<text x="216" y="82" font-size="30">💔</text>';
+            const mouth = mood === 'happy'
+                ? '<path d="M138 145 Q150 162 162 145 Z" fill="#ff9f1c"/>'
+                : '<path d="M138 152 Q150 140 162 152 Z" fill="#ff9f1c"/>';
+            const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">' +
+                '<rect width="300" height="300" rx="36" fill="' + bg + '"/>' +
+                '<ellipse cx="150" cy="252" rx="76" ry="16" fill="rgba(0,0,0,0.08)"/>' +
+                '<ellipse cx="150" cy="168" rx="76" ry="86" fill="#2b2d42"/>' +
+                '<ellipse cx="150" cy="184" rx="54" ry="66" fill="#ffffff"/>' +
+                '<ellipse cx="80" cy="176" rx="20" ry="44" transform="rotate(18 80 176)" fill="#2b2d42"/>' +
+                '<ellipse cx="220" cy="176" rx="20" ry="44" transform="rotate(-18 220 176)" fill="#2b2d42"/>' +
+                '<ellipse cx="122" cy="246" rx="22" ry="12" fill="#ff9f1c"/>' +
+                '<ellipse cx="178" cy="246" rx="22" ry="12" fill="#ff9f1c"/>' +
+                '<circle cx="124" cy="128" r="12" fill="#111827"/><circle cx="128" cy="124" r="4" fill="#fff"/>' +
+                '<circle cx="176" cy="128" r="12" fill="#111827"/><circle cx="180" cy="124" r="4" fill="#fff"/>' +
+                '<ellipse cx="105" cy="144" rx="12" ry="7" fill="' + cheek + '" opacity="0.65"/>' +
+                '<ellipse cx="195" cy="144" rx="12" ry="7" fill="' + cheek + '" opacity="0.65"/>' +
+                tears + mouth + hearts +
+                '</svg>';
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+
         const penguinGifs = {
-            sad: "https://media.tenor.com/XU684T4zQ_4AAAAC/penguin-crying.gif",
-            crying: "https://media.tenor.com/yO8_M8W_pBAAAAAC/penguin-cry.gif",
-            happy: "https://media.tenor.com/_q1fJ7eXRE8AAAAd/love-penguin.gif"
+            sad: makePenguinArt('sad'),
+            crying: makePenguinArt('crying'),
+            happy: makePenguinArt('happy')
         };
 
         const noBtn = document.getElementById('noBtn');
         const yesBtn = document.getElementById('yesBtn');
         const coverImg = document.getElementById('cover-photo');
+        const resultImg = document.getElementById('result-photo');
+
+        const hasCover = '{{image_src}}'.trim().length > 0 && !'{{image_src}}'.includes('{{');
+        const hasSecond = '{{img2}}'.trim().length > 0 && !'{{img2}}'.includes('{{');
+        coverImg.onerror = function() { this.onerror = null; this.src = penguinGifs.sad; };
+        resultImg.onerror = function() { this.onerror = null; this.src = hasCover ? '{{image_src}}' : penguinGifs.happy; };
+        if (!hasCover) coverImg.src = penguinGifs.sad;
+        if (!hasSecond) resultImg.src = hasCover ? '{{image_src}}' : penguinGifs.happy;
 
         let level = 0;
         let scale = 1;
@@ -316,7 +354,9 @@ export const FORGIVE_ME_PENGUINS_TEMPLATE = `<!DOCTYPE html>
                 const timeLeft = animationEnd - Date.now();
                 if (timeLeft <= 0) return clearInterval(interval);
                 const pc = 45 * (timeLeft / duration);
-                confetti({...defaults, particleCount: pc, origin: { x: Math.random(), y: Math.random() - 0.2 }});
+                if (typeof confetti === 'function') {
+                    confetti({...defaults, particleCount: pc, origin: { x: Math.random(), y: Math.random() - 0.2 }});
+                }
             }, 250);
 
             if ('{{has_audio}}' === 'true') toggleMusic(true);

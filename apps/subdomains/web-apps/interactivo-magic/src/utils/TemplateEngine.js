@@ -2,18 +2,34 @@ import saveAsPkg from 'file-saver';
 const saveAs = saveAsPkg?.saveAs || saveAsPkg;
 
 const LIGHT_TEMPLATE_IDS = new Set([
+    'forgive-cats',
     'forgive-me-cats',
+    'forgive-penguins',
     'forgive-me-penguins',
     'perdon-penguins',
     'friends-request',
     'be-friends',
     'ruleta-love',
+    'love-cert',
     'love-certificate',
+    'vitamins',
     'love-vitamins',
+    'our-year',
     'our-year-collage',
+    'christmas',
     'christmas-tree',
     'christmas-tree-photos',
 ]);
+
+const DEFAULT_FALLBACK_PHOTO_SVG =
+    'data:image/svg+xml;charset=utf-8,' +
+    encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">' +
+        '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ff4d94"/><stop offset="100%" stop-color="#7c1d6f"/></linearGradient></defs>' +
+        '<rect width="400" height="400" fill="url(#g)"/>' +
+        '<circle cx="200" cy="200" r="110" fill="rgba(255,255,255,0.14)"/>' +
+        '<text x="200" y="222" font-size="96" text-anchor="middle" fill="#fff">💖</text></svg>'
+    );
 
 const DEFAULT_AUDIO_URL = 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3';
 
@@ -118,7 +134,12 @@ const extractYoutubeId = (url) => {
 const TemplateEngine = {
     render: (templateHtml, data = {}) => {
         if (!templateHtml || typeof templateHtml !== 'string') return '';
-        let finalHtml = templateHtml;
+        let finalHtml = templateHtml
+            // Never let external CDN confetti/YouTube scripts block inline onclick handlers on slow networks
+            .replace(
+                /<script(\s+src="https:\/\/(?:cdn\.jsdelivr\.net\/npm\/canvas-confetti[^"]*|www\.youtube\.com\/iframe_api)")><\/script>/gi,
+                '<script async$1></script>'
+            );
 
         const tid = data.t || data.templateId || '';
         const isLightTheme = LIGHT_TEMPLATE_IDS.has(tid);
@@ -128,10 +149,12 @@ const TemplateEngine = {
             ? `
     <meta name="color-scheme" content="light only">
     <style>:root { color-scheme: light only; }</style>
+    <script>window.confetti = window.confetti || function(){};</script>
         `
             : `
     <meta name="color-scheme" content="dark only">
     <style>:root { color-scheme: dark only; } html { background-color: #05020a; }</style>
+    <script>window.confetti = window.confetti || function(){};</script>
         `;
 
         if (finalHtml.includes('</head>')) {
@@ -226,7 +249,7 @@ const TemplateEngine = {
     </div>`;
 
             const giftScript = `
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script>
         function openMagicGift() {
             const overlay = document.getElementById('magic-gift-overlay');
@@ -455,7 +478,7 @@ const TemplateEngine = {
                 if (item && item.type === 'image') {
                     const frameClass = tid === 'marvel-book' ? 'pixel-frame' : 'photo-frame';
                     const processedItemSrc = escapeHtmlAttrUrl(
-                        sanitizeUrl(fixImageUrl(item.content || ''), 'image') || 'https://i.imgur.com/rN7Yv4T.png'
+                        sanitizeUrl(fixImageUrl(item.content || ''), 'image') || DEFAULT_FALLBACK_PHOTO_SVG
                     );
                     itemHtml = `
                         <div class="${frameClass}">

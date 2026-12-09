@@ -216,23 +216,23 @@ export const OUR_YEAR_COLLAGE_TEMPLATE = `<!DOCTYPE html>
     <div class="confetti-overlay"></div>
 
     <header class="header">
-        <h1>Nuestro Año <span class="heart-icon">💖</span> {{extra_text}}</h1>
+        <h1>Nuestro Año <span class="heart-icon">💖</span> <span id="year-label">{{extra_text}}</span></h1>
     </header>
 
     <div class="year-grid" id="year-grid">
         <!-- 12 months -->
-        <div class="month-item"><img id="img-0" src="{{item_0_url}}" onerror="this.src='https://placehold.co/400x400/ff4d94/white?text=Enero'"><div class="month-label">Enero</div></div>
-        <div class="month-item"><img id="img-1" src="{{item_1_url}}" onerror="this.src='https://placehold.co/400x400/ff4d94/white?text=Febrero'"><div class="month-label">Febrero</div></div>
-        <div class="month-item"><img id="img-2" src="{{item_2_url}}" onerror="this.src='https://placehold.co/400x400/ff4d94/white?text=Marzo'"><div class="month-label">Marzo</div></div>
-        <div class="month-item"><img id="img-3" src="{{item_3_url}}" onerror="this.src='https://placehold.co/400x400/ff4d94/white?text=Abril'"><div class="month-label">Abril</div></div>
-        <div class="month-item"><img id="img-4" src="{{item_4_url}}" onerror="this.src='https://placehold.co/400x400/ff4d94/white?text=Mayo'"><div class="month-label">Mayo</div></div>
-        <div class="month-item"><img id="img-5" src="{{item_5_url}}" onerror="this.src='https://placehold.co/400x400/ff4d94/white?text=Junio'"><div class="month-label">Junio</div></div>
-        <div class="month-item"><img id="img-6" src="{{item_6_url}}" onerror="this.src='https://placehold.co/400x400/ff4d94/white?text=Julio'"><div class="month-label">Julio</div></div>
-        <div class="month-item"><img id="img-7" src="{{item_7_url}}" onerror="this.src='https://placehold.co/400x400/ff4d94/white?text=Agosto'"><div class="month-label">Agosto</div></div>
-        <div class="month-item"><img id="img-8" src="{{item_8_url}}" onerror="this.src='https://placehold.co/400x400/ff4d94/white?text=Septiembre'"><div class="month-label">Septiembre</div></div>
-        <div class="month-item"><img id="img-9" src="{{item_9_url}}" onerror="this.src='https://placehold.co/400x400/ff4d94/white?text=Octubre'"><div class="month-label">Octubre</div></div>
-        <div class="month-item"><img id="img-10" src="{{item_10_url}}" onerror="this.src='https://placehold.co/400x400/ff4d94/white?text=Noviembre'"><div class="month-label">Noviembre</div></div>
-        <div class="month-item"><img id="img-11" src="{{item_11_url}}" onerror="this.src='https://placehold.co/400x400/ff4d94/white?text=Diciembre'"><div class="month-label">Diciembre</div></div>
+        <div class="month-item"><img id="img-0" src="{{item_0_url}}" alt="Enero"><div class="month-label">Enero</div></div>
+        <div class="month-item"><img id="img-1" src="{{item_1_url}}" alt="Febrero"><div class="month-label">Febrero</div></div>
+        <div class="month-item"><img id="img-2" src="{{item_2_url}}" alt="Marzo"><div class="month-label">Marzo</div></div>
+        <div class="month-item"><img id="img-3" src="{{item_3_url}}" alt="Abril"><div class="month-label">Abril</div></div>
+        <div class="month-item"><img id="img-4" src="{{item_4_url}}" alt="Mayo"><div class="month-label">Mayo</div></div>
+        <div class="month-item"><img id="img-5" src="{{item_5_url}}" alt="Junio"><div class="month-label">Junio</div></div>
+        <div class="month-item"><img id="img-6" src="{{item_6_url}}" alt="Julio"><div class="month-label">Julio</div></div>
+        <div class="month-item"><img id="img-7" src="{{item_7_url}}" alt="Agosto"><div class="month-label">Agosto</div></div>
+        <div class="month-item"><img id="img-8" src="{{item_8_url}}" alt="Septiembre"><div class="month-label">Septiembre</div></div>
+        <div class="month-item"><img id="img-9" src="{{item_9_url}}" alt="Octubre"><div class="month-label">Octubre</div></div>
+        <div class="month-item"><img id="img-10" src="{{item_10_url}}" alt="Noviembre"><div class="month-label">Noviembre</div></div>
+        <div class="month-item"><img id="img-11" src="{{item_11_url}}" alt="Diciembre"><div class="month-label">Diciembre</div></div>
     </div>
 
     <div class="info-panel">
@@ -260,11 +260,33 @@ export const OUR_YEAR_COLLAGE_TEMPLATE = `<!DOCTYPE html>
     <audio id="player" src="{{audio_src}}" loop></audio>
     <div id="yt-wrap" style="display:none; position: fixed; pointer-events: none; opacity: 0;"><div id="yt-player"></div></div>
 
-    <script src="https://www.youtube.com/iframe_api"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script>
         (function() {
             'use strict';
+
+            // Dynamic year fallback when extra_text is left blank
+            const yearLabelEl = document.getElementById('year-label');
+            if (yearLabelEl && !yearLabelEl.textContent.trim()) {
+                yearLabelEl.textContent = String(new Date().getFullYear());
+            }
+
+            const MONTHS = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+            const PALETTE = [
+                ['#ff4d94','#b81d5c'], ['#fb7185','#be123c'], ['#f59e0b','#d97706'], ['#ec4899','#9d174d'],
+                ['#f43f5e','#881337'], ['#fb923c','#c2410c'], ['#e12d6c','#7c1d6f'], ['#f472b6','#9d174d'],
+                ['#f97316','#b45309'], ['#ec4899','#831843'], ['#fb7185','#9f1239'], ['#c81e5c','#4c1d95']
+            ];
+            function makeMonthSvg(i) {
+                const [c1, c2] = PALETTE[i % PALETTE.length];
+                const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">' +
+                    '<defs><linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/></linearGradient></defs>' +
+                    '<rect width="320" height="320" fill="url(#m)"/>' +
+                    '<circle cx="160" cy="130" r="56" fill="rgba(255,255,255,0.16)"/>' +
+                    '<text x="160" y="150" font-size="56" text-anchor="middle">💖</text>' +
+                    '<text x="160" y="232" font-size="28" font-family="sans-serif" font-weight="800" text-anchor="middle" fill="#ffffff">' + MONTHS[i] + '</text></svg>';
+                return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+            }
             
             // === PHOTO INITIALIZATION ===
             const photos = [
@@ -276,11 +298,17 @@ export const OUR_YEAR_COLLAGE_TEMPLATE = `<!DOCTYPE html>
             function initPhotos() {
                 photos.forEach((url, i) => {
                     const img = document.getElementById('img-' + i);
-                    if (img && url && !url.includes('{{')) {
+                    if (!img) return;
+                    const fb = makeMonthSvg(i);
+                    img.onerror = function() { this.onerror = null; this.src = fb; };
+                    if (url && !url.includes('{{')) {
                         img.src = url;
+                    } else {
+                        img.src = fb;
                     }
                 });
             }
+            initPhotos();
 
             // === DRIVE FOLDER LINK ===
             if ('{{drive_folder}}' && !'{{drive_folder}}'.includes('{{')) {
@@ -356,17 +384,18 @@ export const OUR_YEAR_COLLAGE_TEMPLATE = `<!DOCTYPE html>
                     }
                 }
                 
-                // Check if YouTube API is already loaded
                 if (typeof YT !== 'undefined' && YT.Player) {
-                    console.log('[OUR YEAR 🎵] YT API already loaded, creating player immediately');
                     createYouTubePlayer();
                 } else {
-                    console.log('[OUR YEAR 🎵] YT API not loaded yet, setting up callback');
-                    // Set up callback for when API loads
                     window.onYouTubeIframeAPIReady = function() {
-                        console.log('[OUR YEAR 🎵] YouTube API Ready callback fired');
                         createYouTubePlayer();
                     };
+                    if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+                        const tag = document.createElement('script');
+                        tag.src = 'https://www.youtube.com/iframe_api';
+                        tag.async = true;
+                        document.head.appendChild(tag);
+                    }
                 }
             }
 

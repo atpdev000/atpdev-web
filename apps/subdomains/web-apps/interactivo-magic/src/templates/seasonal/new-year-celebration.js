@@ -189,7 +189,7 @@ export const NEW_YEAR_CELEBRATION_TEMPLATE = `<!DOCTYPE html>
     <audio id="bg-audio" src="{{audio_src}}" loop></audio>
     <div id="yt-player" style="position:fixed; opacity:0; pointer-events:none;"></div>
 
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script>
         const hasAudio = '{{has_audio}}' === 'true';
         const youtubeId = "{{youtube_id}}".replace(/[{}]/g, '');
@@ -198,9 +198,9 @@ export const NEW_YEAR_CELEBRATION_TEMPLATE = `<!DOCTYPE html>
         let ytReady = false;
         let playOnReady = false;
 
-        // --- Dynamic Year ---
+        // --- Dynamic Year (Nov/Dec celebrates upcoming year automatically) ---
         const now = new Date();
-        const year = (now.getMonth() === 11 && now.getDate() >= 20) ? now.getFullYear() + 1 : now.getFullYear();
+        const year = now.getMonth() >= 10 ? now.getFullYear() + 1 : now.getFullYear();
         document.getElementById('current-year').textContent = year;
 
         window.startApp = function() {

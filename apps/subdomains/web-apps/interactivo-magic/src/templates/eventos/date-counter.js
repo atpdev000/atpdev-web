@@ -4,8 +4,8 @@ export const DATE_COUNTER_TEMPLATE = `<!DOCTYPE html>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{name}} - Nuestro Tiempo</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Dancing+Script:wght@700&display=swap">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&family=Dancing+Script:wght@700&display=swap');
         
         * { margin: 0; padding: 0; box-sizing: border-box; }
         
@@ -203,7 +203,7 @@ export const DATE_COUNTER_TEMPLATE = `<!DOCTYPE html>
             </div>
         </div>
 
-        <h1 class="title-neon">{{extra_text}}</h1>
+        <h1 class="title-neon" id="event-title">{{extra_text}}</h1>
         <div class="recipient-name">Para: {{name}}</div>
         
         <div class="counter-grid">
@@ -224,8 +224,10 @@ export const DATE_COUNTER_TEMPLATE = `<!DOCTYPE html>
     <audio id="player" src="{{audio_src}}" loop></audio>
     <div id="yt-wrap" style="display:none"><div id="yt-player"></div></div>
 
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script>
+        const eventTitleEl = document.getElementById('event-title');
+        if (eventTitleEl && !eventTitleEl.textContent.trim()) eventTitleEl.textContent = 'Nuestro Tiempo';
         const hasAudio = '{{has_audio}}' === 'true';
         const youtubeId = "{{ youtube_id }}".replace(/[{}]/g, '').trim();
         const startDateString = '{{start_date}}';
@@ -307,7 +309,9 @@ export const DATE_COUNTER_TEMPLATE = `<!DOCTYPE html>
                 document.body.classList.add('ready');
             }, 800);
             
-            confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#00f2ff', '#ff4d94', '#ffffff'] });
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 }, colors: ['#00f2ff', '#ff4d94', '#ffffff'] });
+            }
 
             if(hasAudio) {
                 if(youtubeId && youtubeId.length > 2) {

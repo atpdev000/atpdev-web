@@ -322,6 +322,39 @@ export const LOVE_CUBE_TEMPLATE = `<!DOCTYPE html>
         const nameData = "{{name}}";
         const senderData = "{{sender}}";
         const msgData = "{{message}}";
+        const titleEl = document.querySelector('.header h1');
+        if (titleEl && !titleEl.textContent.trim()) titleEl.textContent = 'Cubo del Amor 💖';
+
+        // Built-in artistic SVG fallbacks for empty cube faces
+        const faceThemes = [
+            ['#ff4d94', '#7c1d6f', '💖', 'Siempre'],
+            ['#e12d6c', '#3b0764', '✨', 'Contigo'],
+            ['#f59e0b', '#be185d', '🌹', 'Mi Amor'],
+            ['#ec4899', '#1e1b4b', '💫', 'Nuestro'],
+            ['#f43f5e', '#4c1d95', '❤️', 'Destino'],
+            ['#fb7185', '#0f172a', '🥰', 'Juntos']
+        ];
+        function makeCubeFaceSvg(idx) {
+            const [c1, c2, emoji, word] = faceThemes[idx % faceThemes.length];
+            const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">' +
+                '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + c1 + '"/><stop offset="100%" stop-color="' + c2 + '"/></linearGradient></defs>' +
+                '<rect width="300" height="300" fill="url(#g)"/>' +
+                '<circle cx="150" cy="128" r="64" fill="rgba(255,255,255,0.14)"/>' +
+                '<text x="150" y="150" font-size="68" text-anchor="middle">' + emoji + '</text>' +
+                '<text x="150" y="232" font-size="28" font-family="sans-serif" font-weight="800" text-anchor="middle" fill="#ffffff">' + word + '</text></svg>';
+            return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+        }
+        document.querySelectorAll('.cube-face img').forEach((img, idx) => {
+            const fb = makeCubeFaceSvg(idx);
+            img.onerror = function() { this.onerror = null; this.src = fb; };
+            if (!img.getAttribute('src') || img.getAttribute('src').includes('{{')) img.src = fb;
+        });
+        const albumImg = document.querySelector('#album-art img');
+        if (albumImg) {
+            const fb0 = makeCubeFaceSvg(0);
+            albumImg.onerror = function() { this.onerror = null; this.src = fb0; };
+            if (!albumImg.getAttribute('src') || albumImg.getAttribute('src').includes('{{')) albumImg.src = fb0;
+        }
 
         if (!nameData || nameData.includes('{{')) document.getElementById('names-header').style.display = 'none';
         if (!msgData || msgData.includes('{{')) document.getElementById('message-container').style.display = 'none';

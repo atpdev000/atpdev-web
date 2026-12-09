@@ -21,6 +21,9 @@ export const MUSICAL_SPHERE_TEMPLATE = `<!DOCTYPE html>
     .sphere-wrapper { width: 100%; height: 100%; transform-style: preserve-3d; animation: sphereFloat 6s ease-in-out infinite; }
     @keyframes sphereFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
     .sphere { width: 100%; height: 100%; border-radius: 50%; position: relative; overflow: hidden; background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.2) 0%, rgba(0,0,0,0.8) 100%); box-shadow: 0 0 80px rgba(0, 242, 255, 0.3), inset 0 0 50px rgba(0, 242, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.1); display: flex; align-items: center; justify-content: center; }
+    .sonic-ring { position: absolute; inset: -16px; border-radius: 50%; border: 2px solid rgba(0, 242, 255, 0.35); pointer-events: none; animation: sonicPulse 2.8s ease-out infinite; }
+    .sonic-ring.ring-2 { animation-delay: 1.4s; border-color: rgba(255, 77, 148, 0.35); }
+    @keyframes sonicPulse { 0% { transform: scale(0.96); opacity: 0.75; } 100% { transform: scale(1.28); opacity: 0; } }
     #intro-overlay {
         position: fixed;
         top: 0;
@@ -137,6 +140,8 @@ export const MUSICAL_SPHERE_TEMPLATE = `<!DOCTYPE html>
   <div class="main-container">
     <div class="scene">
       <div class="sphere-wrapper">
+        <div class="sonic-ring"></div>
+        <div class="sonic-ring ring-2"></div>
         <div class="sphere" id="sphere">
           <img id="sphere-photo" class="photo-core" style="display: none;">
           <div id="sphere-text" style="display: none; color: white; font-weight: 800; font-size: 1.8rem; text-align: center; padding: 25px; text-transform: uppercase; letter-spacing: 2px; text-shadow: 0 0 15px rgba(0, 242, 255, 0.8);">{{extra_text}}</div>
@@ -154,6 +159,7 @@ export const MUSICAL_SPHERE_TEMPLATE = `<!DOCTYPE html>
       </div>
 
       <div class="result-card">
+          <div class="sent-by" style="margin-bottom: 10px; color: #00f2ff;">Para: {{name}}</div>
           <div class="message-title">{{message}}</div>
           <div class="sent-by">Enviado con ❤️ por:</div>
           <div class="sender-name">{{sender}}</div>
@@ -254,13 +260,16 @@ export const MUSICAL_SPHERE_TEMPLATE = `<!DOCTYPE html>
             overlay.style.display = 'none';
         }, 800);
 
+        const resultEl = document.getElementById('result-content');
+        if (resultEl) resultEl.style.display = 'flex';
+        const playerUi = document.getElementById('player-ui');
+        if (playerUi) playerUi.style.display = hasAudio ? 'flex' : 'none';
+
         if (hasAudio) {
-            document.getElementById('result-content').style.display = 'flex';
             if (activePlatform === 'youtube') {
                 if (ytReady && ytPlayer) {
                     ytPlayer.playVideo();
                 } else {
-                    // Fallback if not ready yet
                     let checkReady = setInterval(() => {
                         if (ytReady && ytPlayer) {
                             ytPlayer.playVideo();
@@ -269,7 +278,7 @@ export const MUSICAL_SPHERE_TEMPLATE = `<!DOCTYPE html>
                     }, 500);
                     setTimeout(() => clearInterval(checkReady), 5000);
                 }
-            } else {
+            } else if (audio && audio.getAttribute('src')) {
                 audio.play().catch(e => console.log("Audio play failed:", e));
                 startProgressLoop();
             }

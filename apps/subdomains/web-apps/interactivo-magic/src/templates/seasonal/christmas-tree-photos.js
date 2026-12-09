@@ -252,8 +252,7 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
     <audio id="player" src="{{audio_src}}" loop></audio>
     <div id="yt-wrap" style="display:none; position: fixed; pointer-events: none; opacity: 0;"><div id="yt-player"></div></div>
 
-    <script src="https://www.youtube.com/iframe_api"></script>
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script async src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
     <script>
         (function() {
             'use strict';
@@ -316,7 +315,15 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
                     img.onload = () => img.classList.add('loaded');
                     div.appendChild(img);
                 } else {
-                    div.style.background = "rgba(196, 30, 58, 0.2)";
+                    const festiveIcons = ['⭐','🎄','🎁','❄️','🔔','❤️','✨','🎀','🦌','☃️','🕯️','🌟','🎉','💖','🎄','🎁'];
+                    div.style.background = i >= 14
+                        ? 'linear-gradient(135deg, #7c2d12, #451a03)'
+                        : 'linear-gradient(135deg, #166534, #064e3b)';
+                    div.style.display = 'flex';
+                    div.style.alignItems = 'center';
+                    div.style.justifyContent = 'center';
+                    div.style.fontSize = '2rem';
+                    div.textContent = festiveIcons[i % festiveIcons.length];
                 }
                 
                 container.appendChild(div);
@@ -403,16 +410,18 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
                     }
                 }
                 
-                // Check if YouTube API is already loaded
                 if (typeof YT !== 'undefined' && YT.Player) {
-                    console.log('[CHRISTMAS 🎄 AUDIO] YT API already loaded, creating player immediately');
                     createYouTubePlayer();
                 } else {
-                    console.log('[CHRISTMAS 🎄 AUDIO] YT API not loaded yet, setting up callback');
                     window.onYouTubeIframeAPIReady = function() {
-                        console.log('[CHRISTMAS 🎄 AUDIO] YouTube API Ready callback fired');
                         createYouTubePlayer();
                     };
+                    if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+                        const tag = document.createElement('script');
+                        tag.src = 'https://www.youtube.com/iframe_api';
+                        tag.async = true;
+                        document.head.appendChild(tag);
+                    }
                 }
             }
 

@@ -1,4 +1,4 @@
-﻿export const BOOK_LOVE_TEMPLATE = `<!DOCTYPE html>
+export const BOOK_LOVE_TEMPLATE = `<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -110,7 +110,7 @@
                 <div class="emoji">📖</div>
                 <h1>Libro del Amor</h1>
                 <div class="photo-frame">
-                    <img src="{{image_src}}" alt="Portada" onerror="this.src='https://i.imgur.com/rN7Yv4T.png'">
+                    <img src="{{image_src}}" alt="Portada" onerror="this.onerror=null;this.parentElement.style.display='none'">
                 </div>
                 <div class="names">{{sender}} & {{name}}</div>
                 <div style="margin-top: 2.5rem; opacity: 0.6; font-size: 0.8rem; letter-spacing: 3px; font-weight: 900; color: white !important;">UN VIAJE DE SENTIMIENTOS</div>
@@ -120,10 +120,11 @@
             </div>
         </div>
 
-        <!-- Page 2: Intro -->
+        <!-- Page 2: User Dedication -->
         <div class="page page2" id="page2">
             <div class="front inner-page">
-                <p>En este libro encontrarás pedacitos de mi alma, dedicados solo a ti. ❤️</p>
+                <h2>Para {{name}}</h2>
+                <p id="user-dedication-msg">{{message}}</p>
             </div>
             <div class="back inner-page decorative-back">
                 <div class="logo-back">❤️</div>
@@ -226,16 +227,27 @@
             }
         }
 
+        (function ensureFallbackMsg() {
+            const mEl = document.getElementById('user-dedication-msg');
+            if (mEl && !mEl.textContent.trim()) {
+                mEl.textContent = 'En este libro encontrarás pedacitos de mi alma, dedicados solo a ti. ❤️';
+            }
+            const coverImg = document.querySelector('.photo-frame img');
+            if (coverImg && !coverImg.getAttribute('src')) {
+                coverImg.parentElement.style.display = 'none';
+            }
+        })();
+
         function openBox() {
             document.getElementById('intro-overlay').classList.add('hidden');
             const hasAudio = '{{has_audio}}' === 'true';
             setTimeout(() => {
                 if (hasAudio) {
                     document.getElementById('audio-ui').style.display = 'flex';
+                    if (activePlatform === 'youtube' && ytPlayer) ytPlayer.playVideo();
+                    else if (audio && audio.getAttribute('src')) audio.play().catch(() => {});
+                    updateUI(true);
                 }
-                if (activePlatform === 'youtube' && ytPlayer) ytPlayer.playVideo();
-                else audio.play().catch(() => {});
-                updateUI(true);
             }, 500);
         }
 
