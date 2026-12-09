@@ -9,6 +9,8 @@
   padding: 4.5rem 1.25rem;
   font-family: "Outfit", ui-sans-serif, system-ui, -apple-system, sans-serif;
   line-height: 1.7;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 650px;
 }
 
 .magic-editorial-inner {

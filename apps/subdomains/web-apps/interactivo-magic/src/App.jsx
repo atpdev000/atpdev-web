@@ -39,7 +39,7 @@ const TEMPLATES = [
     hasImage: false,
     hasAudio: true,
     hasExtra: false,
-    preview: '/previews/1. Galaxia de Amor.jpeg'
+    preview: '/previews-webp/1-galaxia-de-amor.webp'
   },
   {
     id: 'book-love',
@@ -52,7 +52,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasItems: true,
     pageOffset: 5,
-    previews: ['/previews/2. Libro de Amor.jpeg', '/previews/2.1. Libro de Amor.png']
+    previews: ['/previews-webp/2-libro-de-amor.webp', '/previews-webp/2-1-libro-de-amor.webp']
   },
   {
     id: 'marvel-book',
@@ -65,7 +65,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasItems: true,
     pageOffset: 5,
-    previews: ['/previews/3. Libro Marvel.jpeg', '/previews/3.1 Libro Marvel.png']
+    previews: ['/previews-webp/3-libro-marvel.webp', '/previews-webp/3-1-libro-marvel.webp']
   },
   {
     id: 'galaxy-gen',
@@ -79,7 +79,7 @@ const TEMPLATES = [
     hasExtra: true,
     extraLabel: 'Palabras flotantes (separadas por comas)',
     hideRecipientName: false,
-    preview: '/previews/4. Generador Galaxia.jpeg'
+    preview: '/previews-webp/4-generador-galaxia.webp'
   },
   {
     id: 'musical-sphere',
@@ -92,7 +92,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: '✨ Frase en la esfera (si no subes foto)',
-    preview: '/previews/5. Esfera Musical.jpeg'
+    preview: '/previews-webp/5-esfera-musical.webp'
   },
   {
     id: 'proposal',
@@ -105,7 +105,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Frase bajo la propuesta',
-    preview: '/previews/6. Propuesta.jpeg'
+    preview: '/previews-webp/6-propuesta.webp'
   },
   {
     id: 'forgive-cats',
@@ -118,7 +118,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Frase final',
-    preview: '/previews/7. Me perdonas.jpeg'
+    preview: '/previews-webp/7-me-perdonas.webp'
   },
   {
     id: 'puzzle-love',
@@ -131,7 +131,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Mensaje al ganar',
-    preview: '/previews/8. Puzzle de Amor.jpeg'
+    preview: '/previews-webp/8-puzzle-de-amor.webp'
   },
   {
     id: 'ruleta-love',
@@ -144,7 +144,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Título de Victoria',
-    preview: '/previews/9. Roldeta del amor.jpeg'
+    preview: '/previews-webp/9-roldeta-del-amor.webp'
   },
   {
     id: 'forgive-penguins',
@@ -158,7 +158,7 @@ const TEMPLATES = [
     hasDualImage: true,
     hasExtra: true,
     extraLabel: 'Título de perdón',
-    previews: ['/previews/10. Perdon mi Amor.png', '/previews/10.1 Perdon mi Amor.png']
+    previews: ['/previews-webp/10-perdon-mi-amor.webp', '/previews-webp/10-1-perdon-mi-amor.webp']
   },
   {
     id: 'be-friends',
@@ -172,7 +172,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Mensaje de éxito',
-    preview: '/previews/11. Amigos.jpeg'
+    preview: '/previews-webp/11-amigos.webp'
   },
   {
     id: 'flowers-ramo',
@@ -185,7 +185,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Nota del ramo',
-    previews: ['/previews/12. Ramo de Flores.jpeg', '/previews/12.1 Ramo de Flores.png']
+    previews: ['/previews-webp/12-ramo-de-flores.webp', '/previews-webp/12-1-ramo-de-flores.webp']
   },
   {
     id: 'enojona',
@@ -198,7 +198,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Nota final (PD)',
-    previews: ['/previews/13. Me enojona.jpeg', '/previews/13.1 Me enojona.png']
+    previews: ['/previews-webp/13-me-enojona.webp', '/previews-webp/13-1-me-enojona.webp']
   },
   {
     id: 'date-counter',
@@ -214,7 +214,7 @@ const TEMPLATES = [
     hideMessage: true,
     hasExtra: true,
     extraLabel: 'Título del evento',
-    preview: '/previews/14. Contador Especial.jpeg'
+    preview: '/previews-webp/14-contador-especial.webp'
   },
   {
     id: 'love-cert',
@@ -227,7 +227,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Cargo especial',
-    previews: ['/previews/15. Certificado Amor.jpeg', '/previews/15.1 Certificado Amor.jpeg']
+    previews: ['/previews-webp/15-certificado-amor.webp', '/previews-webp/15-1-certificado-amor.webp']
   },
   {
     id: 'initials',
@@ -242,7 +242,7 @@ const TEMPLATES = [
     hasExtra2: true,
     extraLabel: 'Inicial Ella',
     extra2Label: 'Inicial Él',
-    preview: '/previews/16.  Iniciales Pareja.jpeg'
+    preview: '/previews-webp/16-iniciales-pareja.webp'
   },
   {
     id: 'enchanted-letter',
@@ -255,7 +255,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Post Data (PD)',
-    previews: ['/previews/17. Carta Encantada.jpeg', '/previews/17.1 Carta Encantada.png']
+    previews: ['/previews-webp/17-carta-encantada.webp', '/previews-webp/17-1-carta-encantada.webp']
   },
   {
     id: 'vitamins',
@@ -269,7 +269,7 @@ const TEMPLATES = [
     hasVitamins: true,
     hasExtra: true,
     extraLabel: 'Mensaje final',
-    preview: '/previews/18. Vitaminas Amor.jpeg'
+    preview: '/previews-webp/18-vitaminas-amor.webp'
   },
   {
     id: 'scratch',
@@ -282,7 +282,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Premio oculto',
-    preview: '/previews/19. Mensaje Raspa.jpeg'
+    preview: '/previews-webp/19-mensaje-raspa.webp'
   },
   {
     id: 'soccer-card',
@@ -298,7 +298,7 @@ const TEMPLATES = [
     hideRecipientName: true,
     hideSender: true,
     hideMessage: true,
-    previews: ['/previews/20. Tarjeta Futbolista.png', '/previews/20.1 Tarjeta Futbolista.png']
+    previews: ['/previews-webp/20-tarjeta-futbolista.webp', '/previews-webp/20-1-tarjeta-futbolista.webp']
   },
   {
     id: 'birthday',
@@ -311,7 +311,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Mensaje en tarjeta',
-    previews: ['/previews/21. Feliz Cumpleaños.jpeg', '/previews/21.1 Feliz Cumpleaños.png']
+    previews: ['/previews-webp/21-feliz-cumpleanos.webp', '/previews-webp/21-1-feliz-cumpleanos.webp']
   },
   {
     id: 'dedicate-song',
@@ -324,7 +324,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Dedicado a...',
-    preview: '/previews/22.  Te la Dedico.jpeg'
+    preview: '/previews-webp/22-te-la-dedico.webp'
   },
   {
     id: 'be-my-gf',
@@ -337,7 +337,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Mensaje persuasivo',
-    previews: ['/previews/23. Quieres ser Novio.png', '/previews/23.1 Quieres ser Novia.png']
+    previews: ['/previews-webp/23-quieres-ser-novio.webp', '/previews-webp/23-1-quieres-ser-novia.webp']
   },
   {
     id: 'te-amo',
@@ -350,7 +350,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Subtítulo',
-    preview: '/previews/24. Te Amo.jpeg'
+    preview: '/previews-webp/24-te-amo.webp'
   },
   {
     id: 'heart-photo',
@@ -365,7 +365,7 @@ const TEMPLATES = [
     itemsCount: 25,
     hasExtra: true,
     extraLabel: 'Título del collage',
-    preview: '/previews/25. Crear Corazon.jpeg'
+    preview: '/previews-webp/25-crear-corazon.webp'
   },
   {
     id: 'our-year',
@@ -379,8 +379,8 @@ const TEMPLATES = [
     hasItems: true,
     itemsCount: 12,
     hasExtra: true,
-    extraLabel: 'Año (ej: 2025)',
-    preview: '/previews/26. Nuestro Año.jpeg'
+    extraLabel: `Año (ej: ${new Date().getFullYear()})`,
+    preview: '/previews-webp/26-nuestro-ano.webp'
   },
   {
     id: 'christmas',
@@ -394,7 +394,7 @@ const TEMPLATES = [
     hasItems: true,
     itemsCount: 16,
     hasExtra: false,
-    preview: '/previews/27. Arbol Navidad.png'
+    preview: '/previews-webp/27-arbol-navidad.webp'
   },
   {
     id: 'new-year',
@@ -407,7 +407,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Propósito de año nuevo',
-    previews: ['/previews/28. Feliz Año.jpeg', '/previews/28.1 Feliz Año.png']
+    previews: ['/previews-webp/28-feliz-ano.webp', '/previews-webp/28-1-feliz-ano.webp']
   },
   {
     id: 'love-cube',
@@ -425,7 +425,7 @@ const TEMPLATES = [
     itemsCount: 6,
     hasExtra: true,
     extraLabel: 'Dedicatoria (ej: Te amo mi amor)',
-    preview: '/previews/29. Cubo del Amor.jpeg'
+    preview: '/previews-webp/29-cubo-del-amor.webp'
   },
   {
     id: 'hidden-msg',
@@ -440,7 +440,7 @@ const TEMPLATES = [
     hasAudio: true,
     hasExtra: true,
     extraLabel: 'Mensaje Neon (ej: Te Amo Mi Vida)',
-    preview: '/previews/30. Mensaje Oculto..jpeg'
+    preview: '/previews-webp/30-mensaje-oculto.webp'
   }
 ];
 
@@ -768,6 +768,17 @@ function App() {
     window.addEventListener('message', handleThemeMessage);
     return () => window.removeEventListener('message', handleThemeMessage);
   }, []);
+
+  // Load flag-icons stylesheet on demand only when soccer-card template is opened
+  useEffect(() => {
+    if (selectedTemplate?.id !== 'soccer-card') return;
+    if (document.getElementById('magic-flag-icons-css')) return;
+    const link = document.createElement('link');
+    link.id = 'magic-flag-icons-css';
+    link.rel = 'stylesheet';
+    link.href = 'https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.2.3/css/flag-icons.min.css';
+    document.head.appendChild(link);
+  }, [selectedTemplate?.id]);
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [searchTermFlag, setSearchTermFlag] = useState('Argentina');
@@ -1651,7 +1662,11 @@ function App() {
                   <img
                     src={tpl.previews ? tpl.previews[0] : tpl.preview}
                     alt={tpl.name}
+                    width={400}
+                    height={300}
                     loading="eager"
+                    decoding="async"
+                    fetchPriority="high"
                   />
                   <div className="hero-showcase-caption">{tpl.name}</div>
                 </button>
@@ -1794,6 +1809,8 @@ function App() {
                         <img
                           src={coverSrc}
                           alt={`Vista previa de ${tpl.name}`}
+                          width={480}
+                          height={300}
                           loading="lazy"
                           decoding="async"
                         />
@@ -3981,7 +3998,7 @@ function App() {
               </div>
 
               <div style={{ textAlign: 'center', paddingTop: '2rem', borderTop: '1px solid rgba(255,255,255,0.1)', color: 'var(--text-muted)', fontSize: '0.9rem' }}>
-                © 2026 InteractivoMagic by ATP Dev - Hecho con ❤️ para compartir momentos especiales
+                © {new Date().getFullYear()} InteractivoMagic by ATP Dev - Hecho con ❤️ para compartir momentos especiales
               </div>
             </div>
           </footer>
