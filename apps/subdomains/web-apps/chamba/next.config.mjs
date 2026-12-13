@@ -92,7 +92,8 @@ const nextConfig = {
       { source: '/publicar', destination: '/publicar-empleo', permanent: true },
       { source: '/buscador', destination: '/empleos', permanent: true },
       { source: '/blog', destination: '/guias', permanent: true },
-      { source: '/blog/:slug', destination: '/guias/:slug', permanent: true }
+      { source: '/blog/:slug', destination: '/guias/:slug', permanent: true },
+      { source: '/logos/sedapal.svg', destination: '/logos/orgs/th-imagen-SERVICIO-DE-AGUA-POTABLE-Y-ALCANTARILLADO-DE-LIMA-SEDAPAL.jpg', permanent: true }
     ];
   }
 };

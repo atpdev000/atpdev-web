@@ -373,6 +373,18 @@ export function resolveOrganizationSlug(canonicalKey: string, shortName?: string
   return makeSlug(shortName || canonicalKey).slice(0, 56).replace(/-+$/, '');
 }
 
+/**
+ * Slug único y consistente de una entidad a partir de su nombre crudo.
+ * Debe usarse en TODOS los enlaces internos a /entidad/[slug] para evitar 404.
+ */
+export function resolveEntitySlug(rawEntityName: string): string {
+  const rawName = (rawEntityName || 'Estado Peruano').trim();
+  const canonicalKey = resolveCanonicalOrganizationKey(rawName);
+  const meta = KNOWN_ORGANIZATIONS_METADATA[canonicalKey] || KNOWN_ORGANIZATIONS_METADATA[rawName];
+  const shortName = meta?.shortName || inferShortName(canonicalKey);
+  return resolveOrganizationSlug(canonicalKey, shortName);
+}
+
 let cachedOrganizations: OrganizationItem[] | null = null;
 let lastCacheTimestamp = 0;
 
@@ -478,6 +490,28 @@ export async function getOrganizationBySlug(slug: string): Promise<OrganizationI
     o => o.slug.includes(normSlug) || normSlug.includes(o.slug) || makeSlug(o.shortName) === normSlug
   );
   if (partial) return partial;
+
+  // Respaldo: entidad con convocatorias históricas (vencidas) -> la página responde 200 (noindex) en lugar de 404
+  const allJobs = await getJobPostings();
+  const historic = allJobs.find((j) => j.entity_name && resolveEntitySlug(j.entity_name) === normSlug);
+  if (historic) {
+    const canonicalKey = resolveCanonicalOrganizationKey(historic.entity_name);
+    const meta = KNOWN_ORGANIZATIONS_METADATA[canonicalKey] || KNOWN_ORGANIZATIONS_METADATA[historic.entity_name];
+    return {
+      id: `org-${normSlug}`,
+      name: canonicalKey,
+      shortName: meta?.shortName || inferShortName(canonicalKey),
+      slug: normSlug,
+      category: meta?.category || inferCategory(canonicalKey.toUpperCase()),
+      logo: meta?.logo || historic.entity_logo,
+      officialUrl: meta?.officialUrl || historic.apply_url,
+      jobCount: 0,
+      vacanciesCount: 0,
+      regions: historic.region ? [historic.region] : [],
+      sectors: historic.sector_type ? [historic.sector_type] : [],
+      featured: false,
+    };
+  }
 
   // Respaldo para entidades emblemáticas del Estado (ej. ESSALUD, SUNAT, ONPE) si temporalmente tienen 0 plazas hoy
   for (const [canonicalKey, shortSlug] of Object.entries(CANONICAL_SHORT_SLUGS)) {

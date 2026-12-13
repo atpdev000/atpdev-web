@@ -5,6 +5,7 @@ import {
   sanitizeOfficialUrl,
   resolveCanonicalOrganizationKey,
   resolveOrganizationSlug,
+  resolveEntitySlug,
 } from "@atpdev/database";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -22,6 +23,7 @@ import { PlazasList } from "@/components/PlazasList";
 import { JobCountdownClock } from "@/components/JobCountdownClock";
 import { AiBasesResolver } from "@/components/AiBasesResolver";
 import { BackToSearchBreadcrumb } from "@/components/BackToSearchBreadcrumb";
+import { OfficialPdfEmbed, ServirDocxButton } from "@/components/OfficialPdfViewer";
 import { ChambaAdSense } from "@/components/ChambaAdSense";
 import { getChambaAdsenseSettings } from "@/lib/adsenseConfig";
 import { isEnrichedJobPosting } from "@/lib/jobQuality";
@@ -48,7 +50,7 @@ export async function generateMetadata({
   if (!job) return { robots: { index: false, follow: false } };
   const adsSettings = getChambaAdsenseSettings();
 
-  const pageUrl = `${SITE_URL}/empleos/${slug}`;
+  const pageUrl = `${SITE_URL}/empleos/${job.slug}`;
   const resolvedLogoUrl = job.entity_logo
     ? job.entity_logo.startsWith('/')
       ? `${SITE_URL}${job.entity_logo}`
@@ -56,15 +58,26 @@ export async function generateMetadata({
     : `${SITE_URL}/opengraph-image`;
   const ogImage = resolvedLogoUrl;
 
-  const rawTitle = `${job.title} — ${job.entity_name}`;
-  const title = rawTitle.length > 56
-    ? `${rawTitle.slice(0, 53).trim()}...`
-    : rawTitle;
+  const slugNumSuffix = job.slug.match(/-(\d{4,7})$/)?.[1];
+  const baseTitle = `${job.title} — ${job.entity_name}`;
+  const titleWithRegion = job.region && !baseTitle.toLowerCase().includes(job.region.toLowerCase())
+    ? `${baseTitle} (${job.region})`
+    : baseTitle;
+  const title = titleWithRegion.length > 62
+    ? `${titleWithRegion.slice(0, 56).trim()}${slugNumSuffix ? ` #${slugNumSuffix.slice(-3)}` : '...'}`
+    : titleWithRegion;
 
-  const fallbackDesc = `Convocatoria de ${job.title} en ${job.entity_name}. Consulta bases oficiales, requisitos y remuneración en Convocatorias Perú.`;
-  const rawDesc = job.description?.replace(/[\r\n\t]+/g, ' ').trim() || fallbackDesc;
-  const description = rawDesc.length > 155
-    ? `${rawDesc.slice(0, 152).trim()}...`
+  const uniqueMetaTail = [
+    job.region ? `Ubicación: ${job.region}` : '',
+    job.sector_type ? `Régimen: ${job.sector_type}` : '',
+    job.salary_text && !/seg[uú]n/i.test(job.salary_text) ? `Sueldo: ${job.salary_text}` : '',
+    job.end_date ? `Cierre: ${job.end_date}` : '',
+  ].filter(Boolean).join(' · ');
+  const fallbackDesc = `Convocatoria de ${job.title} en ${job.entity_name}. ${uniqueMetaTail}. Bases oficiales y requisitos en ConvocatoriasPE.`;
+  const cleanedRawDesc = job.description?.replace(/[\r\n\t]+/g, ' ').trim() || '';
+  const rawDesc = cleanedRawDesc.length >= 60 ? `${cleanedRawDesc} ${uniqueMetaTail}` : fallbackDesc;
+  const description = rawDesc.length > 158
+    ? `${rawDesc.slice(0, 155).trim()}...`
     : rawDesc;
 
   const todayIso = new Date().toISOString().split('T')[0];
@@ -281,8 +294,7 @@ export default async function JobDetailPage({
     )
     .slice(0, 3);
 
-  const entityCanonicalKey = resolveCanonicalOrganizationKey(job.entity_name || "");
-  const entityOrgSlug = resolveOrganizationSlug(entityCanonicalKey);
+  const entityOrgSlug = resolveEntitySlug(job.entity_name || "");
 
   // Mapeo canónico según especificación estricta de Google Search Central
   let employmentType: "FULL_TIME" | "PART_TIME" | "CONTRACTOR" | "TEMPORARY" | "INTERN" | "OTHER" = "FULL_TIME";
@@ -783,6 +795,7 @@ export default async function JobDetailPage({
 
               <Link
                 href={`/simulador-entrevista-ia?puesto=${encodeURIComponent(job.title)}&entidad=${encodeURIComponent(job.entity_name)}`}
+                rel="nofollow"
                 className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-slate-50 dark:bg-slate-800/80 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-semibold text-xs sm:text-sm transition-colors inline-flex items-center gap-1.5"
               >
                 <UserCheck size={15} className="text-amber-600 dark:text-amber-400" />
@@ -937,14 +950,11 @@ export default async function JobDetailPage({
                     />
                   </div>
                 ) : (
-                  <div className="rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 h-[520px] bg-white">
-                    <iframe
-                      src={`/api/bases-doc/${encodeURIComponent(job.slug)}?raw_pdf=1&file_url=${encodeURIComponent(cleanBasesUrl)}`}
-                      className="w-full h-full border-0 bg-white"
-                      title={`Visor Oficial de Bases - ${job.title}`}
-                      loading="lazy"
-                    />
-                  </div>
+                  <OfficialPdfEmbed
+                    slug={job.slug}
+                    fileUrl={cleanBasesUrl}
+                    title={`Visor Oficial de Bases - ${job.title}`}
+                  />
                 )}
               </div>
             )}
@@ -1139,16 +1149,7 @@ export default async function JobDetailPage({
                 )}
 
                 {job.slug.startsWith('servir-') && (
-                  <a
-                    href={`/api/bases-doc/${encodeURIComponent(job.slug)}?format=docx`}
-                    target="_blank"
-                    rel="nofollow noopener noreferrer"
-                    className="w-full py-2.5 px-4 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-semibold text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <FileText size={14} />
-                    <span>Word Oficial SERVIR (.docx)</span>
-                    <ExternalLink size={12} />
-                  </a>
+                  <ServirDocxButton slug={job.slug} />
                 )}
               </div>
 

@@ -237,15 +237,14 @@ export function PlazasList({
                     )}
 
                     {internalServirWordUrl && slug?.startsWith('servir-') && (
-                      <a
-                        href={internalServirWordUrl}
-                        target="_blank"
-                        rel="nofollow noopener noreferrer"
+                      <button
+                        type="button"
+                        onClick={() => window.open(internalServirWordUrl, '_blank', 'noopener,noreferrer')}
                         className="px-3 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-800 dark:text-sky-300 text-xs font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                       >
                         <Download size={13} />
                         <span>Word Oficial SERVIR (.docx)</span>
-                      </a>
+                      </button>
                     )}
 
                     {/* Botón TDR específico para convocatorias MINEDU */}

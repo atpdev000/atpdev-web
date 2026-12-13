@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { permanentRedirect } from 'next/navigation';
 import {
   getOrganizations,
   getJobsByOrganizationSlug,
@@ -107,7 +107,8 @@ export default async function EntidadDetailPage({
   ]);
 
   if (!organization) {
-    notFound();
+    // Slug antiguo o inexistente: redirección 308 al directorio (evita 404 en Search Console)
+    permanentRedirect('/organizaciones');
   }
 
   const year = new Date().getFullYear();

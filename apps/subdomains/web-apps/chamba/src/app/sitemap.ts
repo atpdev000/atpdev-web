@@ -70,7 +70,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const enrichedJobs = activeJobs.filter(isEnrichedJobPosting);
 
-  const jobUrls = enrichedJobs.map((job) => ({
+  // Evita enviar múltiples clones idénticos (mismo título + entidad + región + cierre) en el sitemap
+  const seenJobSignatures = new Set<string>();
+  const uniqueEnrichedJobs = enrichedJobs.filter((job) => {
+    const sig = [
+      normalizeText(job.title || ''),
+      normalizeText(job.entity_name || ''),
+      normalizeText(job.region || ''),
+      (job.end_date || '').trim(),
+    ].join('|');
+    if (seenJobSignatures.has(sig)) return false;
+    seenJobSignatures.add(sig);
+    return true;
+  });
+
+  const jobUrls = uniqueEnrichedJobs.map((job) => ({
     url: `${baseUrl}/empleos/${job.slug}`,
     lastModified: new Date(job.created_at || Date.now()),
     changeFrequency: 'daily' as const,

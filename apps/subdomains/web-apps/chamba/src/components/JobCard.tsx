@@ -124,7 +124,7 @@ export function JobCard({ job }: JobCardProps) {
   const basesHref =
     isDirectBases && rawBases
       ? rawBases
-      : `/api/bases-doc/${encodeURIComponent(job.slug)}`;
+      : `/empleos/${encodeURIComponent(job.slug)}#documentos-oficiales`;
 
   const isPaidFeatured = job.plan_tier === "destacado" || job.plan_tier === "vip";
   const uStyle = URGENCY_STYLES[getJobUrgencyTier(job.end_date, job.status)];
@@ -270,16 +270,27 @@ export function JobCard({ job }: JobCardProps) {
         </span>
 
         <div className="flex items-center gap-1.5">
-          <a
-            href={basesHref}
-            target="_blank"
-            rel="nofollow noopener noreferrer"
-            className="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-slate-300 dark:hover:text-emerald-400 dark:hover:bg-emerald-950/50 font-semibold text-xs transition-colors inline-flex items-center gap-1"
-            title="Abrir o descargar documento oficial de bases"
-          >
-            <FileText size={13} />
-            <span className="hidden sm:inline">Bases</span>
-          </a>
+          {isDirectBases ? (
+            <a
+              href={basesHref}
+              target="_blank"
+              rel="nofollow noopener noreferrer"
+              className="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-slate-300 dark:hover:text-emerald-400 dark:hover:bg-emerald-950/50 font-semibold text-xs transition-colors inline-flex items-center gap-1"
+              title="Abrir o descargar documento oficial de bases"
+            >
+              <FileText size={13} />
+              <span className="hidden sm:inline">Bases</span>
+            </a>
+          ) : (
+            <Link
+              href={basesHref}
+              className="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-slate-300 dark:hover:text-emerald-400 dark:hover:bg-emerald-950/50 font-semibold text-xs transition-colors inline-flex items-center gap-1"
+              title="Ver documentos y bases oficiales"
+            >
+              <FileText size={13} />
+              <span className="hidden sm:inline">Bases</span>
+            </Link>
+          )}
           <Link
             href={`/empleos/${job.slug}`}
             className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 border border-transparent dark:border-emerald-500/40 text-white font-bold text-xs transition-colors inline-flex items-center gap-1.5 group/btn"
