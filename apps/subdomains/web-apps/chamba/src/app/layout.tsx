@@ -388,7 +388,7 @@ export default function RootLayout({
         suppressHydrationWarning={true}
         className="bg-[#f7f8fa] dark:bg-[#090e1a] text-slate-900 dark:text-slate-50 antialiased transition-colors"
       >
-        {/* Google Consent Mode v2 Default Signals (AdSense & GA4 Compliance) */}
+        {/* Google Consent Mode v2 Default Signals (EEA/UK/CH strict opt-in; PE/LATAM default granted unless user opts out) */}
         <Script
           id="google-consent-mode-default"
           strategy="beforeInteractive"
@@ -401,7 +401,14 @@ export default function RootLayout({
                 'ad_user_data': 'denied',
                 'ad_personalization': 'denied',
                 'analytics_storage': 'denied',
+                'region': ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IS','IE','IT','LV','LI','LT','LU','MT','NL','NO','PL','PT','RO','SK','SI','ES','SE','GB','CH'],
                 'wait_for_update': 500
+              });
+              gtag('consent', 'default', {
+                'ad_storage': 'granted',
+                'ad_user_data': 'granted',
+                'ad_personalization': 'granted',
+                'analytics_storage': 'granted'
               });
               gtag('set', 'ads_data_redaction', true);
             `
