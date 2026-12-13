@@ -45,7 +45,7 @@ export const Footer = () => {
                         <p className="text-xs text-ink-2 leading-relaxed max-w-sm">
                             La suite integral de 24 herramientas PDF con arquitectura híbrida profesional. Une, divide, comprime, recorta, imprime en póster, rota, cifra con AES-256, convierte a Office y organiza documentos de hasta 250 MB con total privacidad y velocidad.
                         </p>
-                        <div className="pt-2">
+                        <div className="pt-2 flex flex-col gap-1.5">
                             <a
                                 href="https://www.atpdev.dev"
                                 target="_blank"
@@ -53,6 +53,15 @@ export const Footer = () => {
                                 className="inline-flex items-center gap-1.5 text-xs font-bold text-brand hover:underline"
                             >
                                 <span>Explorar Ecosistema ATP DEV</span>
+                                <ArrowUpRight className="w-3.5 h-3.5" />
+                            </a>
+                            <a
+                                href="https://convocatoriaspe.com"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-2 hover:text-brand hover:underline"
+                            >
+                                <span>ConvocatoriasPE — Convocatorias Perú CAS y Empleos</span>
                                 <ArrowUpRight className="w-3.5 h-3.5" />
                             </a>
                         </div>

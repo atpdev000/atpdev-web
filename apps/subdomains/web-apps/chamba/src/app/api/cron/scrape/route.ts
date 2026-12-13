@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
-import { runFullJobScraper } from '@atpdev/database';
+import { getJobPostings, runFullJobScraper } from '@atpdev/database';
+import { getAllGuias } from '@/data/guias';
+import { submitUrlsToIndexNow } from '@/lib/indexNow';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -39,6 +41,47 @@ function isAuthorized(request: Request): boolean {
 async function handleScrape() {
   console.log('⚡ API Cron: Ejecutando scraper de empleos y purga automática en vivo...');
   const result = await runFullJobScraper({ forceRefresh: true });
+
+  // Notificar automáticamente a IndexNow (Bing/Edge/Yandex) para acelerar indexación
+  let indexNow: { ok: boolean; status: number; submitted: number; error?: string } = {
+    ok: false,
+    status: 0,
+    submitted: 0,
+  };
+  try {
+    const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
+    const activeJobs = (await getJobPostings())
+      .filter((j) => j.status === 'Vigente' && (!j.end_date || j.end_date >= todayIso))
+      .slice(0, 150)
+      .map((j) => `/empleos/${j.slug}`);
+    const guideUrls = getAllGuias().map((g) => `/guias/${g.slug}`);
+    const coreUrls = [
+      '/',
+      '/empleos',
+      '/guias',
+      '/organizaciones',
+      '/convocatorias/cas',
+      '/convocatorias/728',
+      '/convocatorias/practicas',
+      '/empleos/en/lima',
+      '/empleos/en/arequipa',
+      '/empleos/en/cusco',
+      '/empleos/en/la-libertad',
+      '/empleos/en/piura',
+      '/empleos/en/callao',
+      '/empleos/en/junin',
+      '/empleos/en/lambayeque',
+    ];
+    indexNow = await submitUrlsToIndexNow([...coreUrls, ...guideUrls, ...activeJobs]);
+  } catch (err) {
+    indexNow = {
+      ok: false,
+      status: 0,
+      submitted: 0,
+      error: err instanceof Error ? err.message : 'IndexNow hook error',
+    };
+  }
+
   return NextResponse.json({
     success: result.success,
     source: result.source,
@@ -52,6 +95,7 @@ async function handleScrape() {
     servirCount: result.servirCount ?? 0,
     servirStatus: result.servirStatus ?? 'cached',
     scrapedAt: result.scrapedAt,
+    indexNow,
     error: result.error,
   });
 }

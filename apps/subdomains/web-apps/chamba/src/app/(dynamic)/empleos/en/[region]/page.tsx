@@ -12,6 +12,16 @@ import { SITE_URL } from "@/lib/siteConfig";
 export const revalidate = 1800; // Sincronizado con sitemap.ts
 export const dynamicParams = true;
 
+function getPeruYear(): number {
+  try {
+    return Number(
+      new Intl.DateTimeFormat("en-US", { timeZone: "America/Lima", year: "numeric" }).format(new Date())
+    );
+  } catch {
+    return new Date().getFullYear();
+  }
+}
+
 // Lista canónica de regiones peruanas y sus slugs
 export const REGIONES_MAP: Record<string, { name: string; label: string; description: string }> = {
   "lima": {
@@ -177,8 +187,9 @@ export async function generateMetadata({
   }).length;
   const hasEnoughRegionJobs = activeRegionJobsCount >= 5;
 
-  const title = `Chamba en ${regionInfo.name} 2026 — Ofertas de Trabajo y Convocatorias`;
-  const description = `Encuentra chamba y convocatorias de trabajo vigentes en ${regionInfo.name}, Perú. Convocatorias del Estado (CAS 1057, 728) y sector privado con bases oficiales en PDF.`;
+  const currentYear = getPeruYear();
+  const title = `Convocatorias en ${regionInfo.name} ${currentYear} — Plazas CAS y Empleos Hoy`;
+  const description = `Consulta ${activeRegionJobsCount > 0 ? `${activeRegionJobsCount} convocatorias vigentes` : "convocatorias de trabajo"} en ${regionInfo.name}, Perú (${currentYear}). Plazas CAS 1057, D.L. 728, prácticas y sector privado con bases PDF en ConvocatoriasPE.`;
   const canonicalUrl = `${SITE_URL}/empleos/en/${region}`;
 
   return {
@@ -192,12 +203,13 @@ export async function generateMetadata({
       ? { other: { "google-adsense-account": adsSettings.clientId } }
       : {}),
     keywords: [
-      `chamba en ${regionInfo.name.toLowerCase()}`,
+      `convocatorias ${regionInfo.name.toLowerCase()} ${currentYear}`,
+      `convocatorias cas ${regionInfo.name.toLowerCase()} ${currentYear}`,
       `trabajo en ${regionInfo.name.toLowerCase()}`,
       `empleos ${regionInfo.name.toLowerCase()}`,
-      `convocatorias ${regionInfo.name.toLowerCase()} 2026`,
       `trabajo en el estado ${regionInfo.name.toLowerCase()}`,
-      `convocatorias cas ${regionInfo.name.toLowerCase()}`,
+      `chamba en ${regionInfo.name.toLowerCase()}`,
+      "ConvocatoriasPE",
       "Convocatorias Perú",
     ],
     alternates: {
@@ -208,14 +220,14 @@ export async function generateMetadata({
       description,
       url: canonicalUrl,
       type: "website",
-      siteName: "Convocatorias Perú",
+      siteName: "ConvocatoriasPE",
       locale: "es_PE",
       images: [
         {
           url: `${SITE_URL}/opengraph-image`,
           width: 1200,
           height: 630,
-          alt: `Convocatorias de Trabajo y Chamba en ${regionInfo.name}`,
+          alt: `Convocatorias CAS y Empleos en ${regionInfo.name} ${currentYear} — ConvocatoriasPE`,
         },
       ],
     },
@@ -381,7 +393,7 @@ export default async function RegionJobsPage({
           <span>Bolsa de Trabajo Regional Oficial</span>
         </div>
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-display text-slate-900 dark:text-white tracking-tight">
-          Convocatorias en <span className="text-emerald-600 dark:text-emerald-400">{regionInfo.label}</span>
+          Convocatorias en <span className="text-emerald-600 dark:text-emerald-400">{regionInfo.label}</span> {getPeruYear()}
         </h1>
         <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 max-w-3xl leading-relaxed">
           {regionInfo.description} Consulta convocatorias públicas reguladas por SERVIR, bases oficiales y remuneraciones con postulación directa sin intermediarios.

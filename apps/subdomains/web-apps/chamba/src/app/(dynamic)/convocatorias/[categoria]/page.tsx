@@ -12,6 +12,16 @@ import { SITE_URL } from "@/lib/siteConfig";
 export const revalidate = 1800; // Sincronizado con sitemap.ts
 export const dynamicParams = true;
 
+function getPeruYear(): number {
+  try {
+    return Number(
+      new Intl.DateTimeFormat("en-US", { timeZone: "America/Lima", year: "numeric" }).format(new Date())
+    );
+  } catch {
+    return new Date().getFullYear();
+  }
+}
+
 export const CATEGORIAS_MAP: Record<string, { 
   name: string; 
   label: string; 
@@ -105,8 +115,9 @@ export async function generateMetadata({
   }).length;
   const hasEnoughJobs = matchedJobsCount >= 3;
 
-  const title = `Convocatorias ${catInfo.name} 2026 — Empleos y Trabajo en Perú`;
-  const description = `Consulta convocatorias vigentes de ${catInfo.name} en el Estado Peruano y sector privado. Bases oficiales en PDF, requisitos, cronograma y salarios.`;
+  const currentYear = getPeruYear();
+  const title = `Convocatorias ${catInfo.name} ${currentYear} Vigentes Hoy — Empleos en Perú`;
+  const description = `Consulta ${matchedJobsCount > 0 ? `${matchedJobsCount} convocatorias vigentes` : "convocatorias vigentes"} de ${catInfo.name} (${currentYear}) en el Estado Peruano y sector privado. Bases oficiales en PDF, requisitos y sueldos en ConvocatoriasPE.`;
   const canonicalUrl = `${SITE_URL}/convocatorias/${categoria}`;
 
   return {
@@ -120,12 +131,13 @@ export async function generateMetadata({
       ? { other: { "google-adsense-account": adsSettings.clientId } }
       : {}),
     keywords: [
-      `convocatorias ${catInfo.name.toLowerCase()} 2026`,
+      `convocatorias ${catInfo.name.toLowerCase()} ${currentYear}`,
       `trabajo ${catInfo.name.toLowerCase()}`,
       `empleos ${catInfo.name.toLowerCase()} peru`,
       `chamba ${catInfo.name.toLowerCase()}`,
       "bases oficiales",
       "postulacion estado peruano",
+      "ConvocatoriasPE",
       "Convocatorias Perú"
     ],
     alternates: {
@@ -136,14 +148,14 @@ export async function generateMetadata({
       description,
       url: canonicalUrl,
       type: "website",
-      siteName: "Convocatorias Perú",
+      siteName: "ConvocatoriasPE",
       locale: "es_PE",
       images: [
         {
           url: `${SITE_URL}/opengraph-image`,
           width: 1200,
           height: 630,
-          alt: `Convocatorias de Trabajo ${catInfo.name} Perú`,
+          alt: `Convocatorias de Trabajo ${catInfo.name} ${currentYear} Perú — ConvocatoriasPE`,
         },
       ],
     },
