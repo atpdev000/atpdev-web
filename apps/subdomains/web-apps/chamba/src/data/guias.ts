@@ -1,4 +1,5 @@
 import { GUIAS_EXTENDIDAS } from './guiasExtendidas';
+import { GUIAS_ADICIONALES } from './guiasAdicionales';
 
 export interface GuiaLaboral {
   slug: string;
@@ -499,7 +500,7 @@ Si tu contrato CAS concluye por vencimiento de plazo, renuncia voluntaria o mutu
   }
 ];
 
-export const GUIAS_LABORALES: GuiaLaboral[] = [...GUIAS_BASE, ...GUIAS_EXTENDIDAS];
+export const GUIAS_LABORALES: GuiaLaboral[] = [...GUIAS_BASE, ...GUIAS_EXTENDIDAS, ...GUIAS_ADICIONALES];
 
 export function getGuiaBySlug(slug: string): GuiaLaboral | undefined {
   return GUIAS_LABORALES.find((g) => g.slug === slug);

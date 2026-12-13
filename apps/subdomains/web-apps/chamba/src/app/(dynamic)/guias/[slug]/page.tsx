@@ -242,6 +242,10 @@ export default async function GuiaDetailPage({ params }: PageProps) {
   };
 
   const adsSettings = getChambaAdsenseSettings();
+  const relatedGuias = getAllGuias()
+    .filter((g) => g.slug !== guia.slug)
+    .sort((a, b) => Number(b.category === guia.category) - Number(a.category === guia.category))
+    .slice(0, 3);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#070a12] text-slate-900 dark:text-slate-100 transition-colors duration-200">
@@ -320,7 +324,7 @@ export default async function GuiaDetailPage({ params }: PageProps) {
       </header>
 
       {/* Main Content Area */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {/* Article Body */}
         <article className="max-w-none">
           {formatMarkdown(guia.content)}
@@ -392,6 +396,36 @@ export default async function GuiaDetailPage({ params }: PageProps) {
           </section>
         )}
 
+        {/* Related Editorial Guides for internal discovery */}
+        {relatedGuias.length > 0 && (
+          <section className="mt-12 pt-10 border-t border-slate-200 dark:border-white/10">
+            <h2 className="text-lg sm:text-xl font-bold font-display text-slate-900 dark:text-white mb-5">
+              Otras Guías Laborales Relacionadas
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              {relatedGuias.map((rel) => (
+                <Link
+                  key={rel.slug}
+                  href={`/guias/${rel.slug}`}
+                  className="p-4 rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900/60 hover:border-emerald-500/50 transition-colors flex flex-col justify-between gap-3"
+                >
+                  <div className="space-y-2">
+                    <span className="text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+                      {rel.category}
+                    </span>
+                    <h3 className="text-sm font-bold font-display text-slate-900 dark:text-white leading-snug line-clamp-2">
+                      {rel.title}
+                    </h3>
+                  </div>
+                  <span className="text-xs font-mono text-emerald-600 dark:text-emerald-400 inline-flex items-center gap-1">
+                    Leer guía <ChevronRight size={12} />
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
         {/* Back and Share Navigation */}
         <div className="mt-12 pt-6 border-t border-slate-200 dark:border-white/10 flex items-center justify-between">
           <Link
@@ -410,7 +444,7 @@ export default async function GuiaDetailPage({ params }: PageProps) {
             <ChevronRight size={14} />
           </Link>
         </div>
-      </main>
+      </div>
     </div>
   );
 }

@@ -1,8 +1,8 @@
 import { getSubdomainConfig } from '@atpdev/database';
 
 export function getChambaAdsenseSettings() {
-  // Paused during primary atpdev.dev AdSense account approval (set NEXT_PUBLIC_ENABLE_CHAMBA_ADSENSE=true to re-enable after approval)
-  if (process.env.NEXT_PUBLIC_ENABLE_CHAMBA_ADSENSE !== 'true') {
+  // Active for convocatoriaspe.com (set NEXT_PUBLIC_ENABLE_CHAMBA_ADSENSE=false only to pause)
+  if (process.env.NEXT_PUBLIC_ENABLE_CHAMBA_ADSENSE === 'false') {
     return { enabled: false, clientId: '' };
   }
   const config = getSubdomainConfig('chamba');

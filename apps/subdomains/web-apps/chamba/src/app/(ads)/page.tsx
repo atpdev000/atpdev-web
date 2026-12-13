@@ -494,7 +494,7 @@ export default async function HomePage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {getAllGuias()
-              .slice(0, 3)
+              .slice(0, 6)
               .map((guia) => (
                 <article
                   key={guia.slug}
