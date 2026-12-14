@@ -66,6 +66,7 @@ export default async function Image() {
 
           <div
             style={{
+              display: 'flex',
               padding: '10px 22px',
               borderRadius: '999px',
               background: 'rgba(16, 185, 129, 0.15)',
@@ -75,7 +76,7 @@ export default async function Image() {
               fontWeight: 700,
             }}
           >
-            ● CONVOCATORIAS OFICIALES PERÚ {year}
+            {`● CONVOCATORIAS OFICIALES PERÚ ${year}`}
           </div>
         </div>
 
