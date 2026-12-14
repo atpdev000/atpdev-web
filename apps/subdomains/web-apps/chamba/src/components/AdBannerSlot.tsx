@@ -11,7 +11,7 @@ interface AdBannerSlotProps {
   className?: string;
 }
 
-const EXCLUDED_AD_ROUTES = /^\/(?:politica-de-privacidad|terminos-y-condiciones|cookies|politica-de-cookies|admin|contacto|publicar-empleo|login|auth)(?:\/|$)/i;
+const EXCLUDED_AD_ROUTES = /^\/(?:politica-de-privacidad|terminos-y-condiciones|cookies|politica-de-cookies|admin|contacto|publicar-empleo|mis-postulaciones|login|auth|convocatorias\/(?:728|practicas|locacion|privado)|empleos\/en\/(?:arequipa|la-libertad|piura|callao|cusco|junin|puno|lambayeque|san-martin|ancash|ica|cajamarca|loreto|ayacucho|huanuco|tacna|ucayali|apurimac|amazonas|huancavelica|moquegua|pasco|tumbes|madre-de-dios|remoto))(?:\/|$)/i;
 
 export function AdBannerSlot({ type, slotId, className = '' }: AdBannerSlotProps) {
   const pathname = usePathname() || '';

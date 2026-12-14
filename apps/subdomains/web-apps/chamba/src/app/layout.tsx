@@ -68,13 +68,6 @@ export async function generateMetadata(): Promise<Metadata> {
   const customKeywords = Array.isArray(config.seo?.keywords) && config.seo.keywords.length > 0
     ? config.seo.keywords
     : [];
-  const rawAdsense = config.monetization?.adsense_client_id?.trim();
-  const validAdsense =
-    rawAdsense && !rawAdsense.includes("0000000000")
-      ? rawAdsense.startsWith("ca-")
-        ? rawAdsense
-        : `ca-${rawAdsense}`
-      : process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID || "ca-pub-5414009811868137";
   const gscToken =
     config.seo?.google_search_console_token ||
     process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
@@ -160,9 +153,6 @@ export async function generateMetadata(): Promise<Metadata> {
         "max-image-preview": "large",
         "max-snippet": -1,
       },
-    },
-    other: {
-      "google-adsense-account": validAdsense,
     },
     ...(gscToken || process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
       ? {
@@ -451,7 +441,11 @@ export default function RootLayout({
                     t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
                     y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
                 })(window, document, "clarity", "script", "${clarityId}");
-                window.clarity("consentv2", { ad_Storage: "denied", analytics_Storage: "denied" });
+                try {
+                  var savedConsent = localStorage.getItem("chamba_cookie_consent");
+                  var cState = savedConsent === "essential" ? "denied" : "granted";
+                  window.clarity("consentv2", { ad_Storage: cState, analytics_Storage: cState });
+                } catch (e) {}
               `
             }}
           />

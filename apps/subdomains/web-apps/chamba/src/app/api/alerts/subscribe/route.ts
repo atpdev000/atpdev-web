@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { NextResponse } from 'next/server';
 import { sendWhatsAppWelcome } from '@/lib/broadcastEngine';
+import { checkRateLimit } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -144,12 +145,23 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const rl = checkRateLimit(request, 'alerts-subscribe', 8, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { ok: false, error: 'Demasiados intentos. Espera unos minutos antes de volver a intentar.' },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+      );
+    }
+
     const body = await request.json().catch(() => null);
     if (!body || typeof body !== 'object') {
       return NextResponse.json(
         { ok: false, error: 'Solicitud inválida.' },
         { status: 400 }
       );
+    }
+    if (body.website && String(body.website).trim().length > 0) {
+      return NextResponse.json({ ok: true, message: 'Alerta registrada.' });
     }
 
     const validation = normalizeAndValidateContact(String(body.contact || ''));

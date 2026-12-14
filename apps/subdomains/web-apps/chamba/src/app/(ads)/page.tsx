@@ -23,7 +23,7 @@ import {
   ChevronDown,
   Globe,
 } from "lucide-react";
-import { SITE_URL, getPeruYear } from "@/lib/siteConfig";
+import { SITE_URL, getPeruYear, getPeruTodayIso } from "@/lib/siteConfig";
 import { getAllGuias } from "@/data/guias";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -78,7 +78,7 @@ export default async function HomePage() {
     getJobPostings(),
     getSubdomainConfig("chamba"),
   ]);
-  const todayIso = new Date().toISOString().split("T")[0];
+  const todayIso = getPeruTodayIso();
 
   const activeJobs = jobs.filter(
     (j) => j.status === "Vigente" && (!j.end_date || j.end_date >= todayIso)

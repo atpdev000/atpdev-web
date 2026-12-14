@@ -10,6 +10,7 @@ import {
   getJobPostingBySlug,
   fetchGovText
 } from '@atpdev/database';
+import { getPeruYear } from '@/lib/siteConfig';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,7 +45,7 @@ function extractTargetYear(startDate?: string, endDate?: string, title?: string)
     const m = title.match(/\b(202[4-9]|203\d)\b/);
     if (m) return parseInt(m[1], 10);
   }
-  return 2026;
+  return getPeruYear();
 }
 
 function isAncientOrMismatchYear(text: string, targetYear: number): boolean {
@@ -171,7 +172,7 @@ async function scrapeGobPeInstitutionDocuments(
   cleanRole: string,
   casCode: string | null,
   portalUrl?: string,
-  targetYear = 2026
+  targetYear = getPeruYear()
 ): Promise<OfficialDoc[]> {
   const docs: OfficialDoc[] = [];
 
@@ -394,7 +395,7 @@ export async function POST(req: Request) {
       if (!isSearch || !hasAnyReal) {
         pushUniqueDoc(officialPages, {
           title: isSearch
-            ? `Publicaciones recientes 2026 en Gob.pe — ${cleanEntity}`
+            ? `Publicaciones recientes ${targetYear} en Gob.pe — ${cleanEntity}`
             : `Portal Oficial de Convocatorias — ${resolvedPortalName || cleanEntity}`,
           url: resolvedPortalUrl,
           category: isSearch ? 'Búsqueda Oficial Gob.pe' : 'Portal Oficial de Convocatoria'
@@ -430,7 +431,7 @@ export async function POST(req: Request) {
       isSpecific: !isGobSearchFallbackUrl(primaryPortalUrl),
       message: hasRealLink
         ? `Enlaces oficiales reales verificados para ${cleanEntity}.`
-        : `Se muestra el buscador oficial 2026 en Gob.pe para ${cleanEntity}.`
+        : `Se muestra el buscador oficial ${targetYear} en Gob.pe para ${cleanEntity}.`
     });
   } catch (err: any) {
     console.error('Error in /api/ai/resolve-bases:', err);

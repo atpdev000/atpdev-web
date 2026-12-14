@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getJobPostings } from '@atpdev/database';
+import { getPeruTodayIso } from '@/lib/siteConfig';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
@@ -8,7 +9,7 @@ export async function GET() {
   const startedAt = Date.now();
   try {
     const jobs = await getJobPostings();
-    const todayIso = new Date().toISOString().split('T')[0];
+    const todayIso = getPeruTodayIso();
     const activeJobs = jobs.filter(
       (j) => j.status === 'Vigente' && (!j.end_date || j.end_date.trim() >= todayIso)
     );

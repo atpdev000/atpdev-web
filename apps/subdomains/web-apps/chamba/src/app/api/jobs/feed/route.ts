@@ -8,6 +8,7 @@ import {
 } from '@atpdev/database';
 import { cleanJobTitle } from '@/lib/entityUtils';
 import { resolveEntityLogoCandidates } from '@/lib/logoResolver';
+import { getPeruTodayIso } from '@/lib/siteConfig';
 
 export interface FeedJobItem {
   id: string;
@@ -104,7 +105,7 @@ export async function GET(request: NextRequest) {
       : 6;
 
     const allJobs = await getJobPostings();
-    const todayIso = new Date().toISOString().split('T')[0];
+    const todayIso = getPeruTodayIso();
 
     let list: JobPosting[];
 

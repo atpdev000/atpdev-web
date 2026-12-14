@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title: guia.title,
       description: guia.description,
       url: pageUrl,
-      siteName: 'Convocatorias Perú',
+      siteName: 'ConvocatoriasPE',
       type: 'article',
       publishedTime: guia.publishedAt,
       modifiedTime: guia.updatedAt,

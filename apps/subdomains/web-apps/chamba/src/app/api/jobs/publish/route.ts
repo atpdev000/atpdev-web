@@ -1,10 +1,25 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { saveJobPosting, isCompetitorUrl, isGenericPublicationUrl } from '@atpdev/database';
+import { saveJobPosting, isCompetitorUrl } from '@atpdev/database';
 import { notifyAdminNewSubmission } from '@/lib/broadcastEngine';
+import { getPeruTodayIso } from '@/lib/siteConfig';
+import { checkRateLimit } from '@/lib/rateLimit';
 
 export async function POST(req: NextRequest) {
   try {
+    const rl = checkRateLimit(req, 'jobs-publish', 6, 15 * 60 * 1000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { success: false, error: 'Demasiadas solicitudes. Intenta nuevamente en unos minutos.' },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfterSec) } }
+      );
+    }
+
     const body = await req.json();
+
+    // Honeypot anti-bots silencioso
+    if (body?.website && String(body.website).trim().length > 0) {
+      return NextResponse.json({ success: true, status: 'Pendiente' });
+    }
 
     const {
       title,
@@ -82,8 +97,8 @@ export async function POST(req: NextRequest) {
       apply_url: apply_url.trim(),
       bases_pdf_url: bases_pdf_url?.trim() || undefined,
       official_portal_name: `${entity_name.trim()} - Portal Institucional`,
-      start_date: start_date || new Date().toISOString().split('T')[0],
-      end_date: end_date || new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
+      start_date: start_date || getPeruTodayIso(),
+      end_date: end_date || getPeruTodayIso(14),
       featured: false,
       plan_tier: 'free',
       plan_price_pen: 0,

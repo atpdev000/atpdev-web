@@ -17,6 +17,15 @@ export function getPeruYear(): number {
   }
 }
 
+export function getPeruTodayIso(offsetDays = 0): string {
+  const target = offsetDays ? new Date(Date.now() + offsetDays * 86400000) : new Date();
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(target);
+  } catch {
+    return target.toISOString().split('T')[0];
+  }
+}
+
 export const SITE_NAME = 'ConvocatoriasPE';
 export const SITE_SHORT_NAME = 'ConvocatoriasPE';
 export const SITE_TAGLINE = `Convocatorias Perú CAS ${getPeruYear()}, Empleos del Estado y Trabajo Remoto`;

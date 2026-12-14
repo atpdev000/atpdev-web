@@ -10,7 +10,6 @@ const nextConfig = {
   cacheMaxMemorySize: 16 * 1024 * 1024,
   experimental: {
     cpus: 4,
-    inlineCss: true,
   },
   turbopack: {
     root: path.resolve(__dirname, '../../../..'),

@@ -61,3 +61,4 @@ export async function submitUrlsToIndexNow(rawUrls: string[]): Promise<IndexNowR
     };
   }
 }
+

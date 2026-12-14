@@ -27,7 +27,7 @@ import { OfficialPdfEmbed, ServirDocxButton } from "@/components/OfficialPdfView
 import { ChambaAdSense } from "@/components/ChambaAdSense";
 import { getChambaAdsenseSettings } from "@/lib/adsenseConfig";
 import { isEnrichedJobPosting } from "@/lib/jobQuality";
-import { SITE_URL } from "@/lib/siteConfig";
+import { SITE_URL, getPeruYear, getPeruTodayIso } from "@/lib/siteConfig";
 
 export const dynamicParams = true;
 export const revalidate = 86400; // 24 horas - ISR bajo demanda optimizado para CDN y rastreo de Googlebot
@@ -80,7 +80,8 @@ export async function generateMetadata({
     ? `${rawDesc.slice(0, 155).trim()}...`
     : rawDesc;
 
-  const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
+  const todayIso = getPeruTodayIso();
+  const currentYear = getPeruYear();
   const isExpired =
     job.status === 'Finalizado' ||
     job.status === 'Pendiente' ||
@@ -95,9 +96,10 @@ export async function generateMetadata({
       job.entity_name,
       job.region,
       job.sector_type,
-      "convocatorias cas 2026",
+      `convocatorias cas ${currentYear}`,
       "trabajo peru",
       "bases oficiales",
+      "ConvocatoriasPE",
       "Convocatorias Perú",
     ],
     robots: !shouldIndexAndMonetize ? {
@@ -122,7 +124,7 @@ export async function generateMetadata({
       description,
       url: pageUrl,
       type: "article",
-      siteName: "Convocatorias Perú",
+      siteName: "ConvocatoriasPE",
       locale: "es_PE",
       images: [
         {
