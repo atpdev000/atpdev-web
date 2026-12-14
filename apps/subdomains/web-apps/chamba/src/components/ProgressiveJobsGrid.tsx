@@ -7,7 +7,6 @@ import {
   Users,
   GraduationCap,
   ArrowRight,
-  FileText,
   ShieldCheck,
   Star,
   Calendar,
@@ -18,6 +17,7 @@ import {
 import { EntityLogo } from '@/components/EntityLogo';
 import { JobCountdownClock } from '@/components/JobCountdownClock';
 import { SaveJobButton } from '@/components/SaveJobButton';
+import { ShareJobButton } from '@/components/ShareJobButton';
 import type { FeedJobItem } from '@/app/api/jobs/feed/route';
 
 type UrgencyTier = 'urgent' | 'soon' | 'active' | 'closed';
@@ -61,6 +61,7 @@ const URGENCY_STYLES: Record<
     closePill: string;
     closeIcon: string;
     closePrefix: string;
+    ctaButton: string;
   }
 > = {
   urgent: {
@@ -71,6 +72,7 @@ const URGENCY_STYLES: Record<
       'bg-rose-50 dark:bg-rose-950/60 border-rose-300 dark:border-rose-800/70 text-rose-800 dark:text-rose-300',
     closeIcon: 'text-rose-600 dark:text-rose-400',
     closePrefix: 'Cierra hoy',
+    ctaButton: 'bg-rose-600 hover:bg-rose-700 dark:bg-rose-600 dark:hover:bg-rose-500 border-transparent dark:border-rose-500/40',
   },
   soon: {
     topBar: 'from-amber-500 via-orange-400 to-amber-300',
@@ -80,6 +82,7 @@ const URGENCY_STYLES: Record<
       'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-800/70 text-amber-900 dark:text-amber-300',
     closeIcon: 'text-amber-600 dark:text-amber-400',
     closePrefix: 'Cierre pronto',
+    ctaButton: 'bg-amber-600 hover:bg-amber-700 dark:bg-amber-600 dark:hover:bg-amber-500 border-transparent dark:border-amber-500/40',
   },
   active: {
     topBar: 'from-emerald-600 via-emerald-500 to-teal-400',
@@ -89,6 +92,7 @@ const URGENCY_STYLES: Record<
       'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300',
     closeIcon: 'text-emerald-700 dark:text-emerald-400',
     closePrefix: 'Cierre',
+    ctaButton: 'bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 border-transparent dark:border-emerald-500/40',
   },
   closed: {
     topBar: 'from-slate-400 to-slate-300 dark:from-slate-700 dark:to-slate-600',
@@ -97,6 +101,7 @@ const URGENCY_STYLES: Record<
       'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300',
     closeIcon: 'text-slate-500 dark:text-slate-400',
     closePrefix: 'Cerrada',
+    ctaButton: 'bg-slate-600 hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600 border-transparent',
   },
 };
 
@@ -120,11 +125,17 @@ function formatHumanDate(raw?: string): string {
 
 function formatCompactSalary(raw?: string): string {
   if (!raw) return 'Según bases';
-  return raw
+  const cleaned = raw.trim();
+  if (/seg[uú]n|convenir|por definir|no especific/i.test(cleaned)) {
+    return 'Según bases';
+  }
+  return cleaned
     .replace(/^Entre\s+/i, '')
     .replace(/\s+y\s+/i, ' – ')
     .replace(/\s+Soles$/i, '')
+    .replace(/\s+mensual(es)?$/i, '')
     .replace(/S\/\.\s*/gi, 'S/ ')
+    .replace(/–\s*S\/\s*/g, '– ')
     .trim();
 }
 
@@ -290,7 +301,7 @@ function ProgressiveJobCard({ job }: { job: FeedJobItem }) {
       <div className="pt-1 flex items-center gap-2">
         <Link
           href={`/empleos/${job.slug}`}
-          className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 border border-transparent dark:border-emerald-500/40 text-white font-bold text-xs sm:text-[13px] transition-colors inline-flex items-center justify-center gap-1.5 group/btn shadow-xs"
+          className={`flex-1 py-2.5 px-4 rounded-xl border text-white font-bold text-xs sm:text-[13px] transition-colors inline-flex items-center justify-center gap-1.5 group/btn shadow-xs ${uStyle.ctaButton}`}
           aria-label={`Ver detalles, bases y requisitos de ${job.title}`}
         >
           <span>Más información</span>
@@ -300,16 +311,12 @@ function ProgressiveJobCard({ job }: { job: FeedJobItem }) {
           />
         </Link>
 
-        <a
-          href={job.bases_href}
-          target="_blank"
-          rel="nofollow noopener noreferrer"
-          className="py-2.5 px-3.5 rounded-xl bg-white hover:bg-slate-50 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/10 text-slate-700 hover:text-emerald-700 dark:text-slate-200 dark:hover:text-emerald-400 font-semibold text-xs transition-colors inline-flex items-center justify-center gap-1.5 shrink-0"
-          title="Abrir o descargar documento oficial de bases"
-        >
-          <FileText size={14} />
-          <span>Bases</span>
-        </a>
+        <ShareJobButton
+          slug={job.slug}
+          title={job.title}
+          entityName={job.entity_name}
+          salaryText={formatCompactSalary(job.salary_text)}
+        />
       </div>
     </article>
   );
