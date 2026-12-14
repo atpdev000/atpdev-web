@@ -3,38 +3,41 @@ import Link from 'next/link';
 import { ChevronRight, FileText } from 'lucide-react';
 import { AdBannerSlot } from '@/components/AdBannerSlot';
 import PlantillasClient, { PlantillaItem } from './PlantillasClient';
-import { SITE_URL } from '@/lib/siteConfig';
+import { SITE_URL, getPeruYear } from '@/lib/siteConfig';
 
-export const metadata: Metadata = {
-  title: 'Plantillas y Anexos Oficiales CAS 2026 en Word y Texto',
-  description: 'Descarga gratis declaraciones juradas de no antecedentes, no REDAM, ficha de postulante y formatos oficiales exigidos en convocatorias CAS del Estado Peruano.',
-  keywords: [
-    'declaracion jurada cas formato',
-    'anexos convocatorias cas 2026',
-    'declaracion jurada de antecedentes penales formato peru',
-    'declaracion jurada redam word',
-    'ficha postulante cas estado peruano',
-    'plantillas anexos servir cas'
-  ],
-  alternates: {
-    canonical: `${SITE_URL}/plantillas-anexos`,
-  },
-  openGraph: {
-    title: 'Plantillas y Anexos Oficiales CAS 2026 — Convocatorias Perú',
-    description: 'Formatos estándar de declaraciones juradas y fichas de inscripción para postular al Estado Peruano.',
-    url: `${SITE_URL}/plantillas-anexos`,
-    siteName: 'Convocatorias Perú',
-    type: 'website',
-    locale: 'es_PE',
-    images: [`${SITE_URL}/opengraph-image`],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Plantillas y Anexos Oficiales CAS 2026 — Convocatorias Perú',
-    description: 'Declaraciones juradas y formatos oficiales listos para copiar y descargar.',
-    images: [`${SITE_URL}/opengraph-image`],
-  },
-};
+export function generateMetadata(): Metadata {
+  const year = getPeruYear();
+  return {
+    title: `Plantillas y Anexos Oficiales CAS ${year} en Word y Texto`,
+    description: 'Descarga gratis declaraciones juradas de no antecedentes, no REDAM, ficha de postulante y formatos oficiales exigidos en convocatorias CAS del Estado Peruano.',
+    keywords: [
+      'declaracion jurada cas formato',
+      `anexos convocatorias cas ${year}`,
+      'declaracion jurada de antecedentes penales formato peru',
+      'declaracion jurada redam word',
+      'ficha postulante cas estado peruano',
+      'plantillas anexos servir cas'
+    ],
+    alternates: {
+      canonical: `${SITE_URL}/plantillas-anexos`,
+    },
+    openGraph: {
+      title: `Plantillas y Anexos Oficiales CAS ${year} — ConvocatoriasPE`,
+      description: 'Formatos estándar de declaraciones juradas y fichas de inscripción para postular al Estado Peruano.',
+      url: `${SITE_URL}/plantillas-anexos`,
+      siteName: 'ConvocatoriasPE',
+      type: 'website',
+      locale: 'es_PE',
+      images: [`${SITE_URL}/opengraph-image`],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `Plantillas y Anexos Oficiales CAS ${year} — ConvocatoriasPE`,
+      description: 'Declaraciones juradas y formatos oficiales listos para copiar y descargar.',
+      images: [`${SITE_URL}/opengraph-image`],
+    },
+  };
+}
 
 const PLANTILLAS: PlantillaItem[] = [
   {

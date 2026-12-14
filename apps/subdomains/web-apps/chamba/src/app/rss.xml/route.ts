@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getJobPostings } from '@atpdev/database';
-import { SITE_URL } from '@/lib/siteConfig';
+import { SITE_URL, getPeruTodayIso } from '@/lib/siteConfig';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 1800; // 30 minutes
@@ -22,7 +22,7 @@ function escapeXml(unsafe?: string | null): string {
 export async function GET() {
   const jobs = await getJobPostings();
   const baseUrl = SITE_URL;
-  const todayIso = new Date().toISOString().split('T')[0];
+  const todayIso = getPeruTodayIso();
 
   const activeJobs = jobs.filter((job) => {
     if (job.status !== 'Vigente') return false;

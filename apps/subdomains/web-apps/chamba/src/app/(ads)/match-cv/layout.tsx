@@ -1,31 +1,34 @@
 import type { Metadata } from 'next';
-import { SITE_URL } from '@/lib/siteConfig';
+import { SITE_URL, getPeruYear } from '@/lib/siteConfig';
 
-export const metadata: Metadata = {
-  title: 'Evaluador de Perfil y Compatibilidad Curricular CAS / 728 / 276 Perú 2026',
-  description:
-    'Coteja tu Currículum Vitae contra los Términos de Referencia y requisitos mínimos de las convocatorias oficiales del Estado (CAS 1057, D.L. 728, 276) y sector privado antes de postular.',
-  keywords: [
-    'cotejo curricular cas peru',
-    'evaluar cv convocatoria cas',
-    'filtro curricular cas servir',
-    'compatibilidad perfil laboral estado',
-    'requisitos minimos bases cas',
-  ],
-  alternates: {
-    canonical: `${SITE_URL}/match-cv`,
-  },
-  openGraph: {
-    title: 'Evaluador de Perfil Curricular para Convocatorias del Estado | Convocatorias Perú',
+export function generateMetadata(): Metadata {
+  const year = getPeruYear();
+  return {
+    title: `Evaluador de Perfil y Compatibilidad Curricular CAS / 728 / 276 Perú ${year}`,
     description:
-      'Verifica si tu CV cumple el perfil mínimo y experiencia exigida en las Bases CAS, 728 y 276 antes de enviar tu expediente.',
-    url: `${SITE_URL}/match-cv`,
-    siteName: 'Convocatorias Perú',
-    locale: 'es_PE',
-    type: 'website',
-    images: [`${SITE_URL}/opengraph-image`],
-  },
-};
+      'Coteja tu Currículum Vitae contra los Términos de Referencia y requisitos mínimos de las convocatorias oficiales del Estado (CAS 1057, D.L. 728, 276) y sector privado antes de postular.',
+    keywords: [
+      'cotejo curricular cas peru',
+      'evaluar cv convocatoria cas',
+      'filtro curricular cas servir',
+      'compatibilidad perfil laboral estado',
+      'requisitos minimos bases cas',
+    ],
+    alternates: {
+      canonical: `${SITE_URL}/match-cv`,
+    },
+    openGraph: {
+      title: 'Evaluador de Perfil Curricular para Convocatorias del Estado | ConvocatoriasPE',
+      description:
+        'Verifica si tu CV cumple el perfil mínimo y experiencia exigida en las Bases CAS, 728 y 276 antes de enviar tu expediente.',
+      url: `${SITE_URL}/match-cv`,
+      siteName: 'ConvocatoriasPE',
+      locale: 'es_PE',
+      type: 'website',
+      images: [`${SITE_URL}/opengraph-image`],
+    },
+  };
+}
 
 const appSchema = {
   '@context': 'https://schema.org',

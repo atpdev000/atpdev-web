@@ -2,23 +2,26 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { BookOpen, Clock, Calendar, ArrowRight, ShieldCheck, CheckCircle2, ChevronRight, FileText, Search } from 'lucide-react';
 import { getAllGuias } from '@/data/guias';
-import { SITE_URL } from '@/lib/siteConfig';
+import { SITE_URL, getPeruYear } from '@/lib/siteConfig';
 
-export const metadata: Metadata = {
-  title: 'Guías Laborales y Consejos para Convocatorias del Estado Perú 2026',
-  description: 'Colección de guías especializadas, normatividad laboral y consejos prácticos para postular y ganar convocatorias CAS, 728 y 276 en el Estado peruano.',
-  alternates: {
-    canonical: `${SITE_URL}/guias`,
-  },
-  openGraph: {
-    title: 'Guías Laborales y Convocatorias CAS 2026 | Convocatorias Perú',
-    description: 'Guías paso a paso para elaborar tu CV SERVIR, preparar entrevistas laborales y conocer tus derechos en el sector público.',
-    url: `${SITE_URL}/guias`,
-    siteName: 'Convocatorias Perú',
-    type: 'website',
-    images: [`${SITE_URL}/opengraph-image`],
-  },
-};
+export function generateMetadata(): Metadata {
+  const year = getPeruYear();
+  return {
+    title: `Guías Laborales y Consejos para Convocatorias del Estado Perú ${year}`,
+    description: 'Colección de guías especializadas, normatividad laboral y consejos prácticos para postular y ganar convocatorias CAS, 728 y 276 en el Estado peruano.',
+    alternates: {
+      canonical: `${SITE_URL}/guias`,
+    },
+    openGraph: {
+      title: `Guías Laborales y Convocatorias CAS ${year} | ConvocatoriasPE`,
+      description: 'Guías paso a paso para elaborar tu CV SERVIR, preparar entrevistas laborales y conocer tus derechos en el sector público.',
+      url: `${SITE_URL}/guias`,
+      siteName: 'ConvocatoriasPE',
+      type: 'website',
+      images: [`${SITE_URL}/opengraph-image`],
+    },
+  };
+}
 
 export default function GuiasIndexPage() {
   const guias = getAllGuias();
@@ -110,7 +113,7 @@ export default function GuiasIndexPage() {
             </div>
             <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-white/5 shadow-sm dark:shadow-none">
               <span className="text-slate-500 dark:text-slate-400 block text-[11px]">Actualización</span>
-              <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">Vigente Convocatorias 2026</span>
+              <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">Vigente Convocatorias {getPeruYear()}</span>
             </div>
           </div>
         </div>

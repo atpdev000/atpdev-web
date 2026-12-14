@@ -4,28 +4,32 @@ import { ChevronRight, Scale } from 'lucide-react';
 import { ComparadorRegimenes } from '@/components/ComparadorRegimenes';
 import { AdBannerSlot } from '@/components/AdBannerSlot';
 
-import { SITE_URL } from '@/lib/siteConfig';
+import { SITE_URL, getPeruYear } from '@/lib/siteConfig';
 
-export const metadata: Metadata = {
-  title: 'Comparador de Regímenes Laborales Perú 2026',
-  description: 'Compara derechos laborales, gratificaciones, CTS y vacaciones entre regímenes CAS 1057, D.L. 728, D.L. 276 y Locación de Servicios (RHO) en Perú.',
-  alternates: {
-    canonical: `${SITE_URL}/comparador-regimenes`,
-  },
-  openGraph: {
-    title: 'Comparador de Regímenes Laborales Perú 2026 | Convocatorias Perú',
-    description: 'Compara derechos laborales, gratificaciones, CTS y vacaciones entre regímenes CAS 1057, D.L. 728 y 276.',
-    url: `${SITE_URL}/comparador-regimenes`,
-    type: 'website',
-  },
-  keywords: [
-    'diferencia cas 1057 y 728',
-    'comparador regimenes laborales peru',
-    'beneficios cas 1057 gratificacion cts',
-    'regimen 728 vs cas peru 2026',
-    'derechos locacion de servicios rho'
-  ],
-};
+export function generateMetadata(): Metadata {
+  const year = getPeruYear();
+  return {
+    title: `Comparador de Regímenes Laborales Perú ${year}`,
+    description: 'Compara derechos laborales, gratificaciones, CTS y vacaciones entre regímenes CAS 1057, D.L. 728, D.L. 276 y Locación de Servicios (RHO) en Perú.',
+    alternates: {
+      canonical: `${SITE_URL}/comparador-regimenes`,
+    },
+    openGraph: {
+      title: `Comparador de Regímenes Laborales Perú ${year} | ConvocatoriasPE`,
+      description: 'Compara derechos laborales, gratificaciones, CTS y vacaciones entre regímenes CAS 1057, D.L. 728 y 276.',
+      url: `${SITE_URL}/comparador-regimenes`,
+      siteName: 'ConvocatoriasPE',
+      type: 'website',
+    },
+    keywords: [
+      'diferencia cas 1057 y 728',
+      'comparador regimenes laborales peru',
+      'beneficios cas 1057 gratificacion cts',
+      `regimen 728 vs cas peru ${year}`,
+      'derechos locacion de servicios rho'
+    ],
+  };
+}
 
 const breadcrumbJsonLd = {
   "@context": "https://schema.org",

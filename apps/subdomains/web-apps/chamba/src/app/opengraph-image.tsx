@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { getPeruYear } from '@/lib/siteConfig';
 
 export const runtime = 'edge';
 export const alt = 'Convocatorias Perú — Buscador de Empleos y Convocatorias Oficiales';
@@ -9,6 +10,7 @@ export const size = {
 export const contentType = 'image/png';
 
 export default async function Image() {
+  const year = getPeruYear();
   return new ImageResponse(
     (
       <div
@@ -73,7 +75,7 @@ export default async function Image() {
               fontWeight: 700,
             }}
           >
-            ● CONVOCATORIAS OFICIALES PERÚ 2026
+            ● CONVOCATORIAS OFICIALES PERÚ {year}
           </div>
         </div>
 

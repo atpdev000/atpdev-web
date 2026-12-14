@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getJobPostings } from "@atpdev/database";
 import { JobCard } from "@/components/JobCard";
+import { ProgressiveJobsGrid } from "@/components/ProgressiveJobsGrid";
 import { AdBannerSlot } from "@/components/AdBannerSlot";
 import { MapPin, ChevronRight, Briefcase, ArrowLeft } from "lucide-react";
 import { ChambaAdSense } from "@/components/ChambaAdSense";
@@ -440,26 +441,21 @@ export default async function RegionJobsPage({
                 <AdBannerSlot type="in-feed" />
               </div>
 
-              {regionJobs.slice(3, 24).map((job) => (
+              {regionJobs.slice(3, 12).map((job) => (
                 <JobCard key={job.id} job={job} />
               ))}
             </div>
 
-            {regionJobs.length > 24 && (
-              <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm text-center space-y-3">
-                <p className="text-sm text-slate-600 dark:text-slate-400">
-                  Mostrando las primeras <strong>24</strong> de <strong>{regionJobs.length}</strong> convocatorias vigentes en <strong>{regionInfo.name}</strong>.
-                </p>
-                <div>
-                  <Link
-                    href={`/empleos?region=${encodeURIComponent(regionInfo.name)}`}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 transition-colors shadow-sm"
-                  >
-                    <span>Explorar todas las {regionJobs.length} plazas con buscador y filtros</span>
-                    <ChevronRight size={14} />
-                  </Link>
-                </div>
-              </div>
+            {regionJobs.length > 12 && (
+              <ProgressiveJobsGrid
+                mode="search"
+                initialOffset={12}
+                batchSize={12}
+                totalAvailable={regionJobs.length}
+                gridColsClass="grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+                queryParams={{ region: regionInfo.name }}
+                exploreAllHref={`/empleos?region=${encodeURIComponent(regionInfo.name)}`}
+              />
             )}
           </>
         ) : (

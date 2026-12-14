@@ -5,24 +5,27 @@ import { ChevronRight, Calculator, ShieldCheck, HelpCircle } from 'lucide-react'
 import { CalculadoraSueldo } from '@/components/CalculadoraSueldo';
 import { AdBannerSlot } from '@/components/AdBannerSlot';
 
-import { SITE_URL } from '@/lib/siteConfig';
+import { SITE_URL, getPeruYear } from '@/lib/siteConfig';
 
-export const metadata: Metadata = {
-  title: 'Calculadora de Sueldo Neto CAS 1057 & 728 Perú 2026',
-  description: 'Calcula gratis tu sueldo líquido neto, descuentos de AFP/ONP e impuesto a la renta para convocatorias laborales en el Estado y Sector Privado en Perú.',
-  alternates: {
-    canonical: `${SITE_URL}/calculadora-sueldo`,
-  },
-  keywords: [
-    'calculadora sueldo cas 1057',
-    'cuanto gana cas 1057 neto',
-    'calculadora afp onp peru',
-    'calculadora sueldo liquido peru',
-    'descuentos cas peru',
-    'aguinaldo cas 2026',
-    'sueldo neto 728 peru'
-  ],
-};
+export function generateMetadata(): Metadata {
+  const year = getPeruYear();
+  return {
+    title: `Calculadora de Sueldo Neto CAS 1057 & 728 Perú ${year}`,
+    description: 'Calcula gratis tu sueldo líquido neto, descuentos de AFP/ONP e impuesto a la renta para convocatorias laborales en el Estado y Sector Privado en Perú.',
+    alternates: {
+      canonical: `${SITE_URL}/calculadora-sueldo`,
+    },
+    keywords: [
+      'calculadora sueldo cas 1057',
+      'cuanto gana cas 1057 neto',
+      'calculadora afp onp peru',
+      'calculadora sueldo liquido peru',
+      'descuentos cas peru',
+      `aguinaldo cas ${year}`,
+      'sueldo neto 728 peru'
+    ],
+  };
+}
 
 const faqSchema = {
   "@context": "https://schema.org",

@@ -6,59 +6,62 @@ import {
 } from 'lucide-react';
 import { CvCasGenerator } from '@/components/CvCasGenerator';
 import { AdBannerSlot } from '@/components/AdBannerSlot';
-import { SITE_URL } from '@/lib/siteConfig';
+import { SITE_URL, getPeruYear } from '@/lib/siteConfig';
 
-export const metadata: Metadata = {
-  title: 'Generador de CV SERVIR CAS y ATS 2026',
-  description: 'Crea y descarga gratis tu CV SERVIR CAS y ATS Harvard en PDF A4 editable. Plantillas oficiales para convocatorias de trabajo en el Estado Peruano.',
-  keywords: [
-    'generador cv cas servir',
-    'crear cv peru pdf gratis',
-    'ficha resumen hoja de vida cas peru',
-    'formato cv estado peru 2026',
-    'declaracion jurada hoja de vida cas',
-    'modelo cv convocatorias cas',
-    'plantillas cv profesional peru',
-    'cv ats friendly peru',
-    'anexo formato hoja de vida servir',
-    'curriculum vitae peru word editable'
-  ],
-  alternates: {
-    canonical: `${SITE_URL}/crear-cv-cas`,
-  },
-  openGraph: {
-    title: 'Generador de CV SERVIR CAS y ATS 2026 | Convocatorias Perú',
+export function generateMetadata(): Metadata {
+  const year = getPeruYear();
+  return {
+    title: `Generador de CV SERVIR CAS y ATS ${year}`,
     description: 'Crea y descarga gratis tu CV SERVIR CAS y ATS Harvard en PDF A4 editable. Plantillas oficiales para convocatorias de trabajo en el Estado Peruano.',
-    url: `${SITE_URL}/crear-cv-cas`,
-    siteName: 'Convocatorias Perú',
-    locale: 'es_PE',
-    type: 'website',
-    images: [
-      {
-        url: `${SITE_URL}/opengraph-image`,
-        width: 1200,
-        height: 630,
-        alt: 'Generador de CV SERVIR CAS y ATS 2026',
-      },
+    keywords: [
+      'generador cv cas servir',
+      'crear cv peru pdf gratis',
+      'ficha resumen hoja de vida cas peru',
+      `formato cv estado peru ${year}`,
+      'declaracion jurada hoja de vida cas',
+      'modelo cv convocatorias cas',
+      'plantillas cv profesional peru',
+      'cv ats friendly peru',
+      'anexo formato hoja de vida servir',
+      'curriculum vitae peru word editable'
     ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Generador de CV SERVIR CAS y ATS 2026 | Convocatorias Perú',
-    description: 'Crea tu CV para convocatorias del Estado (SERVIR CAS) o Sector Privado en PDF y Word editable 100% gratis.',
-    images: [`${SITE_URL}/opengraph-image`],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
+    alternates: {
+      canonical: `${SITE_URL}/crear-cv-cas`,
+    },
+    openGraph: {
+      title: `Generador de CV SERVIR CAS y ATS ${year} | ConvocatoriasPE`,
+      description: 'Crea y descarga gratis tu CV SERVIR CAS y ATS Harvard en PDF A4 editable. Plantillas oficiales para convocatorias de trabajo en el Estado Peruano.',
+      url: `${SITE_URL}/crear-cv-cas`,
+      siteName: 'ConvocatoriasPE',
+      locale: 'es_PE',
+      type: 'website',
+      images: [
+        {
+          url: `${SITE_URL}/opengraph-image`,
+          width: 1200,
+          height: 630,
+          alt: `Generador de CV SERVIR CAS y ATS ${year}`,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `Generador de CV SERVIR CAS y ATS ${year} | ConvocatoriasPE`,
+      description: 'Crea tu CV para convocatorias del Estado (SERVIR CAS) o Sector Privado en PDF y Word editable 100% gratis.',
+      images: [`${SITE_URL}/opengraph-image`],
+    },
+    robots: {
       index: true,
       follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
+      googleBot: {
+        index: true,
+        follow: true,
+        'max-image-preview': 'large',
+        'max-snippet': -1,
+      },
     },
-  },
-};
+  };
+}
 
 const jsonLd = {
   '@context': 'https://schema.org',
