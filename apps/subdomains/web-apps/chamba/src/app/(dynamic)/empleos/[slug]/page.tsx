@@ -80,7 +80,7 @@ export async function generateMetadata({
     ? `${rawDesc.slice(0, 155).trim()}...`
     : rawDesc;
 
-  const todayIso = new Date().toISOString().split('T')[0];
+  const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
   const isExpired =
     job.status === 'Finalizado' ||
     job.status === 'Pendiente' ||

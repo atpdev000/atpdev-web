@@ -1,5 +1,5 @@
 import { MetadataRoute } from 'next';
-import { getJobPostings, getOrganizations } from '@atpdev/database';
+import { getJobPostings, getOrganizations, resolveEntitySlug } from '@atpdev/database';
 import { SITE_URL } from '@/lib/siteConfig';
 import { getAllGuias } from '@/data/guias';
 import { isEnrichedJobPosting } from '@/lib/jobQuality';
@@ -60,7 +60,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const guias = getAllGuias();
   const baseUrl = SITE_URL;
 
-  const todayIso = new Date().toISOString().split('T')[0];
+  const todayIso = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(new Date());
 
   const activeJobs = jobs.filter((job) => {
     if (job.status !== 'Vigente') return false;
@@ -152,8 +152,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.85,
     }));
 
+  const activeEntitySlugs = new Set<string>();
+  const entityActiveCounts = new Map<string, number>();
+  for (const job of activeJobs) {
+    const slug = resolveEntitySlug(job.entity_name || '');
+    if (slug) {
+      entityActiveCounts.set(slug, (entityActiveCounts.get(slug) || 0) + 1);
+      if ((entityActiveCounts.get(slug) || 0) >= 2) {
+        activeEntitySlugs.add(slug);
+      }
+    }
+  }
+
   const entityUrls = organizations
-    .filter((org) => org.slug && (org.featured || org.jobCount >= 2))
+    .filter((org) => org.slug && org.jobCount >= 2 && activeEntitySlugs.has(org.slug))
     .slice(0, 60)
     .map((org) => ({
       url: `${baseUrl}/entidad/${org.slug}`,

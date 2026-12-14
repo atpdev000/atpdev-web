@@ -156,6 +156,13 @@ export const REGIONES_MAP: Record<string, { name: string; label: string; descrip
   }
 };
 
+function normalizeRegionText(value: string): string {
+  return (value || "")
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
 export async function generateStaticParams() {
   return Object.keys(REGIONES_MAP).map((region) => ({ region }));
 }
@@ -172,18 +179,19 @@ export async function generateMetadata({
   const adsSettings = getChambaAdsenseSettings();
 
   const allJobs = await getJobPostings();
-  const todayIso = new Date().toISOString().split("T")[0];
+  const todayIso = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(new Date());
+  const normalizedTarget = normalizeRegionText(regionInfo.name);
   const activeRegionJobsCount = allJobs.filter((job) => {
     if (job.status !== "Vigente") return false;
     if (job.end_date && job.end_date.trim() < todayIso) return false;
-    const jobRegion = (job.region || "").toLowerCase();
+    const jobRegion = normalizeRegionText(job.region || "");
     if (regionKey === "remoto") {
       return jobRegion.includes("remoto") || jobRegion.includes("nacional") || jobRegion.includes("teletrabajo");
     }
     if (regionKey === "lima") {
       return jobRegion.includes("lima") || jobRegion.includes("callao");
     }
-    return jobRegion.includes(regionInfo.name.toLowerCase());
+    return jobRegion.includes(normalizedTarget);
   }).length;
   const hasEnoughRegionJobs = activeRegionJobsCount >= 5;
 
@@ -254,21 +262,22 @@ export default async function RegionJobsPage({
   }
 
   const allJobs = await getJobPostings();
-  const todayIso = new Date().toISOString().split("T")[0];
+  const todayIso = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(new Date());
+  const normalizedTarget = normalizeRegionText(regionInfo.name);
 
   // Filtrar convocatorias vigentes que correspondan a la región
   const regionJobs = allJobs.filter((job) => {
     if (job.status !== "Vigente") return false;
     if (job.end_date && job.end_date.trim() < todayIso) return false;
 
-    const jobRegion = (job.region || "").toLowerCase();
+    const jobRegion = normalizeRegionText(job.region || "");
     if (regionKey === "remoto") {
       return jobRegion.includes("remoto") || jobRegion.includes("nacional") || jobRegion.includes("teletrabajo");
     }
     if (regionKey === "lima") {
       return jobRegion.includes("lima") || jobRegion.includes("callao");
     }
-    return jobRegion.includes(regionInfo.name.toLowerCase());
+    return jobRegion.includes(normalizedTarget);
   });
 
   const totalVacancies = regionJobs.reduce((acc, curr) => acc + (curr.vacancies_count || 1), 0);

@@ -88,8 +88,24 @@ export const CATEGORIAS_MAP: Record<string, {
       "Oportunidad de brindar consultoría de alto nivel a ministerios y GOREs",
       "Compatibilidad con asesorías privadas permitidas por ley"
     ]
+  },
+  "276": {
+    name: "D.L. 276",
+    label: "Convocatorias D.L. 276 (Carrera Administrativa)",
+    sector_match: "276",
+    description: "Plazas orgánicas de nombramiento, reemplazo y suplencia bajo el Decreto Legislativo N° 276 (Ley de Bases de la Carrera Administrativa) en ministerios, gobiernos regionales, direcciones de salud, UGEL y municipalidades del Perú.",
+    benefits: [
+      "Estabilidad laboral en plaza orgánica presupuestada del Estado",
+      "Remuneración MUC más incentivo único CAFAE según entidad",
+      "30 días de vacaciones remuneradas y licencias reguladas por ley",
+      "Aguinaldos de Fiestas Patrias y Navidad y cobertura de EsSalud"
+    ]
   }
 };
+
+function normalizeSector(v: string): string {
+  return (v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
 
 export async function generateStaticParams() {
   return Object.keys(CATEGORIAS_MAP).map((categoria) => ({ categoria }));
@@ -106,12 +122,13 @@ export async function generateMetadata({
   const adsSettings = getChambaAdsenseSettings();
 
   const allJobs = await getJobPostings();
-  const todayIso = new Date().toISOString().split("T")[0];
+  const todayIso = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(new Date());
+  const normalizedMatch = normalizeSector(catInfo.sector_match);
   const matchedJobsCount = allJobs.filter((job) => {
     if (job.status !== "Vigente") return false;
     if (job.end_date && job.end_date.trim() < todayIso) return false;
-    const sector = (job.sector_type || "").toLowerCase();
-    return sector.includes(catInfo.sector_match.toLowerCase());
+    const sector = normalizeSector(job.sector_type || "");
+    return sector.includes(normalizedMatch);
   }).length;
   const hasEnoughJobs = matchedJobsCount >= 3;
 
@@ -182,13 +199,14 @@ export default async function ConvocatoriaCategoriaPage({
   }
 
   const allJobs = await getJobPostings();
-  const todayIso = new Date().toISOString().split("T")[0];
+  const todayIso = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Lima" }).format(new Date());
+  const normalizedMatch = normalizeSector(catInfo.sector_match);
 
   const matchedJobs = allJobs.filter((job) => {
     if (job.status !== "Vigente") return false;
     if (job.end_date && job.end_date.trim() < todayIso) return false;
-    const sector = (job.sector_type || "").toLowerCase();
-    return sector.includes(catInfo.sector_match.toLowerCase());
+    const sector = normalizeSector(job.sector_type || "");
+    return sector.includes(normalizedMatch);
   });
 
   const totalVacancies = matchedJobs.reduce((acc, curr) => acc + (curr.vacancies_count || 1), 0);
