@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { HeaderNav } from "@/components/HeaderNav";
 import { CookieConsentBanner } from "@/components/CookieConsentBanner";
+import { FloatingSocialChannels } from "@/components/FloatingSocialChannels";
 import { ChambaThemeListener } from "@/components/ChambaThemeListener";
 import { AnalyticsTracker } from "@/components/AnalyticsTracker";
 import { getSubdomainConfig } from "@atpdev/database";
@@ -693,6 +694,20 @@ export default function RootLayout({
               </div>
             </div>
           </footer>
+
+          {/* Floating WhatsApp & Telegram Channels */}
+          <FloatingSocialChannels
+            whatsappUrl={
+              process.env.NEXT_PUBLIC_WHATSAPP_CHANNEL_URL ||
+              config.contact?.whatsapp_channel_url ||
+              "https://whatsapp.com/channel/0029Vb8z5GfAe5Vx0CFY7H32"
+            }
+            telegramUrl={
+              process.env.NEXT_PUBLIC_TELEGRAM_CHANNEL_URL ||
+              config.contact?.telegram_channel_url ||
+              "https://t.me/convocatoriaspe"
+            }
+          />
 
           {/* Global Regulatory Cookie Consent Banner */}
           <CookieConsentBanner />
