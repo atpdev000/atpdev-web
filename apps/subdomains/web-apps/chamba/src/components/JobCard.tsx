@@ -14,6 +14,7 @@ import {
   ShieldCheck,
   Star,
   Calendar,
+  CircleDollarSign,
 } from "lucide-react";
 import { EntityLogo } from "@/components/EntityLogo";
 import { JobCountdownClock } from "@/components/JobCountdownClock";
@@ -91,6 +92,34 @@ const URGENCY_STYLES: Record<
     closePrefix: "Cerrada",
   },
 };
+
+const ES_MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+function formatHumanDate(raw?: string): string {
+  if (!raw) return "Según bases";
+  const clean = raw.trim();
+  const sep = clean.includes("-") ? "-" : clean.includes("/") ? "/" : "";
+  if (sep) {
+    const parts = clean.split(sep).map(Number);
+    if (parts.length >= 3) {
+      const [y, m, d] = parts[0] > 1000 ? parts : [parts[2], parts[1], parts[0]];
+      if (y && m >= 1 && m <= 12 && d >= 1 && d <= 31) {
+        return `${d} ${ES_MONTHS[m - 1]} ${y}`;
+      }
+    }
+  }
+  return clean;
+}
+
+function formatCompactSalary(raw?: string): string {
+  if (!raw) return "Según bases";
+  return raw
+    .replace(/^Entre\s+/i, "")
+    .replace(/\s+y\s+/i, " – ")
+    .replace(/\s+Soles$/i, "")
+    .replace(/S\/\.\s*/gi, "S/ ")
+    .trim();
+}
 
 export function JobCard({ job }: JobCardProps) {
   const cleanEntity =
@@ -224,85 +253,108 @@ export function JobCard({ job }: JobCardProps) {
           </h3>
         </Link>
 
-        {/* Salary Highlight */}
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="salary-pill px-2.5 py-1 rounded-lg text-xs font-mono-num font-bold">
-            {job.salary_text}
+        {/* Fecha de cierre legible */}
+        <div className="flex items-center gap-1.5 text-xs">
+          <Calendar size={13} className={`${uStyle.closeIcon} shrink-0`} />
+          <span className="text-slate-600 dark:text-slate-400">
+            <strong className="font-semibold text-slate-800 dark:text-slate-200">{uStyle.closePrefix}:</strong>{" "}
+            <span className="font-mono-num">{formatHumanDate(job.end_date)}</span>
           </span>
-          {job.plazas && job.plazas.length > 1 && (
-            <span className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-mono-num font-semibold">
-              {job.plazas.length} perfiles
-            </span>
-          )}
         </div>
 
-        {/* Clean Plain Metadata Strip (Zero Pill Overload) */}
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs text-slate-600 dark:text-slate-400">
-          <span className="inline-flex items-center gap-1.5 min-w-0">
-            <MapPin size={13} className="text-slate-400 shrink-0" />
-            <span className="truncate font-medium text-slate-700 dark:text-slate-300">
+        {/* Grilla 2x2 de datos clave (Sueldo, Departamento, Vacantes, Nivel) */}
+        <div className="grid grid-cols-2 gap-2">
+          <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/[0.06] px-3 py-2 min-w-0">
+            <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <CircleDollarSign size={12} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+              <span>Sueldo</span>
+            </div>
+            <p
+              className="mt-0.5 text-[13px] font-bold font-mono-num text-slate-900 dark:text-white truncate"
+              title={job.salary_text}
+            >
+              {formatCompactSalary(job.salary_text)}
+            </p>
+          </div>
+
+          <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/[0.06] px-3 py-2 min-w-0">
+            <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <MapPin size={12} className="text-slate-400 shrink-0" />
+              <span>Departamento</span>
+            </div>
+            <p
+              className="mt-0.5 text-[13px] font-bold text-slate-900 dark:text-white truncate"
+              title={job.region}
+            >
               {job.region}
-            </span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 font-mono-num">
-            <Users size={13} className="text-slate-400 shrink-0" />
-            <span>
-              {job.vacancies_count} vacante{job.vacancies_count > 1 ? "s" : ""}
-            </span>
-          </span>
-          <span className="inline-flex items-center gap-1.5 truncate">
-            <GraduationCap size={13} className="text-slate-400 shrink-0" />
-            <span className="truncate">{job.education_level}</span>
-          </span>
+            </p>
+          </div>
+
+          <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/[0.06] px-3 py-2 min-w-0">
+            <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <Users size={12} className="text-slate-400 shrink-0" />
+              <span>Vacantes</span>
+            </div>
+            <p className="mt-0.5 text-[13px] font-bold font-mono-num text-slate-900 dark:text-white truncate">
+              {job.vacancies_count || 1}
+              {job.plazas && job.plazas.length > 1 ? (
+                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 ml-1">
+                  · {job.plazas.length} perfiles
+                </span>
+              ) : null}
+            </p>
+          </div>
+
+          <div className="rounded-xl bg-slate-100/80 dark:bg-white/[0.04] border border-slate-200/60 dark:border-white/[0.06] px-3 py-2 min-w-0">
+            <div className="flex items-center gap-1 text-[11px] text-slate-500 dark:text-slate-400">
+              <GraduationCap size={12} className="text-slate-400 shrink-0" />
+              <span>Nivel</span>
+            </div>
+            <p
+              className="mt-0.5 text-[13px] font-bold text-slate-900 dark:text-white truncate"
+              title={job.education_level}
+            >
+              {job.education_level || "Según bases"}
+            </p>
+          </div>
         </div>
       </div>
 
-      {/* Footer: Cierre semáforo + Bases PDF + CTA */}
-      <div className="pt-3.5 border-t border-slate-200/70 dark:border-white/8 flex items-center justify-between gap-2">
-        <span
-          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-mono-num font-bold min-w-0 ${uStyle.closePill}`}
-          title={`Fecha oficial de cierre: ${job.end_date || "Según bases"}`}
+      {/* Footer: CTA principal prominente + botón secundario Bases */}
+      <div className="pt-1 flex items-center gap-2">
+        <Link
+          href={`/empleos/${job.slug}`}
+          className="flex-1 py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 border border-transparent dark:border-emerald-500/40 text-white font-bold text-xs sm:text-[13px] transition-colors inline-flex items-center justify-center gap-1.5 group/btn shadow-xs"
+          aria-label={`Ver detalles, bases y requisitos de ${cleanTitle}`}
         >
-          <Calendar size={12} className={`${uStyle.closeIcon} shrink-0`} />
-          <span className="truncate">
-            {uStyle.closePrefix}: {job.end_date || "Vigente"}
-          </span>
-        </span>
+          <span>Más información</span>
+          <ArrowRight
+            size={14}
+            className="group-hover/btn:translate-x-0.5 transition-transform"
+          />
+        </Link>
 
-        <div className="flex items-center gap-1.5">
-          {isDirectBases ? (
-            <a
-              href={basesHref}
-              target="_blank"
-              rel="nofollow noopener noreferrer"
-              className="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-slate-300 dark:hover:text-emerald-400 dark:hover:bg-emerald-950/50 font-semibold text-xs transition-colors inline-flex items-center gap-1"
-              title="Abrir o descargar documento oficial de bases"
-            >
-              <FileText size={13} />
-              <span className="hidden sm:inline">Bases</span>
-            </a>
-          ) : (
-            <Link
-              href={basesHref}
-              className="px-2.5 py-1.5 rounded-lg text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 dark:text-slate-300 dark:hover:text-emerald-400 dark:hover:bg-emerald-950/50 font-semibold text-xs transition-colors inline-flex items-center gap-1"
-              title="Ver documentos y bases oficiales"
-            >
-              <FileText size={13} />
-              <span className="hidden sm:inline">Bases</span>
-            </Link>
-          )}
-          <Link
-            href={`/empleos/${job.slug}`}
-            className="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-700 dark:hover:bg-emerald-600 border border-transparent dark:border-emerald-500/40 text-white font-bold text-xs transition-colors inline-flex items-center gap-1.5 group/btn"
-            aria-label={`Ver detalles, bases y requisitos de ${cleanTitle}`}
+        {isDirectBases ? (
+          <a
+            href={basesHref}
+            target="_blank"
+            rel="nofollow noopener noreferrer"
+            className="py-2.5 px-3.5 rounded-xl bg-white hover:bg-slate-50 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/10 text-slate-700 hover:text-emerald-700 dark:text-slate-200 dark:hover:text-emerald-400 font-semibold text-xs transition-colors inline-flex items-center justify-center gap-1.5 shrink-0"
+            title="Abrir o descargar documento oficial de bases"
           >
-            <span>Ver plaza</span>
-            <ArrowRight
-              size={13}
-              className="group-hover/btn:translate-x-0.5 transition-transform"
-            />
+            <FileText size={14} />
+            <span>Bases</span>
+          </a>
+        ) : (
+          <Link
+            href={basesHref}
+            className="py-2.5 px-3.5 rounded-xl bg-white hover:bg-slate-50 dark:bg-white/[0.04] dark:hover:bg-white/[0.08] border border-slate-200 dark:border-white/10 text-slate-700 hover:text-emerald-700 dark:text-slate-200 dark:hover:text-emerald-400 font-semibold text-xs transition-colors inline-flex items-center justify-center gap-1.5 shrink-0"
+            title="Ver documentos y bases oficiales"
+          >
+            <FileText size={14} />
+            <span>Bases</span>
           </Link>
-        </div>
+        )}
       </div>
     </article>
   );
