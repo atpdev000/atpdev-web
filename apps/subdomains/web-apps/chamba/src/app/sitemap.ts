@@ -84,9 +84,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     return true;
   });
 
+  const latestTimestamp = (list: { created_at?: string; start_date?: string }[], fallback: Date): Date => {
+    let maxMs = 0;
+    for (const item of list) {
+      const raw = item.created_at || item.start_date;
+      if (!raw) continue;
+      const ms = Date.parse(raw);
+      if (!Number.isNaN(ms) && ms > maxMs) maxMs = ms;
+    }
+    return maxMs > 0 ? new Date(maxMs) : fallback;
+  };
+
+  const catalogLastMod = latestTimestamp(uniqueEnrichedJobs, new Date(`${todayIso}T05:00:00.000Z`));
+  const guidesLastMod = guias.reduce((max, g) => {
+    const ms = Date.parse(g.updatedAt);
+    return !Number.isNaN(ms) && ms > max.getTime() ? new Date(ms) : max;
+  }, new Date('2026-01-01T00:00:00.000Z'));
+
   const jobUrls = uniqueEnrichedJobs.map((job) => ({
     url: `${baseUrl}/empleos/${job.slug}`,
-    lastModified: new Date(job.created_at || Date.now()),
+    lastModified: new Date(job.created_at || job.start_date || catalogLastMod),
     changeFrequency: 'daily' as const,
     priority: 0.9,
   }));
@@ -99,6 +116,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // High-depth editorial & Pillar tool routes
+  const dynamicCatalogRoutes = new Set(['/empleos', '/trabajo-remoto', '/organizaciones']);
   const toolUrls = [
     '/empleos',
     '/trabajo-remoto',
@@ -114,15 +132,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/organizaciones',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
-    lastModified: new Date(),
-    changeFrequency: 'daily' as const,
+    lastModified: dynamicCatalogRoutes.has(route) ? catalogLastMod : guidesLastMod,
+    changeFrequency: dynamicCatalogRoutes.has(route) ? ('daily' as const) : ('weekly' as const),
     priority: 0.95,
   }));
 
   // Indexar todas las regiones del Perú que cuenten con >= 5 convocatorias vigentes enriquecidas
   const regionUrls = Object.entries(REGION_MATCH_MAP)
-    .filter(([regionKey, regionName]) => {
-      const count = enrichedJobs.filter((job) => {
+    .map(([regionKey, regionName]) => {
+      const matching = enrichedJobs.filter((job) => {
         const jobRegion = normalizeText(job.region || '');
         if (regionKey === 'remoto') {
           return jobRegion.includes('remoto') || jobRegion.includes('nacional') || jobRegion.includes('teletrabajo');
@@ -131,34 +149,39 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           return jobRegion.includes('lima') || jobRegion.includes('callao');
         }
         return jobRegion.includes(regionName);
-      }).length;
-      return count >= 5;
+      });
+      return { regionKey, matching };
     })
-    .map(([region]) => ({
-      url: `${baseUrl}/empleos/en/${region}`,
-      lastModified: new Date(),
+    .filter(({ matching }) => matching.length >= 5)
+    .map(({ regionKey, matching }) => ({
+      url: `${baseUrl}/empleos/en/${regionKey}`,
+      lastModified: latestTimestamp(matching, catalogLastMod),
       changeFrequency: 'daily' as const,
       priority: 0.85,
     }));
 
   const categoriaUrls = Object.entries(CATEGORIA_MATCH_MAP)
-    .filter(([, sectorMatch]) =>
-      enrichedJobs.filter((job) => normalizeText(job.sector_type || '').includes(sectorMatch)).length >= 3
-    )
-    .map(([cat]) => ({
+    .map(([cat, sectorMatch]) => ({
+      cat,
+      matching: enrichedJobs.filter((job) => normalizeText(job.sector_type || '').includes(sectorMatch)),
+    }))
+    .filter(({ matching }) => matching.length >= 3)
+    .map(({ cat, matching }) => ({
       url: `${baseUrl}/convocatorias/${cat}`,
-      lastModified: new Date(),
+      lastModified: latestTimestamp(matching, catalogLastMod),
       changeFrequency: 'daily' as const,
       priority: 0.85,
     }));
 
   const activeEntitySlugs = new Set<string>();
-  const entityActiveCounts = new Map<string, number>();
+  const entityActiveJobsMap = new Map<string, typeof activeJobs>();
   for (const job of activeJobs) {
     const slug = resolveEntitySlug(job.entity_name || '');
     if (slug) {
-      entityActiveCounts.set(slug, (entityActiveCounts.get(slug) || 0) + 1);
-      if ((entityActiveCounts.get(slug) || 0) >= 2) {
+      const arr = entityActiveJobsMap.get(slug) || [];
+      arr.push(job);
+      entityActiveJobsMap.set(slug, arr);
+      if (arr.length >= 2) {
         activeEntitySlugs.add(slug);
       }
     }
@@ -169,7 +192,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .slice(0, 60)
     .map((org) => ({
       url: `${baseUrl}/entidad/${org.slug}`,
-      lastModified: new Date(),
+      lastModified: latestTimestamp(entityActiveJobsMap.get(org.slug) || [], catalogLastMod),
       changeFrequency: 'daily' as const,
       priority: 0.88,
     }));
@@ -177,7 +200,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     {
       url: baseUrl,
-      lastModified: new Date(),
+      lastModified: catalogLastMod,
       changeFrequency: 'hourly' as const,
       priority: 1.0,
     },

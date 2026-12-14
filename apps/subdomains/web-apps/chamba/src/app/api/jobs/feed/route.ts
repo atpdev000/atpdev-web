@@ -31,6 +31,10 @@ export interface FeedJobItem {
   plazas_count: number;
 }
 
+function normalizeSearchText(v: string): string {
+  return (v || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+}
+
 function parseSalaryNumber(s: string): number {
   const num = (s || '').replace(/[,.]/g, '').match(/\d+/g);
   return num ? Math.max(...num.map(Number)) : 0;
@@ -148,17 +152,17 @@ export async function GET(request: NextRequest) {
         if (job.status !== 'Vigente') return false;
         if (hideExpired && job.end_date && job.end_date < todayIso) return false;
         if (q) {
-          const qLow = q.toLowerCase();
-          const matchTitle = job.title.toLowerCase().includes(qLow);
-          const matchEntity = job.entity_name.toLowerCase().includes(qLow);
-          const matchDesc = job.description.toLowerCase().includes(qLow);
+          const qLow = normalizeSearchText(q);
+          const matchTitle = normalizeSearchText(job.title).includes(qLow);
+          const matchEntity = normalizeSearchText(job.entity_name).includes(qLow);
+          const matchDesc = normalizeSearchText(job.description).includes(qLow);
           const matchPlazas = Boolean(
             job.plazas &&
               job.plazas.some(
                 (p) =>
-                  p.title.toLowerCase().includes(qLow) ||
-                  (p.education && p.education.toLowerCase().includes(qLow)) ||
-                  (p.cas_code && p.cas_code.toLowerCase().includes(qLow))
+                  normalizeSearchText(p.title).includes(qLow) ||
+                  (p.education && normalizeSearchText(p.education).includes(qLow)) ||
+                  (p.cas_code && normalizeSearchText(p.cas_code).includes(qLow))
               )
           );
           if (!matchTitle && !matchEntity && !matchDesc && !matchPlazas) {
@@ -166,8 +170,8 @@ export async function GET(request: NextRequest) {
           }
         }
         if (region) {
-          const rLow = region.toLowerCase();
-          const jobRLow = job.region.toLowerCase();
+          const rLow = normalizeSearchText(region);
+          const jobRLow = normalizeSearchText(job.region);
           if (
             !jobRLow.includes(rLow) &&
             !rLow.includes(jobRLow) &&
@@ -177,8 +181,8 @@ export async function GET(request: NextRequest) {
           }
         }
         if (regimen) {
-          const regLow = regimen.toLowerCase();
-          const jobRegLow = job.sector_type.toLowerCase();
+          const regLow = normalizeSearchText(regimen);
+          const jobRegLow = normalizeSearchText(job.sector_type);
           if (!jobRegLow.includes(regLow) && !regLow.includes(jobRegLow)) {
             return false;
           }

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getJobPostings } from "@atpdev/database";
 import { JobCard } from "@/components/JobCard";
+import { ProgressiveJobsGrid } from "@/components/ProgressiveJobsGrid";
 import { AdBannerSlot } from "@/components/AdBannerSlot";
 import { Briefcase, ChevronRight, Scale, ArrowLeft, ShieldCheck, CheckCircle2 } from "lucide-react";
 import { ChambaAdSense } from "@/components/ChambaAdSense";
@@ -383,26 +384,21 @@ export default async function ConvocatoriaCategoriaPage({
                 <AdBannerSlot type="in-feed" />
               </div>
 
-              {matchedJobs.slice(3, 24).map((job) => (
+              {matchedJobs.slice(3, 12).map((job) => (
                 <JobCard key={job.id} job={job} />
               ))}
             </div>
 
-            {matchedJobs.length > 24 && (
-              <div className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm text-center space-y-3">
-                <p className="text-sm text-slate-600 dark:text-slate-400">
-                  Mostrando las primeras <strong>24</strong> de <strong>{matchedJobs.length}</strong> convocatorias vigentes de <strong>{catInfo.name}</strong>.
-                </p>
-                <div>
-                  <Link
-                    href={`/empleos?regimen=${encodeURIComponent(catInfo.sector_match)}`}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 transition-colors shadow-sm"
-                  >
-                    <span>Explorar todas las {matchedJobs.length} plazas con buscador y filtros</span>
-                    <ChevronRight size={14} />
-                  </Link>
-                </div>
-              </div>
+            {matchedJobs.length > 12 && (
+              <ProgressiveJobsGrid
+                mode="search"
+                initialOffset={12}
+                batchSize={12}
+                totalAvailable={matchedJobs.length}
+                gridColsClass="grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+                queryParams={{ regimen: catInfo.sector_match }}
+                exploreAllHref={`/empleos?regimen=${encodeURIComponent(catInfo.sector_match)}`}
+              />
             )}
           </>
         ) : (

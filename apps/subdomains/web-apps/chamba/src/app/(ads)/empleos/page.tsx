@@ -7,7 +7,7 @@ import { JobFilterClient } from "@/components/JobFilterClient";
 import WhatsAppSubscribeWidget from "@/components/WhatsAppSubscribeWidget";
 import { AdBannerSlot } from "@/components/AdBannerSlot";
 import { Search } from "lucide-react";
-import { SITE_URL, getPeruYear } from "@/lib/siteConfig";
+import { SITE_URL, getPeruYear, getPeruTodayIso } from "@/lib/siteConfig";
 
 export const revalidate = 1800; // 30 minutos de caché en CDN
 
@@ -78,7 +78,10 @@ export default async function EmpleosPage({
     getJobPostings(),
     getSubdomainConfig("chamba")
   ]);
-  const todayIso = new Date().toISOString().split("T")[0];
+  const todayIso = getPeruTodayIso();
+
+  const normalizeSearch = (v: string) =>
+    (v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
   const parseSalaryNumber = (s: string) => {
     const num = s.replace(/[,.]/g, "").match(/\d+/g);
@@ -95,26 +98,26 @@ export default async function EmpleosPage({
       return false;
     }
     if (q) {
-      const qLow = q.toLowerCase();
-      const matchTitle = job.title.toLowerCase().includes(qLow);
-      const matchEntity = job.entity_name.toLowerCase().includes(qLow);
-      const matchDesc = job.description.toLowerCase().includes(qLow);
+      const qLow = normalizeSearch(q);
+      const matchTitle = normalizeSearch(job.title).includes(qLow);
+      const matchEntity = normalizeSearch(job.entity_name).includes(qLow);
+      const matchDesc = normalizeSearch(job.description).includes(qLow);
       const matchPlazas = Boolean(job.plazas && job.plazas.some(p => 
-        p.title.toLowerCase().includes(qLow) || 
-        (p.education && p.education.toLowerCase().includes(qLow)) ||
-        (p.cas_code && p.cas_code.toLowerCase().includes(qLow))
+        normalizeSearch(p.title).includes(qLow) || 
+        (p.education && normalizeSearch(p.education).includes(qLow)) ||
+        (p.cas_code && normalizeSearch(p.cas_code).includes(qLow))
       ));
       if (!matchTitle && !matchEntity && !matchDesc && !matchPlazas) return false;
     }
     if (region) {
-      const rLow = region.toLowerCase();
-      const jobRLow = job.region.toLowerCase();
+      const rLow = normalizeSearch(region);
+      const jobRLow = normalizeSearch(job.region);
       const isMatch = jobRLow.includes(rLow) || rLow.includes(jobRLow) || jobRLow.includes("nacional");
       if (!isMatch) return false;
     }
     if (regimen) {
-      const regLow = regimen.toLowerCase();
-      const jobRegLow = job.sector_type.toLowerCase();
+      const regLow = normalizeSearch(regimen);
+      const jobRegLow = normalizeSearch(job.sector_type);
       const isMatch = jobRegLow.includes(regLow) || regLow.includes(jobRegLow);
       if (!isMatch) return false;
     }
