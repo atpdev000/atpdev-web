@@ -13,6 +13,10 @@ export type Page = {
     isReplaced?: boolean;
     isInserted?: boolean;
     sourceFileName?: string;
+    mergedPair?: {
+        top: Page;
+        bottom: Page;
+    };
 };
 
 export function usePageThumbnails() {

@@ -15,11 +15,12 @@ import {
     rectSortingStrategy,
     arrayMove,
 } from '@dnd-kit/sortable';
-import { Trash2, ArrowUpDown, ArrowDownUp, RefreshCw } from 'lucide-react';
+import { Trash2, ArrowUpDown, ArrowDownUp, Layers } from 'lucide-react';
 import { getTool } from '@/lib/tools';
 import { formatBytes, validateFiles } from '@/lib/files';
 import { useToolFlow } from '@/hooks/useToolFlow';
 import { loadPdfDocument, formatPdfError } from '@/lib/pdf/pdfHelper';
+import { drawTwoPagesOnA4 } from '@/lib/pdf/twoInOneHelper';
 import { ToolUpload } from '@/components/tool/ToolUpload';
 import { Workspace, SidebarSection, StatRow, Notice } from '@/components/tool/Workspace';
 import { SortableThumb } from '@/components/tool/ThumbCard';
@@ -37,6 +38,7 @@ export default function MergePage() {
     const tool = getTool('merge');
     const { stage, progress, message, run, download, backToEdit, reset, error, setError } = useToolFlow();
     const [files, setFiles] = useState<PDFFile[]>([]);
+    const [twoPagesPerSheet, setTwoPagesPerSheet] = useState<boolean>(false);
 
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -127,22 +129,60 @@ export default function MergePage() {
             const mergedPdf = await PDFDocument.create();
 
             const total = files.length;
-            for (let i = 0; i < total; i++) {
-                const f = files[i];
-                setProgress(
-                    10 + Math.round((i / total) * 75),
-                    `Procesando ${f.name} (${i + 1} de ${total})…`
-                );
-
-                const buffer = await f.file.arrayBuffer();
-                let pdf;
-                try {
-                    pdf = await PDFDocument.load(buffer);
-                } catch (err) {
-                    throw new Error(`${f.name}: ${formatPdfError(err)}`);
+            if (twoPagesPerSheet) {
+                // Cargar todos los documentos y agrupar pares de páginas (anverso + reverso) en 1 hoja A4 vertical
+                const loadedSources: { doc: Awaited<ReturnType<typeof PDFDocument.load>>; pageIndex: number }[] = [];
+                for (let i = 0; i < total; i++) {
+                    const f = files[i];
+                    setProgress(
+                        10 + Math.round((i / total) * 40),
+                        `Cargando ${f.name} (${i + 1} de ${total})…`
+                    );
+                    const buffer = await f.file.arrayBuffer();
+                    let pdf;
+                    try {
+                        pdf = await PDFDocument.load(buffer);
+                    } catch (err) {
+                        throw new Error(`${f.name}: ${formatPdfError(err)}`);
+                    }
+                    for (const pageIdx of pdf.getPageIndices()) {
+                        loadedSources.push({ doc: pdf, pageIndex: pageIdx });
+                    }
                 }
-                const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
-                copiedPages.forEach((p) => mergedPdf.addPage(p));
+                const pairCount = Math.ceil(loadedSources.length / 2);
+                for (let p = 0; p < pairCount; p++) {
+                    setProgress(
+                        52 + Math.round((p / pairCount) * 36),
+                        `Combinando hoja A4 ${p + 1} de ${pairCount} (2 en 1)…`
+                    );
+                    const top = loadedSources[p * 2];
+                    const bottom = loadedSources[p * 2 + 1];
+                    await drawTwoPagesOnA4(
+                        mergedPdf,
+                        top.doc,
+                        top.pageIndex,
+                        bottom?.doc ?? null,
+                        bottom?.pageIndex ?? null
+                    );
+                }
+            } else {
+                for (let i = 0; i < total; i++) {
+                    const f = files[i];
+                    setProgress(
+                        10 + Math.round((i / total) * 75),
+                        `Procesando ${f.name} (${i + 1} de ${total})…`
+                    );
+
+                    const buffer = await f.file.arrayBuffer();
+                    let pdf;
+                    try {
+                        pdf = await PDFDocument.load(buffer);
+                    } catch (err) {
+                        throw new Error(`${f.name}: ${formatPdfError(err)}`);
+                    }
+                    const copiedPages = await mergedPdf.copyPages(pdf, pdf.getPageIndices());
+                    copiedPages.forEach((p) => mergedPdf.addPage(p));
+                }
             }
 
             setProgress(90, 'Generando archivo final optimizado…');
@@ -272,6 +312,28 @@ export default function MergePage() {
                             </button>
                         </div>
                     </SidebarSection>
+
+                    {files.length >= 2 && (
+                        <SidebarSection title="Ahorro de papel (2 en 1)">
+                            <label className="flex items-start gap-3 p-3 rounded-xl bg-canvas border border-line hover:border-brand/50 cursor-pointer transition-colors">
+                                <input
+                                    type="checkbox"
+                                    checked={twoPagesPerSheet}
+                                    onChange={(e) => setTwoPagesPerSheet(e.target.checked)}
+                                    className="mt-0.5 h-4 w-4 rounded accent-emerald-600 cursor-pointer"
+                                />
+                                <div className="space-y-1">
+                                    <span className="flex items-center gap-1.5 text-xs font-bold text-ink">
+                                        <Layers className="w-3.5 h-3.5 text-emerald-600" />
+                                        Unir 2 páginas en 1 sola hoja A4
+                                    </span>
+                                    <p className="text-[11px] text-ink-2 leading-relaxed">
+                                        Ideal para certificados (anverso arriba y reverso abajo) en calidad vectorial sin perder nitidez.
+                                    </p>
+                                </div>
+                            </label>
+                        </SidebarSection>
+                    )}
 
                     <SidebarSection title="Resumen">
                         <div className="rounded-xl bg-canvas p-3 border border-line space-y-1">

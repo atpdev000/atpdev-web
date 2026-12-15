@@ -38,6 +38,7 @@ import { formatBytes, validateFiles } from '@/lib/files';
 import { usePageThumbnails, Page } from '@/hooks/usePageThumbnails';
 import { useToolFlow } from '@/hooks/useToolFlow';
 import { loadPdfDocument, formatPdfError } from '@/lib/pdf/pdfHelper';
+import { drawTwoPagesOnA4, combineThumbnailsVertical } from '@/lib/pdf/twoInOneHelper';
 import { ToolUpload } from '@/components/tool/ToolUpload';
 import { 
     Workspace, 
@@ -174,6 +175,52 @@ export default function OrganizePage() {
     };
 
     const visiblePages = pages.filter((p) => !deletedPages.has(p.id));
+    const selectedVisiblePages = visiblePages.filter((p) => selectedPageIds.has(p.id));
+    const canCombineSelectedPair =
+        selectedVisiblePages.length === 2 &&
+        !selectedVisiblePages[0].mergedPair &&
+        !selectedVisiblePages[1].mergedPair;
+    const selectedMergedPages = selectedVisiblePages.filter((p) => Boolean(p.mergedPair));
+    const hasAnyMergedPages = visiblePages.some((p) => Boolean(p.mergedPair));
+
+    const handleCombineTwoPages = async (pair: [Page, Page]) => {
+        const [topPage, bottomPage] = pair;
+        const combinedThumb = await combineThumbnailsVertical(topPage.thumbnail, bottomPage.thumbnail);
+        const combinedPage: Page = {
+            id: `merged2in1-${topPage.id}-${bottomPage.id}-${Date.now()}`,
+            file: topPage.file,
+            pageIndex: topPage.pageIndex,
+            thumbnail: combinedThumb,
+            sourceFileName: topPage.sourceFileName,
+            mergedPair: { top: topPage, bottom: bottomPage },
+        };
+
+        setPages((prev) => {
+            const firstIdx = prev.findIndex((p) => p.id === topPage.id);
+            if (firstIdx === -1) return prev;
+            const filtered = prev.filter((p) => p.id !== topPage.id && p.id !== bottomPage.id);
+            const insertAt = Math.min(firstIdx, filtered.length);
+            filtered.splice(insertAt, 0, combinedPage);
+            return filtered;
+        });
+
+        setSelectedPageIds(new Set());
+    };
+
+    const handleSplitMergedPages = (targetIds: Set<string>) => {
+        setPages((prev) => {
+            const next: Page[] = [];
+            for (const p of prev) {
+                if (targetIds.has(p.id) && p.mergedPair) {
+                    next.push(p.mergedPair.top, p.mergedPair.bottom);
+                } else {
+                    next.push(p);
+                }
+            }
+            return next;
+        });
+        setSelectedPageIds(new Set());
+    };
 
     // Toggle selección de una página
     const handleToggleSelectPage = (pageId: string) => {
@@ -395,15 +442,23 @@ export default function OrganizePage() {
             const { PDFDocument, degrees } = await import('pdf-lib');
 
             const docCache = new Map<File, Awaited<ReturnType<typeof PDFDocument.load>>>();
-            for (const p of visiblePages) {
-                if (!docCache.has(p.file)) {
-                    const buf = await p.file.arrayBuffer();
+            const ensureLoaded = async (file: File) => {
+                if (!docCache.has(file)) {
+                    const buf = await file.arrayBuffer();
                     try {
                         const loaded = await PDFDocument.load(buf);
-                        docCache.set(p.file, loaded);
+                        docCache.set(file, loaded);
                     } catch (err) {
-                        throw new Error(`${p.file.name}: ${formatPdfError(err)}`);
+                        throw new Error(`${file.name}: ${formatPdfError(err)}`);
                     }
+                }
+            };
+            for (const p of visiblePages) {
+                if (p.mergedPair) {
+                    await ensureLoaded(p.mergedPair.top.file);
+                    await ensureLoaded(p.mergedPair.bottom.file);
+                } else {
+                    await ensureLoaded(p.file);
                 }
             }
 
@@ -416,6 +471,21 @@ export default function OrganizePage() {
                     15 + Math.round((i / total) * 75),
                     `Procesando página ${i + 1} de ${total}…`
                 );
+
+                if (p.mergedPair) {
+                    const topDoc = docCache.get(p.mergedPair.top.file);
+                    const botDoc = docCache.get(p.mergedPair.bottom.file);
+                    if (topDoc && botDoc) {
+                        await drawTwoPagesOnA4(
+                            newPdf,
+                            topDoc,
+                            p.mergedPair.top.pageIndex,
+                            botDoc,
+                            p.mergedPair.bottom.pageIndex
+                        );
+                    }
+                    continue;
+                }
 
                 const sourceDoc = docCache.get(p.file);
                 if (!sourceDoc) continue;
@@ -630,6 +700,32 @@ export default function OrganizePage() {
                                 </div>
 
                                 <div className="flex flex-wrap items-center gap-2">
+                                    {/* Unir 2 páginas en 1 sola hoja A4 (Certificados anverso + reverso) */}
+                                    {canCombineSelectedPair && (
+                                        <button
+                                            type="button"
+                                            onClick={() => handleCombineTwoPages([selectedVisiblePages[0], selectedVisiblePages[1]])}
+                                            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-cta transition-colors cursor-pointer"
+                                            title="Coloca ambas páginas en 1 sola hoja A4 vertical (ideal para certificados)"
+                                        >
+                                            <Layers className="w-3.5 h-3.5" />
+                                            <span>Unir en 1 hoja (2 en 1)</span>
+                                        </button>
+                                    )}
+
+                                    {/* Separar / Deshacer páginas 2 en 1 seleccionadas */}
+                                    {selectedMergedPages.length > 0 && (
+                                        <button
+                                            type="button"
+                                            onClick={() => handleSplitMergedPages(new Set(selectedMergedPages.map((p) => p.id)))}
+                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-bold transition-colors cursor-pointer"
+                                            title="Separar y volver a las 2 páginas originales"
+                                        >
+                                            <RefreshCw className="w-3.5 h-3.5" />
+                                            <span>Separar 2 en 1 ({selectedMergedPages.length})</span>
+                                        </button>
+                                    )}
+
                                     {/* Mover lote a posición */}
                                     <button
                                         type="button"
@@ -678,6 +774,36 @@ export default function OrganizePage() {
                 }
                 options={
                     <div className="space-y-6">
+                        <SidebarSection title="Certificados 2 en 1 (Ahorrar hojas)">
+                            <p className="text-xs text-ink-2 leading-relaxed">
+                                Selecciona 2 páginas (anverso y reverso) para juntarlas en una sola hoja A4 vertical sin perder calidad.
+                            </p>
+                            {visiblePages.length === 2 && !visiblePages[0].mergedPair && !visiblePages[1].mergedPair && (
+                                <button
+                                    type="button"
+                                    onClick={() => handleCombineTwoPages([visiblePages[0], visiblePages[1]])}
+                                    className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer"
+                                >
+                                    <Layers className="w-3.5 h-3.5" />
+                                    <span>Unir las 2 páginas en 1 hoja A4</span>
+                                </button>
+                            )}
+                            {hasAnyMergedPages && (
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        handleSplitMergedPages(
+                                            new Set(visiblePages.filter((p) => p.mergedPair).map((p) => p.id))
+                                        )
+                                    }
+                                    className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/40 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-bold transition-colors cursor-pointer"
+                                >
+                                    <RefreshCw className="w-3.5 h-3.5" />
+                                    <span>Deshacer todos los 2 en 1 (Separar)</span>
+                                </button>
+                            )}
+                        </SidebarSection>
+
                         <SidebarSection title="Girar todas las páginas">
                             <div className="grid grid-cols-2 gap-2">
                                 <button
