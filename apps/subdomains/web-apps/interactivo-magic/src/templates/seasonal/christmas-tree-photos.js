@@ -141,7 +141,7 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
       left: 0;
       right: 0;
       z-index: 5;
-      padding: 16px 16px 0;
+      padding: 14px 52px 0;
       text-align: center;
       pointer-events: none;
     }
@@ -149,29 +149,29 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 5px 14px;
+      padding: 4px 12px;
       border-radius: 999px;
       background: rgba(255, 216, 107, 0.14);
       border: 1px solid rgba(255, 216, 107, 0.38);
       color: var(--gold);
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       backdrop-filter: blur(8px);
-      margin-bottom: 6px;
+      margin-bottom: 5px;
     }
     h1 {
       font-family: 'Mountains of Christmas', cursive;
-      font-size: clamp(2rem, 6.2vw, 3.4rem);
-      line-height: 1.04;
+      font-size: clamp(1.55rem, 5.4vw, 3.3rem);
+      line-height: 1.06;
       color: #fff8e6;
       text-shadow: 0 4px 28px rgba(255, 216, 107, 0.45), 0 2px 8px rgba(0,0,0,0.8);
     }
     .subtitle {
       margin-top: 4px;
       color: #d0e1f2;
-      font-size: clamp(0.8rem, 2.2vw, 0.95rem);
+      font-size: clamp(0.76rem, 2.2vw, 0.94rem);
       text-shadow: 0 2px 8px rgba(0,0,0,0.85);
     }
     .subtitle strong { color: var(--gold); }
@@ -544,10 +544,15 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
       box-shadow: 0 10px 24px rgba(225, 45, 108, 0.4);
     }
 
-    @media (max-width: 520px) {
-      .gift-3d-cube { width: 40px; height: 40px; }
-      .hud-bottom { justify-content: center; text-align: center; }
-      #yt-wrap { width: 210px; height: 118px; right: 10px; bottom: 112px; }
+    @media (max-width: 560px) {
+      .hud-top { padding: 12px 54px 0 18px; }
+      .pill { display: none; }
+      .gift-3d-cube { width: 32px; height: 32px; border-radius: 9px; }
+      .gift-3d-lid { top: -5px; left: -3px; right: -3px; height: 9px; }
+      .gift-3d-num { width: 17px; height: 17px; font-size: 0.6rem; }
+      .hud-bottom { justify-content: center; text-align: center; padding: 8px 10px; gap: 6px; bottom: 10px; }
+      .hud-btn { padding: 6px 10px; font-size: 0.74rem; }
+      #yt-wrap { width: 200px; height: 112px; right: 10px; bottom: 116px; }
     }
   </style>
 </head>
@@ -646,12 +651,39 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
         { bg: 'linear-gradient(145deg,#9333ea,#6b21a8)', glow: 'rgba(168,85,247,0.65)' }
       ];
       const romanticCaptions = [
-        'Un recuerdo que ilumina mi Navidad ✨',
-        'De los momentos más bonitos contigo 💛',
-        'Cada foto contigo es mi regalo favorito 🎁',
-        'Gracias por tanta magia y sonrisas 🎄',
-        'Un instante que siempre llevo en el corazón ❤️',
-        'Contigo cualquier día brilla más 🌟'
+        'Esta Navidad mi mejor regalo eres tú y cada instante a tu lado ✨',
+        'Gracias por iluminar mis días con tu sonrisa tan bonita 💛',
+        'De todos los recuerdos del año, los mejores siempre tienen tu nombre 🎄',
+        'Contigo aprendí que el hogar no es un lugar, sino abrazarte ❤️',
+        'Cada foto contigo es un tesoro que guardo para toda la vida 🎁',
+        'No necesito pedirle nada a la Navidad si te tengo conmigo 🌟',
+        'Tu risa es mi canción favorita en cualquier época del año 🎶',
+        'Gracias por tu paciencia, tu ternura y tu forma tan linda de quererme 💖',
+        'Si pudiera repetir un momento mil veces, elegiría estar así contigo ✨',
+        'Eres la luz más cálida de mi vida y mi motivo favorito para sonreír 🕯️',
+        'Prometo seguir coleccionando mil aventuras y fotos así a tu lado 📸',
+        'A tu lado hasta los días normales se sienten como magia navideña ❄️',
+        'Gracias por caminar conmigo y hacer que todo valga la pena 💫',
+        'Cada vez que veo este recuerdo, me enamoro de ti un poquito más ❤️',
+        'Que nuestra historia siga brillando más fuerte cada año que viene 🥂',
+        'Te elijo hoy, esta Navidad y en todos los años que nos esperan 💝',
+        'Eres mi paz, mi alegría y el regalo más hermoso que me dio la vida 🌟',
+        'Contigo cada abrazo cura cualquier cansancio y llena el corazón 🤍',
+        'Me encanta cómo haces especial hasta el detalle más pequeño ✨',
+        'Gracias por ser mi compañía favorita en todas las estaciones 🎄',
+        'Tu mirada tiene esa magia que me hace sentir afortunado cada día 💛',
+        'Ojalá nunca nos falten risas, abrazos y momentos tan reales como este 🎁',
+        'Lo más bonito de este año fue haberlo compartido contigo ❤️',
+        'Brindo por nosotros y por todos los sueños que vamos a cumplir juntos ✨',
+        'Feliz Navidad, mi amor: siempre vas a ser mi persona favorita 💖'
+      ];
+
+      const customCaptions = [
+        '{{item_0_text}}','{{item_1_text}}','{{item_2_text}}','{{item_3_text}}','{{item_4_text}}',
+        '{{item_5_text}}','{{item_6_text}}','{{item_7_text}}','{{item_8_text}}','{{item_9_text}}',
+        '{{item_10_text}}','{{item_11_text}}','{{item_12_text}}','{{item_13_text}}','{{item_14_text}}',
+        '{{item_15_text}}','{{item_16_text}}','{{item_17_text}}','{{item_18_text}}','{{item_19_text}}',
+        '{{item_20_text}}','{{item_21_text}}','{{item_22_text}}','{{item_23_text}}','{{item_24_text}}'
       ];
 
       // Build gift nodes distributed cleanly around the 3D cone using golden-angle spiral
@@ -659,9 +691,13 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
       const giftNodes = [];
       for (let i = 0; i < totalGifts; i++) {
         const frac = totalGifts === 1 ? 0.55 : i / (totalGifts - 1);
-        const h = 0.24 + frac * 0.67; // well spaced from upper branches to base
+        const h = 0.22 + frac * 0.70; // well spaced from upper branches to base
         const angle = i * 2.3999632;  // golden angle prevents overlap around 360°
         const pal = giftPalettes[i % giftPalettes.length];
+        const rawCap = customCaptions[i];
+        const cleanCap = rawCap && !rawCap.includes('{{') && rawCap.trim().length > 1
+          ? rawCap.trim()
+          : romanticCaptions[i % romanticCaptions.length];
         giftNodes.push({
           idx: i,
           h: h,
@@ -669,7 +705,7 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
           bg: pal.bg,
           glow: pal.glow,
           photo: availablePhotos.length > 0 ? availablePhotos[i % availablePhotos.length] : null,
-          caption: romanticCaptions[i % romanticCaptions.length]
+          caption: cleanCap
         });
       }
 
@@ -1068,9 +1104,10 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
 
         ctx.clearRect(0, 0, W, H);
 
-        const treeH = Math.min(H * 0.56, 460);
-        const treeMaxR = Math.min(W * 0.34, treeH * 0.46);
-        const topY = Math.max(122, H * 0.5 - treeH * 0.46);
+        const isMobile = W <= 560;
+        const treeH = isMobile ? Math.min(H * 0.48, 370) : Math.min(H * 0.56, 460);
+        const treeMaxR = isMobile ? Math.min(W * 0.43, treeH * 0.54) : Math.min(W * 0.34, treeH * 0.46);
+        const topY = isMobile ? Math.max(152, (H - treeH) * 0.44) : Math.max(122, H * 0.5 - treeH * 0.46);
         const centerX = W * 0.5;
         const fov = 720;
 
