@@ -605,9 +605,7 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
       </div>
       <div class="modal-sign" id="modal-sign"></div>
       <div class="modal-footer">
-        <button type="button" class="modal-nav-btn" id="modal-prev" aria-label="Foto anterior">‹</button>
         <button type="button" class="modal-close" id="modal-close">Seguir abriendo cajitas</button>
-        <button type="button" class="modal-nav-btn" id="modal-next" aria-label="Siguiente foto">›</button>
       </div>
     </div>
   </div>
@@ -693,15 +691,10 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
       const mDrive = document.getElementById('modal-drive');
       const mDriveLink = document.getElementById('modal-drive-link');
       const mClose = document.getElementById('modal-close');
-      const mPrev = document.getElementById('modal-prev');
-      const mNext = document.getElementById('modal-next');
-
-      let activePhotoIdx = -1;
 
       function openGiftModal(idx) {
         const node = giftNodes[idx];
         if (!node) return;
-        activePhotoIdx = idx;
         markOpened(idx);
 
         mKicker.textContent = '🎁 Cajita ' + (idx + 1) + ' de ' + totalGifts;
@@ -715,8 +708,6 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
         mText.textContent = node.caption;
         mDrive.style.display = 'none';
         mSign.textContent = 'Para ' + recipient + ' — De ' + sender;
-        mPrev.classList.add('show');
-        mNext.classList.add('show');
 
         const allDone = openedSet.size === totalGifts;
         mClose.textContent = allDone ? 'Abrir carta principal 💌' : 'Seguir abriendo cajitas';
@@ -729,7 +720,6 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
       }
 
       function openLetterModal() {
-        activePhotoIdx = -1;
         mKicker.textContent = '💌 Carta Principal de Navidad';
         mTitle.textContent = 'Para ti, ' + recipient;
         mPolaroid.classList.remove('show');
@@ -741,8 +731,6 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
         } else {
           mDrive.style.display = 'none';
         }
-        mPrev.classList.remove('show');
-        mNext.classList.remove('show');
         mClose.textContent = 'Volver al árbol 🎄';
         mClose.dataset.showFinal = '';
         modal.classList.add('open');
@@ -784,14 +772,6 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
         counterEl.textContent = '🎁 ' + openedSet.size + ' / ' + totalGifts + ' abiertos';
       }
 
-      mPrev.addEventListener('click', function () {
-        if (activePhotoIdx < 0) return;
-        openGiftModal((activePhotoIdx - 1 + totalGifts) % totalGifts);
-      });
-      mNext.addEventListener('click', function () {
-        if (activePhotoIdx < 0) return;
-        openGiftModal((activePhotoIdx + 1) % totalGifts);
-      });
       document.getElementById('open-main-letter').addEventListener('click', openLetterModal);
       mClose.addEventListener('click', function () {
         if (mClose.dataset.showFinal === '1') {
@@ -806,8 +786,6 @@ export const CHRISTMAS_TREE_PHOTOS_TEMPLATE = `<!DOCTYPE html>
       document.addEventListener('keydown', function (e) {
         if (!modal.classList.contains('open')) return;
         if (e.key === 'Escape') modal.classList.remove('open');
-        if (activePhotoIdx >= 0 && e.key === 'ArrowLeft') openGiftModal((activePhotoIdx - 1 + totalGifts) % totalGifts);
-        if (activePhotoIdx >= 0 && e.key === 'ArrowRight') openGiftModal((activePhotoIdx + 1) % totalGifts);
       });
 
       // === 2. AUDIO & YOUTUBE VIDEO SYSTEM ===

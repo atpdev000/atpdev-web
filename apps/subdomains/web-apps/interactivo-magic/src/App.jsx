@@ -1175,16 +1175,16 @@ function App() {
           const canvas = document.createElement('canvas');
           let width = img.width;
           let height = img.height;
-          const max_size = batchCount > 20 ? 120 : (batchCount > 10 ? 180 : 250);
+          const max_size = batchCount > 20 ? 420 : (batchCount > 10 ? 540 : 760);
 
           if (width > height) {
             if (width > max_size) {
-              height *= max_size / width;
+              height = Math.round(height * (max_size / width));
               width = max_size;
             }
           } else {
             if (height > max_size) {
-              width *= max_size / height;
+              width = Math.round(width * (max_size / height));
               height = max_size;
             }
           }
@@ -1192,10 +1192,13 @@ function App() {
           canvas.width = width;
           canvas.height = height;
           const ctx = canvas.getContext('2d');
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
           ctx.drawImage(img, 0, 0, width, height);
 
-          const quality = batchCount > 20 ? 0.15 : (batchCount > 10 ? 0.25 : 0.4);
-          resolve(canvas.toDataURL('image/jpeg', quality));
+          const quality = batchCount > 20 ? 0.68 : (batchCount > 10 ? 0.76 : 0.84);
+          const webp = canvas.toDataURL('image/webp', quality);
+          resolve(webp && webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', quality));
         };
         img.src = event.target.result;
       };
