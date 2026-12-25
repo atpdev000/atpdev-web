@@ -1560,8 +1560,9 @@ function App() {
         <iframe
           title="Mensaje Interactivo"
           srcDoc={finalHtml}
-          sandbox="allow-scripts allow-popups allow-forms allow-presentation"
-          allow="autoplay; fullscreen"
+          sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-forms allow-presentation"
+          allow="autoplay; fullscreen; encrypted-media; accelerometer; gyroscope; picture-in-picture"
+          referrerPolicy="strict-origin-when-cross-origin"
           style={{
             width: '100%',
             height: '100%',

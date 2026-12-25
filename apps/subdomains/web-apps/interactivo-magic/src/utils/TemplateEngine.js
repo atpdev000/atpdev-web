@@ -16,9 +16,6 @@ const LIGHT_TEMPLATE_IDS = new Set([
     'love-vitamins',
     'our-year',
     'our-year-collage',
-    'christmas',
-    'christmas-tree',
-    'christmas-tree-photos',
 ]);
 
 const DEFAULT_FALLBACK_PHOTO_SVG =
